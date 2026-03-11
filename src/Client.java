@@ -1,3 +1,24 @@
+/** 
+ * @swagger
+ * components:
+ *   schemas:
+ *     Client:
+ *       type: object
+ *       description : client du studio de photographie
+ *       required:
+ *         - adressePostale
+ *         - email
+ *       properties:
+ *         adressePostale:
+ *           type: string
+ *           description: l'adresse postale du client
+ *         email:
+ *           type: string
+ *           description: l'adresse mail du client
+ *       example:
+ *          adressePostale: "9 rue Enssat 22300 Lannion"
+ *          email: "stephanie2monaco@enssat.fr"
+ */
 
 public abstract class Client {
 	

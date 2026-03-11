@@ -1,4 +1,23 @@
-
+/** 
+ * @swagger
+ * components:
+ *   schemas:
+ *     Personne:
+ *       type: object
+ *       required:
+ *         - nom
+ *         - prenom
+ *       properties:
+ *         nom:
+ *           type: string
+ *           description: nom de famille de la personne
+ *         prenom:
+ *           type: string
+ *           description: prénom de la personne
+ *       example:
+ *         	nom: "De Monaco"
+ *          prenom: "Stéphanie"
+ */
 public class Personne extends Client{
 	
 	

@@ -1,4 +1,18 @@
-
+/** 
+ * @swagger
+ * components:
+ *   schemas:
+ *     Entreprise:
+ *       type: object
+ *       required:
+ *         - raisonSociale
+ *       properties:
+ *         raisonSociale:
+ *           type: string
+ *           description: raison sociale de l'entreprise
+ *       example:
+ *         	raisonSociale: "Les Lannionnaises"
+ */
 public class Entreprise extends Client{
 	
 	private String raisonSociale;
