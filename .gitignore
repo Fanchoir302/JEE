@@ -1,2 +1,9 @@
 /target/
 /bin/
+
+#helene : je voulais comprendre comment marche swagger avec open API
+#un jour je comprendrais et je supprime pas mon fichier juste je le commit pas
+testOpenAPI.json
+
+#pour pas faire des betises avec des settings qui correspondent pas entre nous
+.settings
