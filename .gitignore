@@ -7,3 +7,5 @@ testOpenAPI.json
 
 #pour pas faire des betises avec des settings qui correspondent pas entre nous
 .settings
+.env
+.env.*
