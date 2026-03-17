@@ -110,12 +110,14 @@ public class Seance {
 	}
 
 	public void setDateSeance(LocalDateTime dateSeance) {
+		this.dateSeance=dateSeance;
+		/*
 		if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
 			System.err.println("Impossible de planifier une séance dans le passé");
 		}
 		else {
 			this.dateSeance = dateSeance;
-		}
+		}*/
 		
 	}
 
@@ -124,12 +126,13 @@ public class Seance {
 	}
 
 	public void setdureeEnMinutes(int dureeEnMinutes) {
-		if(dureeEnMinutes <=0) {
+		this.dureeEnMinutes=dureeEnMinutes;
+		/*if(dureeEnMinutes <=0) {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
 		else {
 			this.dureeEnMinutes = dureeEnMinutes;
-		}
+		}*/
 		
 	}
 
@@ -146,12 +149,16 @@ public class Seance {
 	}
 
 	public void setPhotographeAssigne(Photographe photographeAssigne) {
-		if(photographeAssigne.aDejaUneSeance(dateSeance,dureeEnMinutes) || photographeAssigne.isEstActif()==false) {
+		this.photographeAssigne = photographeAssigne;
+
+		//c'est au moment ud p_sh dans la bdd quon va regarder si les photgaraphes sont aps deja occupe
+		//donc moi je verifie rien
+		/*if(photographeAssigne.aDejaUneSeance(dateSeance,dureeEnMinutes) || photographeAssigne.isEstActif()==false) {
 			System.err.println("Impossible de créer un séance pour ce photographe : une autre séance est déjà prévue sur ce créneau ou il est incatif");
 		}
 		else {
 			this.photographeAssigne = photographeAssigne;
-		}
+		}*/
 	}
 
 	public Client getClientAssigne() {
@@ -183,7 +190,7 @@ public class Seance {
 			▪ Une séance ne peut être terminée que si sa date est passée.   
 		 */
 		
-		switch (this.statut) {
+		/*switch (this.statut) {
 		
 		case PLANIFIEE :
 			switch (statut) {
@@ -212,9 +219,9 @@ public class Seance {
 			break;
 		default :
 			System.err.println("Impossible de modifer le statut d'une séance déjà annulée ou terminée");
-		}
+		}*/
 		
-		
+		this.statut = statut;
 		
 			
 			

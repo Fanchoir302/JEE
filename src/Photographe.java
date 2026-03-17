@@ -67,16 +67,16 @@ public class Photographe {
 		 * cette action si des séances à venir sont programmées. Ces séances 
 		 * seront dans ce cas annulées. 
 		 */
-		if(estActif == false && this.seancesFuturesPrevues()) {
+		/*if(estActif == false && this.seancesFuturesPrevues()) {
 			
 			System.out.println("Vous confirmez vouloir rendre inactif ce photographe alors que ya des seances prevues ?");
 			
-		}
+		}*/
 		this.estActif = estActif;
 	} 
 	
 	
-	public boolean aDejaUneSeance(LocalDateTime dateSeance, int dureeEnMinutes) {
+	/*public boolean aDejaUneSeance(LocalDateTime dateSeance, int dureeEnMinutes) {
 		//je pense qu'il faut aller voir dans la bdd tout ca tout ca et en verite cette methode est surement a faire dans le controller et pas ici
 		return false;
 	}
@@ -84,7 +84,7 @@ public class Photographe {
 	public boolean seancesFuturesPrevues() {
 		//je pense qu'il faut aller voir dans la bdd tout ca tout ca et en verite cette methode est surement a faire dans le controller et pas ici
 		return false;
-	}
+	}*/
 	
 	
 
