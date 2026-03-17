@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <%- include('./partials/head'); %>
+</head>
+<body class="container">
+
+<header>
+    <%- include('./partials/header'); %>
+</header>
+
+<main>
+    <div class="jumbotron">
+        <h1>Modifier son compte</h1>
+    	<form action="" method="POST">
+            <label>Id : </label>
+    		<input type="text" name="id"/> <br>
+    		<label>Nom : </label>
+    		<input type="text" name="nom"/> <br>
+    		<label>Mail : </label>
+    		<input type="text" name="mail"/> <br>
+            <label>Adresse : </label>
+    		<input type="text" name="adresse"/> <br>
+    		<input type="submit"/>
+    	</form>
+        
+      </div> 
+</main>
+
+<footer>
+    <%- include('./partials/footer'); %>
+</footer>
+
+</body>
+</html>
