@@ -1,0 +1,27 @@
+import java.util.List;
+import java.time.LocalDateTime;
+
+import entity.Client;
+import entity.Personne;
+
+public class testFacture {
+	public static void main(String[] args) {
+		LocalDateTime dateSeance = LocalDateTime.of(2026, 3, 20, 14, 30);
+		
+		int dureeEnMinutes = 30;
+		
+		String lieu = "6 rue de Kerampont, 22300, Lannion, France";
+		
+		List<String> specialites = List.of("Mariage", "Fêtes");
+		Photographe photographeAssigne = new Photographe("nomPhotographe", "photographe@example.com", specialites, true);
+		
+		// Client clientAssigne = new Entreprise("6 rue de Kerampont, 22300, Lannion, France", "contact@irisa.fr", "Irisa");
+		Client clientAssigne = new Personne("9 rue Enssat 22300 Lannion", "stephanie2monaco@enssat.fr", "De Monaco", "Stéphanie");
+		
+		String type = "Fêtes";
+		
+		Seance seance = new Seance(dateSeance, dureeEnMinutes, lieu, photographeAssigne, clientAssigne, type);
+		
+		System.out.println
+	}
+}

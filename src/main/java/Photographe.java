@@ -76,12 +76,13 @@ public class Photographe {
 	} 
 	
 	
-	/*public boolean aDejaUneSeance(LocalDateTime dateSeance, int dureeEnMinutes) {
+	public boolean aDejaUneSeance(LocalDateTime dateSeance, int dureeEnMinutes) {
 		//je pense qu'il faut aller voir dans la bdd tout ca tout ca et en verite cette methode est surement a faire dans le controller et pas ici
+		// TODO: implémenter une méthode
 		return false;
 	}
 	
-	public boolean seancesFuturesPrevues() {
+	/*public boolean seancesFuturesPrevues() {
 		//je pense qu'il faut aller voir dans la bdd tout ca tout ca et en verite cette methode est surement a faire dans le controller et pas ici
 		return false;
 	}*/

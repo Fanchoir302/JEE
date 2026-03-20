@@ -1,3 +1,5 @@
+package entity;
+
 /** 
  * @swagger
  * components:
