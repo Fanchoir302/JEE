@@ -163,9 +163,9 @@ public class SeanceDAO {
 		pstmt.setString(paramIndex, id);
 		pstmt.executeUpdate();
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @param id
 	 */
 	public static void changerStatutSeanceConfirmeeDAO(Int id) {
@@ -180,9 +180,9 @@ public class SeanceDAO {
 		String sql = "UPDATE Seance SET statut = CONFIRMEE";
 		pstmt.executeUpdate();
 	}
-	
+
 	/**
-	 * 
+	 *
 	 * @param id
 	 */
 	public static void changerStatutSeanceAnnuleeDAO(Int id) {
