@@ -7,7 +7,7 @@ import main.DAO.Int;
 
 @Path("/client")
 @Produces(MediaType.APPLICATION_JSON)
-@Consumes(MediaType.APPLICATION_JSON)
+@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
 public class ClientController {
 
     private ClientDAO clientDAO = new ClientDAO();
@@ -15,7 +15,7 @@ public class ClientController {
 
     @POST
     @Path("/edit/{id}")
-    public String modifierClient(@FormParam("id") Int id, @FormParam("name") String nom, @FormParam("mail") String mail, @FormParam("adresse") String adresse) {
+    public String modifierClient(@FormParam("id") Int id, @FormParam("nom") String nom, @FormParam("mail") String mail, @FormParam("adresse") String adresse) {
 
         clientDAO.modifierClientDAO(id, nom, mail, adresse);
         return "Client modifié avec succès";

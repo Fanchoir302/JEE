@@ -1,20 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr">
-<head>
-    <%- include('./partials/head'); %>
-</head>
-<body class="container">
 
-<header>
-    <%- include('./partials/header'); %>
-</header>
+<body class="container">
 
 <main>
     <div class="jumbotron">
         <h1>Modifier son compte</h1>
-    	<form action="" method="POST">
+    	<form id="editForm" action="" method="POST">
             <label>Id : </label>
-    		<input type="text" name="id"/> <br>
+    		<input type="text"  id="idClient" name="id"/> <br>
     		<label>Nom : </label>
     		<input type="text" name="nom"/> <br>
     		<label>Mail : </label>
@@ -23,13 +17,16 @@
     		<input type="text" name="adresse"/> <br>
     		<input type="submit"/>
     	</form>
-        
+		<script>
+			document.getElementById("editForm").addEventListener("submit",function (e) {
+				var id = document.getElementById("idClient").value.trim();
+				if (!id) return;
+				this.action = "/JEE/client/edit/"+ encodeURIComponent(id);
+			});
+        </script>
       </div> 
 </main>
 
-<footer>
-    <%- include('./partials/footer'); %>
-</footer>
 
 </body>
 </html>
