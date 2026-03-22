@@ -8,21 +8,48 @@
         <h1>Modifier son compte</h1>
     	<form id="editForm" action="" method="POST">
             <label>Id actuels: </label>
-    		<input type="text"  id="idClient" name="id"/> <br>
+    		<input type="text"  id="idClient" name="id" onchange="chargerClient()"/> <br>
     		<label>Nom : </label>
-    		<input type="text" name="nom"/> <br>
-    		<label>Mail : </label>
-    		<input type="text" name="mail"/> <br>
+    		<input type="text" id="nom" name="nom"/> <br>
+    		<label>Email : </label>
+    		<input type="text" id="email" name="email"/> <br>
             <label>Adresse : </label>
-    		<input type="text" name="adresse"/> <br>
+    		<input type="text" id="adresse" name="adresse"/> <br>
     		<input type="submit"/>
     	</form>
 		<script>
+			// Pour post le formulaire 
 			document.getElementById("editForm").addEventListener("submit",function (e) {
 				var id = document.getElementById("idClient").value.trim();
 				if (!id) return;
 				this.action = "/JEE/client/edit/"+ encodeURIComponent(id);
 			});
+			
+			// Pour récupérer la liste des ids déjà existants dans le formulaire
+			fetch("http://localhost:8080/client/edit/getIds")
+			.then(response => response.json())
+			.then(ids => {
+				const select = document.getElementById("idClient");
+				ids.forEach(id => {
+					const opt = document.createElement("option");
+					opt.value = id;
+					opt.textContent = id;
+					select.appendChild(opt);
+				});
+			});
+			
+		function chargerClient() {
+			const idChoisi = document.getElementById("idClient").value;
+
+			fetch("http://localhost:8080/client/edit/getClientParId?id=" + idChoisi)
+				.then(response => response.json())
+				.then(client => {
+					document.getElementById("nom").value = client[0];
+					document.getElementById("adresse").value = client[1];
+					document.getElementById("email").value = client[2];
+				});
+		}
+
         </script>
       </div> 
 </main>

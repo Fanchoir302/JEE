@@ -20,4 +20,31 @@ public class ClientController {
         clientDAO.modifierClientDAO(id, nom, mail, adresse);
         return "Client modifié avec succès";
     }
+
+    @GET
+    @Path("/edit/getIds")
+    public void getIds(PrintWriter out) {
+        ArrayList<Integer> ids = clientDAO.listerIdClientDAO();
+
+        out.print("[");
+        for (int i = 0; i < ids.size(); i++) {
+            out.print(ids.get(i));
+            if (i < ids.size() - 1) out.print(",");
+        }
+        out.print("]");
+    }
+
+    @GET
+    @Path("/edit/getClientParId")
+    public void getClientParId(@QueryParam("id") int id, PrintWriter out) {
+
+        Client client = clientDAO.clientParId(id);
+
+        out.print("[\"" 
+            + client.getNom() + "\",\"" 
+            + client.getAdressePostale() + "\",\"" 
+            + client.getEmail() + "\"]");
+    }
+
+
 }
