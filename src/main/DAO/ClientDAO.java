@@ -4,11 +4,11 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class ClientDAO {
-	public static ArrayList<Photogrape> listerClientDAO() {
+	public static ArrayList<Client> listerClientDAO() {
 		String sql = "SELECT * FROM Client";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
 		ResultSet rs = pstmt.executeQuery();
-		ArrayList<Seance> clients = new ArrayList<>();
+		ArrayList<Client> clients = new ArrayList<>();
 		while (rs.next()) {
 			Client Client = new Client(
 				rs.getString("nom"),
@@ -20,7 +20,7 @@ public class ClientDAO {
 		return clients;
 	}
 	
-	public static void creerClientDAO(String nom, String mail, String specialites, Boolean estActif) {
+	public static void creerClientDAO(String nom, String mail, String adresse) {
 		String sql = "INSERT INTO Client (nom, mail, adresse) VALUES (?, ?, ?)";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
 		pstmt.setString(1, nom);
@@ -29,7 +29,7 @@ public class ClientDAO {
 		pstmt.executeUpdate();
 	}
 	
-	public static void modifierClientDAO(Int id, String nom, String mail, String specialites) {
+	public static void modifierClientDAO(Int id, String nom, String mail, String adresse) {
 		String sql = "UPDATE Client SET";
 		(if nom != null) {
 			sql += " nom = ?,";
@@ -67,5 +67,17 @@ public class ClientDAO {
 		PreparedStatement pstmt = connection.prepareStatement(sql);
 		pstmt.setString(1, id);
 		pstmt.executeUpdate();
+	}
+
+	public static Arraylist<Integer> listerIdClientDAO(){
+		String sql = "SELECT id FROM Client";
+		PreparedStatement pstmt = connection.prepareStatement(sql);
+		ResultSet rs = pstmt.executeQuery();
+		ArrayList<Integer> listeId = new ArrayList<>();
+		while (rs.next()) {
+			int id = rs.getInt("id");
+			listeId.add(id);
+		}
+		return listeId;
 	}
 }
