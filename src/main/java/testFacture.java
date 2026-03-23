@@ -1,12 +1,12 @@
 import java.util.List;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
-import entity.Client;
-import entity.Personne;
+import entity.*;
 
 public class testFacture {
 	public static void main(String[] args) {
-		LocalDateTime dateSeance = LocalDateTime.of(2026, 3, 20, 14, 30);
+		LocalDateTime dateSeance = LocalDateTime.of(2027, 3, 20, 14, 30);
 		
 		int dureeEnMinutes = 30;
 		
@@ -20,8 +20,13 @@ public class testFacture {
 		
 		String type = "Fêtes";
 		
-		Seance seance = new Seance(dateSeance, dureeEnMinutes, lieu, photographeAssigne, clientAssigne, type);
+		BigDecimal prix = new BigDecimal("75.25");
 		
-		System.out.println
+		Seance seance = new Seance(dateSeance, dureeEnMinutes, lieu, photographeAssigne, clientAssigne, type, prix);
+		
+		seance.setStatut(Statuts.CONFIRMEE);
+		seance.setStatut(Statuts.TERMINEE);
+		
+		System.out.println(seance);
 	}
 }

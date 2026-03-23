@@ -1,9 +1,8 @@
+package entity;
+
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
-
-import entity.Client;
-
-
 
 public class Seance {
 /*
@@ -18,6 +17,7 @@ public class Seance {
 	private Client clientAssigne;
 	private String type;
 	private Statuts statut;
+	private BigDecimal prix;
 	
 	
 	//quand on cree une seance, on ne choisit pas son statut, elle est d'offfice PLANIFIEE
@@ -25,7 +25,7 @@ public class Seance {
 	
 	//prend tous les parametres
 	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
-			Client clientAssigne, String type) {
+			Client clientAssigne, String type, BigDecimal prix) {
 		
 		if(dureeEnMinutes <=0) {//du bon sens
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
@@ -46,6 +46,7 @@ public class Seance {
 					this.clientAssigne = clientAssigne;
 					this.type = type;
 					this.statut = Statuts.PLANIFIEE;
+					this.prix = prix;
 				}
 				
 			}
@@ -56,7 +57,7 @@ public class Seance {
 	
 	//si on sait pas encore qui est le client de la seance mais on connait tout le reste
 	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
-			String type, Statuts statut) {
+			String type, BigDecimal prix) {
 		if(dureeEnMinutes <=0) {//du bon sens
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
@@ -75,6 +76,7 @@ public class Seance {
 					this.photographeAssigne = photographeAssigne;
 					this.type = type;
 					this.statut = Statuts.PLANIFIEE;
+					this.prix = prix;
 				}
 				
 			}
@@ -84,7 +86,7 @@ public class Seance {
 
 
 	//pas de client ni de photographe assigne a la seance
-	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, String type) {
+	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, String type, BigDecimal prix) {
 		if(dureeEnMinutes <=0) {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
@@ -99,6 +101,7 @@ public class Seance {
 				this.lieu = lieu;
 				this.type = type;
 				this.statut = Statuts.PLANIFIEE;
+				this.prix = prix;
 			}
 		}
 		
@@ -229,6 +232,10 @@ public class Seance {
 			
 		
 	}
+	
+	public BigDecimal getPrix() {
+		return this.prix;
+	}
 
 
 
@@ -237,7 +244,7 @@ public class Seance {
 	public String toString() {
 		return "Seance [dateSeance=" + dateSeance + ", dureeEnMinutes=" + dureeEnMinutes + ", lieu=" + lieu
 				+ ", photographeAssigne=" + photographeAssigne + ", clientAssigne=" + clientAssigne + ", type=" + type
-				+ ", statut=" + statut + "]";
+				+ ", statut=" + statut + ", prix=" + prix + "]";
 	}
 
 
@@ -269,6 +276,10 @@ public class Seance {
 	
 	
 	
-	
+	public void toPdf() {
+		if (!Statuts.TERMINEE.equals(this.statut)) {
+			System.err.println("Impossible de générer une facture pour une séance qui n'est pas terminée");
+		}
+	}
 	
 }
