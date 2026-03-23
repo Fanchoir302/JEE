@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<body class="container">
+
+<main>
+    <div class="jumbotron">
+        <h1>Modifier informations d'un photographe</h1>
+    	<form id="editForm" action="" method="POST">
+            <label>Id actuel : </label>
+            <select id="idPhotographe" name="id" onchange="chargerPhotographe()"></select> <br>
+
+            <label>Nom : </label>
+            <input type="text" id="nom" name="nom"/> <br>
+
+            <label>Email : </label>
+            <input type="text" id="email" name="email"/> <br>
+
+            <label>Actif : </label>
+            <input type="text" id="estActif" name="estActif"/> <br>
+
+            <label>Spécialités actuelles :</label>
+            <select id="specialitesSuppr" multiple></select> <br>
+
+            <label>Ajouter une spécialité :</label>
+            <select id="specialitesAj" multiple></select> <br>
+
+    		<input type="submit"/>
+    	</form>
+		<script>
+			// Pour post le formulaire 
+			document.getElementById("editForm").addEventListener("submit",function (e) {
+				var id = document.getElementById("idPhotographe").value.trim();
+				if (!id) return;
+				this.action = "/JEE/photographe/edit/"+ encodeURIComponent(id);
+			});
+			
+			// Pour récupérer la liste des ids déjà existants dans le formulaire
+			fetch("http://localhost:8080/photographe/edit/getIds")
+			.then(response => response.json())
+			.then(ids => {
+				const select = document.getElementById("idPhotographe");
+				ids.forEach(id => {
+					const opt = document.createElement("option");
+					opt.value = id;
+					opt.textContent = id;
+					select.appendChild(opt);
+				});
+			});
+			
+		function chargerPhotographe() {
+            const idChoisi = document.getElementById("idPhotographe").value;
+
+            fetch("http://localhost:8080/photographe/edit/getPhotographeParId?id=" + idChoisi)
+                .then(response => response.json())
+                .then(photographe => {
+
+                    // Remplir les champs simples
+                    document.getElementById("nom").value = photographe[0];
+                    document.getElementById("email").value = photographe[1];
+                    document.getElementById("estActif").value = photographe[2];
+
+                    // Récupérer les listes
+                    const selectSuppr = document.getElementById("specialitesSuppr");
+                    const selectAj = document.getElementById("specialitesAj");
+
+                    // Vider les anciennes options
+                    selectSuppr.innerHTML = "";
+                    selectAj.innerHTML = "";
+
+                    // Ajouter les spécialités
+                    photographe[3].forEach(spe => {
+                        const opt1 = document.createElement("option");
+                        opt1.value = spe;
+                        opt1.textContent = spe;
+                        selectSuppr.appendChild(opt1);
+
+                        const opt2 = document.createElement("option");
+                        opt2.value = spe;
+                        opt2.textContent = spe;
+                        selectAj.appendChild(opt2);
+                    });
+                });
+        }
+
+        </script>
+      </div> 
+</main>
+
+
+</body>
+</html>

@@ -27,7 +27,7 @@ public class PhotographeController {
     @GET
     @Path("/edit/getIds")
     public void getIds(PrintWriter out) {
-        ArrayList<Integer> ids = clientDAO.listerIdClientDAO();
+        ArrayList<Integer> ids = photographeDAO.listerIdPhotographeDAO();
 
         out.print("[");
         for (int i = 0; i < ids.size(); i++) {

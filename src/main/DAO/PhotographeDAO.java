@@ -134,5 +134,16 @@ public class PhotographeDAO {
 
     	return photographe;
 }
+	public static Arraylist<Integer> listerIdPhotographeDAO(){
+		String sql = "SELECT id FROM Photographe";
+		PreparedStatement pstmt = connection.prepareStatement(sql);
+		ResultSet rs = pstmt.executeQuery();
+		ArrayList<Integer> listeId = new ArrayList<>();
+		while (rs.next()) {
+			int id = rs.getInt("id");
+			listeId.add(id);
+		}
+		return listeId;
+	}
 
 }
