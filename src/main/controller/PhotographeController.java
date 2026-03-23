@@ -8,19 +8,32 @@ public class PhotographeController {
 
     @POST
     @Path("/edit/{id}")
-    public String modifierPhotographe(@FormParam("id") Int id, @FormParam("nom") String nom, @FormParam("mail") String mail, ArrayList<String> listeSpeSuppr, ArrayList<String> listeSpeAj) {
+    public String modifierPhotographe(
+            @PathParam("id") int id,
+            @FormParam("nom") String nom,
+            @FormParam("mail") String mail,
+            @FormParam("estActif") boolean estActif,
+            @FormParam("speSuppr") List<String> listeSpeSuppr,
+            @FormParam("speAj") List<String> listeSpeAj
+    ) {
 
-        photograheDAO.modifierPhotographeDAO(id, nom, mail);
-        for spesupp in listeSpeSuppr{
-            photographeDAO.supprimerSpecialitePhotgrapheDAO(id, spesupp);
+        photographeDAO.modifierPhotographeDAO(id, nom, mail, estActif);
+
+        if (listeSpeSuppr != null) {
+            for (String spe : listeSpeSuppr) {
+                photographeDAO.supprimerSpecialitePhotographeDAO(id, spe);
+            }
         }
-        for speaj in listeSpeAj{
-            photographeDAO.ajouterSpecialitePhotographeDAO(id, speaj);
+
+        if (listeSpeAj != null) {
+            for (String spe : listeSpeAj) {
+                photographeDAO.ajouterSpecialitePhotographeDAO(id, spe);
+            }
         }
-        
-        
+
         return "Photographe modifié avec succès";
     }
+
 
 
 
