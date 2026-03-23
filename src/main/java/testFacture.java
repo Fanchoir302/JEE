@@ -28,5 +28,7 @@ public class testFacture {
 		seance.setStatut(Statuts.TERMINEE);
 		
 		System.out.println(seance);
+		
+		seance.generatePdf();
 	}
 }

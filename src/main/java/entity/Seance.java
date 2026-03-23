@@ -3,6 +3,8 @@ package entity;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+import java.io.FileOutputStream;
 
 public class Seance {
 /*
@@ -274,11 +276,59 @@ public class Seance {
 	}
 	
 	
+	public String toHtml() {
+	    String html = """
+	        <html>
+	        <body>
+	            <h1>Facture</h1>
+	            <p><b>Client :</b> %s</p>
+	            <p><b>Date :</b> %s</p>
+	            <p><b>Lieu :</b> %s</p>
+
+	            <table border="1">
+	                <tr>
+	                    <th>Type</th>
+	                    <th>Durée</th>
+	                    <th>Prix</th>
+	                </tr>
+	                <tr>
+	                    <td>%s</td>
+	                    <td>%d min</td>
+	                    <td>%s €</td>
+	                </tr>
+	            </table>
+	        </body>
+	        </html>
+	        """;
+
+	    return String.format(
+	        html,
+	        clientAssigne,
+	        dateSeance,
+	        lieu,
+	        type,
+	        dureeEnMinutes,
+	        prix
+	    );
+	}
 	
 	
-	public void toPdf() {
+	public void generatePdf() {
 		if (!Statuts.TERMINEE.equals(this.statut)) {
 			System.err.println("Impossible de générer une facture pour une séance qui n'est pas terminée");
+		}
+		
+		try (FileOutputStream os = new FileOutputStream("facture.pdf")) {
+			String html = toHtml();
+			PdfRendererBuilder builder = new PdfRendererBuilder();
+	        builder.withHtmlContent(html, null);
+	        builder.toStream(os);
+	        builder.run();
+
+	        System.out.println("PDF généré !");
+		}
+		catch (Exception e) {
+			e.printStackTrace();
 		}
 	}
 	
