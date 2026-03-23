@@ -57,7 +57,7 @@ public class Photographe {
 		this.specialites = specialites;
 	}
 
-	public boolean isEstActif() {
+	public boolean getEstActif() {
 		return estActif;
 	}
 

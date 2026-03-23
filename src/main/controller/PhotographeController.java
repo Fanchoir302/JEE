@@ -39,15 +39,32 @@ public class PhotographeController {
 
     @GET
     @Path("/edit/getPhotographeParId")
-    public void getClientParId(@QueryParam("id") int id, PrintWriter out) {
+    public void getPhotographeParId(@QueryParam("id") int id, PrintWriter out) {
 
-        Photographe = photographeDAO.photographeParId(id);
+        Photographe photographe = photographeDAO.photographeParId(id);
 
-        out.print("[\"" 
-            + client.getNom() + "\",\"" 
-            + client.getAdressePostale() + "\",\"" 
-            + client.getEmail() + "\"]");
+        StringBuilder json = new StringBuilder();
+        json.append("[\"")
+            .append(photographe.getNom()).append("\",\"")
+            .append(photographe.getEmail()).append("\",\"")
+            .append(photographe.getEstActif()).append("\",");
+
+        // Liste des spécialités
+        json.append("[");
+        List<String> specialites = photographe.getSpecialites();
+        for (int i = 0; i < specialites.size(); i++) {
+            json.append("\"").append(specialites.get(i)).append("\"");
+            if (i < specialites.size() - 1) {
+                json.append(",");
+            }
+        }
+        json.append("]");
+
+        json.append("]");
+
+        out.print(json.toString());
     }
+
 
 
 }
