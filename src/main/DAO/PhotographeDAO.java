@@ -22,18 +22,26 @@ public class PhotographeDAO {
 		return photographes;
 	}
 	
-	public static void creerPhotgrapheDAO(String nom, String mail, String specialites, Boolean estActif) {
-		String sql = "INSERT INTO Photographe (nom, mail, specialites, estActif) VALUES (?, ?, ?, ?)";
+	public static void creerPhotographeDAO(String nom, String mail, Boolean estActif) throws SQLException {
+    String sql = "INSERT INTO Photographe (nom, mail, estActif) VALUES (?, ?, ?)";
+    PreparedStatement pstmt = connection.prepareStatement(sql);
+    pstmt.setString(1, nom);
+    pstmt.setString(2, mail);
+    pstmt.setBoolean(3, estActif);
+    pstmt.executeUpdate();
+}
+
+	public static void ajouterSpecialitePhotographeDAO(int id, String specialite) throws SQLException {
+		String sql = "INSERT INTO EstSpecialiste (specialite, photographe) VALUES (?, ?)";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
-		pstmt.setString(1, nom);
-		pstmt.setString(2, mail);
-		pstmt.setString(3, specialites);
-		pstmt.setString(4, estActif);
+		pstmt.setString(1, specialite);
+		pstmt.setInt(2, id);
 		pstmt.executeUpdate();
 	}
+
 	
 	public static void modifierPhotgrapheDAO(Int id, String nom, String mail, String specialites) {
-		String sql = "UPDATE Photographe SET";
+		String sql = "UPDATE Photographe JOIN  SET";
 		(if nom != null) {
 			sql += " nom = ?,";
 		}
