@@ -33,7 +33,7 @@ public class PhotographeDAO {
 
 	
 	
-	public static void modifierPhotgrapheDAO(Int id, String nom, String mail) {
+	public static void modifierPhotographeDAO(Int id, String nom, String mail) {
 		String sql = "UPDATE Photographe SET";
 		(if nom != null) {
 			sql += " nom = ?,";
@@ -55,7 +55,7 @@ public class PhotographeDAO {
 		pstmt.executeUpdate();
 	}
 	
-	public static void supprimerPhotgrapheDAO(Int id) {
+	public static void supprimerPhotographeDAO(Int id) {
 		String sql = "DELETE FROM Photographe WHERE id = ?";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
 		pstmt.setString(1, id);
@@ -96,4 +96,43 @@ public class PhotographeDAO {
 		pstmt.setString(2, specialite);
 		pstmt.executeUpdate();
 		}
+
+	public static Photographe photographeParId(int id) {
+
+		String sql = """
+			SELECT p.id, p.nom, p.email, p.estActif, es.specialite
+			FROM Photographe p
+			LEFT JOIN EstSpecialiste es ON p.id = es.photographe
+			WHERE p.id = ?
+		""";
+
+		PreparedStatement pstmt = connection.prepareStatement(sql);
+		pstmt.setInt(1, id);
+
+		ResultSet rs = pstmt.executeQuery();
+
+		Photographe photographe = null;
+		List<String> specialites = new ArrayList<>();
+
+		while (rs.next()) {
+
+			if (photographe == null) {
+				photographe = new Photographe(
+					rs.getString("nom"),
+					rs.getString("email"),
+					specialites,
+					rs.getBoolean("estActif")
+				);
+			}
+
+			// Ajouter la spécialité si elle existe
+			String spe = rs.getString("specialite");
+			if (spe != null) {
+				specialites.add(spe);
+			}
+		}
+
+    	return photographe;
+}
+
 }

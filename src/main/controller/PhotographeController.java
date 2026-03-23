@@ -3,16 +3,26 @@
 @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
 public class PhotographeController {
 
-    private ClientDAO clientDAO = new ClientDAO();
+    private PhotographeDAO photograheDAO = new PhotographeDAO();
 
 
     @POST
     @Path("/edit/{id}")
-    public String  modifierPhotgrapheDAO(@FormParam("id") Int id, @FormParam("nom") String nom, @FormParam("mail") String mail, @FormParam("specialites") String specialites) {
+    public String modifierPhotographe(@FormParam("id") Int id, @FormParam("nom") String nom, @FormParam("mail") String mail, ArrayList<String> listeSpeSuppr, ArrayList<String> listeSpeAj) {
 
-        clientDAO.modifierClientDAO(id, nom, mail, adresse);
-        return "Client modifié avec succès";
+        photograheDAO.modifierPhotographeDAO(id, nom, mail);
+        for spesupp in listeSpeSuppr{
+            photographeDAO.supprimerSpecialitePhotgrapheDAO(id, spesupp);
+        }
+        for speaj in listeSpeAj{
+            photographeDAO.ajouterSpecialitePhotographeDAO(id, speaj);
+        }
+        
+        
+        return "Photographe modifié avec succès";
     }
+
+
 
     @GET
     @Path("/edit/getIds")
@@ -28,10 +38,10 @@ public class PhotographeController {
     }
 
     @GET
-    @Path("/edit/getClientParId")
+    @Path("/edit/getPhotographeParId")
     public void getClientParId(@QueryParam("id") int id, PrintWriter out) {
 
-        Client client = clientDAO.clientParId(id);
+        Photographe = photographeDAO.photographeParId(id);
 
         out.print("[\"" 
             + client.getNom() + "\",\"" 
