@@ -31,25 +31,15 @@ public class PhotographeDAO {
     pstmt.executeUpdate();
 }
 
-	public static void ajouterSpecialitePhotographeDAO(int id, String specialite) throws SQLException {
-		String sql = "INSERT INTO EstSpecialiste (specialite, photographe) VALUES (?, ?)";
-		PreparedStatement pstmt = connection.prepareStatement(sql);
-		pstmt.setString(1, specialite);
-		pstmt.setInt(2, id);
-		pstmt.executeUpdate();
-	}
-
 	
-	public static void modifierPhotgrapheDAO(Int id, String nom, String mail, String specialites) {
-		String sql = "UPDATE Photographe JOIN  SET";
+	
+	public static void modifierPhotgrapheDAO(Int id, String nom, String mail) {
+		String sql = "UPDATE Photographe SET";
 		(if nom != null) {
 			sql += " nom = ?,";
 		}
 		(if mail != null) {
 			sql += " mail = ?,";
-		}
-		(if specialites != null) {
-			sql += " specialites = ?,";
 		}
 		sql = sql.substring(0, sql.length() - 1); // Supprimer la dernière virgule
 		sql += " WHERE id = ?";
@@ -60,9 +50,6 @@ public class PhotographeDAO {
 		}
 		if (mail != null) {
 			pstmt.setString(paramIndex++, mail);
-		}
-		if (specialites != null) {
-			pstmt.setString(paramIndex++, specialites);
 		}
 		pstmt.setString(paramIndex, id);
 		pstmt.executeUpdate();
@@ -94,4 +81,19 @@ public class PhotographeDAO {
 		}
 		pstmt.executeUpdate();
 	}
+
+	public static void ajouterSpecialitePhotographeDAO(int id_photographe, String specialite) throws SQLException {
+		String sql = "INSERT INTO EstSpecialiste (specialite, photographe) VALUES (?, ?)";
+		PreparedStatement pstmt = connection.prepareStatement(sql);
+		pstmt.setString(1, specialite);
+		pstmt.setInt(2, id_photographe);
+		pstmt.executeUpdate();
+	}
+
+	public static void supprimerSpecialitePhotgrapheDAO(Int id_photographe, String specialite) {
+		String sql = "DELETE FROM EstSpecialite WHERE photographe = ? and specialite = ?";
+		pstmt.setInt(1, id_photographe);
+		pstmt.setString(2, specialite);
+		pstmt.executeUpdate();
+		}
 }
