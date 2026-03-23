@@ -1,3 +1,10 @@
+package main.controller;
+
+import jakarta.ws.rs.*;
+import jakarta.ws.rs.core.MediaType;
+import main.DAO.PhotographeDAO;
+import main.DAO.Int;
+
 @Path("/photographe")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
