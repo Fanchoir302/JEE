@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import java.io.FileOutputStream;
+import java.time.format.DateTimeFormatter;
 
 public class Seance {
 /*
@@ -281,7 +282,13 @@ public class Seance {
 	        <html>
 	        <body>
 	            <h1>Facture</h1>
-	            <p><b>Client :</b> %s</p>
+	            <p><b>Client :</b></p>
+	            <p>%s</p>
+	    		<p>%s</p>
+	    		<p>%s</p>
+	    		<p><b>Photographe :</b></p>
+	    		<p>%s</p>
+	    		<p>%s</p>
 	            <p><b>Date :</b> %s</p>
 	            <p><b>Lieu :</b> %s</p>
 
@@ -300,11 +307,26 @@ public class Seance {
 	        </body>
 	        </html>
 	        """;
-
+	    String client = "";
+	    if (clientAssigne instanceof Personne) {
+	    	client = ((Personne) clientAssigne).getPrenom() + " " + ((Personne) clientAssigne).getNom();
+	    }
+	    else if (clientAssigne instanceof Entreprise) {
+	    	client = ((Entreprise) clientAssigne).getRaisonSociale();
+	    }
+	    else {
+	    	System.err.println("Type de client non supporté");
+	    }
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+		String dateFormatee = dateSeance.format(formatter);
 	    return String.format(
 	        html,
-	        clientAssigne,
-	        dateSeance,
+	        client,
+	        clientAssigne.getAdressePostale(),
+	        clientAssigne.getEmail(),
+	        photographeAssigne.getNom(),
+	        photographeAssigne.getEmail(),
+	        dateFormatee,
 	        lieu,
 	        type,
 	        dureeEnMinutes,
@@ -331,5 +353,4 @@ public class Seance {
 			e.printStackTrace();
 		}
 	}
-	
 }
