@@ -1,14 +1,18 @@
 package com.jee.DAO;
-import com.jee.entity.Client;
 import java.sql.*;
 import java.util.ArrayList;
 
+import com.jee.entity.Client;
+
 public class ClientDAO {
+	
+	private static GestionnaireBDD gestionnaireBDD;
+	
 	public static ArrayList<Client> listerClientDAO() {
 		String sql = "SELECT * FROM Client";
-		PreparedStatement pstmt = connection.prepareStatement(sql);
+		PreparedStatement pstmt = gestionnaireBDD.getConnection().prepareStatement(sql);
 		ResultSet rs = pstmt.executeQuery();
-		ArrayList<Seance> clients = new ArrayList<>();
+		ArrayList<Client> clients = new ArrayList<>();
 		while (rs.next()) {
 			Client Client = new Client(
 				rs.getString("nom"),

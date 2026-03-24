@@ -5,6 +5,8 @@ import java.util.ArrayList;
 
 public class SeanceDAO {
 	
+	private static GestionnaireBDD gestionnaireBDD;
+	
 	/**
 	 * Récupère la liste de toutes les séances.
 	 * 
