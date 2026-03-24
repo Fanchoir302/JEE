@@ -280,19 +280,50 @@ public class Seance {
 	public String toHtml() {
 	    String html = """
 	        <html>
+			<head>
+				<style>
+					table {
+						border-collapse: collapse;
+						width: 100%%;
+					}
+
+					.header-table {
+						border: 1px solid black;
+					}
+
+					.cell {
+						border: 1px solid black;
+						vertical-align: top;
+						text-align: left;
+						padding: 10px;
+					}
+
+					.title {
+						font-weight: bold;
+					}
+				</style>
+			</head>
 	        <body>
 	            <h1>Facture</h1>
-	            <p><b>Client :</b></p>
-	            <p>%s</p>
-	    		<p>%s</p>
-	    		<p>%s</p>
-	    		<p><b>Photographe :</b></p>
-	    		<p>%s</p>
-	    		<p>%s</p>
+	            <table class="header-table">
+	    		      <tr>
+	    		      		<td class="cell">
+	    		      			<p class="title">Photographe :</p>
+					    		<p>%s</p>
+					    		<p>%s</p>
+	    		      		</td>
+	    		      		<td class="cell">
+	    		      			<p class="title">Client :</p>
+					            <p>%s</p>
+					    		<p>%s</p>
+					    		<p>%s</p>
+	    		      		</td>
+	    		      </tr>
+	            </table>
 	            <p><b>Date :</b> %s</p>
 	            <p><b>Lieu :</b> %s</p>
 
-	            <table border="1">
+	            <table class="header-table">
 	                <tr>
 	                    <th>Type</th>
 	                    <th>Durée</th>
@@ -321,11 +352,11 @@ public class Seance {
 		String dateFormatee = dateSeance.format(formatter);
 	    return String.format(
 	        html,
+	        photographeAssigne.getNom(),
+	        photographeAssigne.getEmail(),
 	        client,
 	        clientAssigne.getAdressePostale(),
 	        clientAssigne.getEmail(),
-	        photographeAssigne.getNom(),
-	        photographeAssigne.getEmail(),
 	        dateFormatee,
 	        lieu,
 	        type,
