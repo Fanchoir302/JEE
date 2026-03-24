@@ -1,9 +1,12 @@
-package main.controller;
+package com.jee.controller;
 
 import jakarta.ws.rs.*;
+
 import jakarta.ws.rs.core.MediaType;
-import main.DAO.PhotographeDAO;
-import main.DAO.Int;
+
+import java.util.List;
+
+import com.jee.DAO.PhotographeDAO;
 
 @Path("/photographe")
 @Produces(MediaType.APPLICATION_JSON)
@@ -24,7 +27,7 @@ public class PhotographeController {
             @FormParam("speAj") List<String> listeSpeAj
     ) {
 
-        photographeDAO.modifierPhotographeDAO(id, nom, mail, estActif);
+        photograheDAO.modifierPhotographeDAO(id, nom, mail, estActif);
 
         if (listeSpeSuppr != null) {
             for (String spe : listeSpeSuppr) {
@@ -41,20 +44,11 @@ public class PhotographeController {
         return "Photographe modifié avec succès";
     }
 
-
-
-
     @GET
     @Path("/edit/getIds")
-    public void getIds(PrintWriter out) {
-        ArrayList<Integer> ids = photographeDAO.listerIdPhotographeDAO();
-
-        out.print("[");
-        for (int i = 0; i < ids.size(); i++) {
-            out.print(ids.get(i));
-            if (i < ids.size() - 1) out.print(",");
-        }
-        out.print("]");
+    @Produces(MediaType.APPLICATION_JSON)
+    public List<Integer> getIds() {
+        return photographeDAO.listerIdPhotographeDAO();
     }
 
     @GET

@@ -1,5 +1,5 @@
-package gestionnaire;
-
+package DAO;
+import entity.Seance;
 import java.sql.*;
 import java.util.ArrayList;
 

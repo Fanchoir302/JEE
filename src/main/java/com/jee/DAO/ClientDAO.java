@@ -1,10 +1,10 @@
-package gestionnaire;
-
+package com.jee.DAO;
+import com.jee.entity.Client;
 import java.sql.*;
 import java.util.ArrayList;
 
 public class ClientDAO {
-	public static ArrayList<Photographe> listerClientDAO() {
+	public static ArrayList<Client> listerClientDAO() {
 		String sql = "SELECT * FROM Client";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
 		ResultSet rs = pstmt.executeQuery();

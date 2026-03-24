@@ -1,3 +1,4 @@
+package com.jee.entity;
 import java.time.LocalDateTime;
 import java.util.List;
 

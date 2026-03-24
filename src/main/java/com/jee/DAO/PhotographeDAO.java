@@ -1,26 +1,65 @@
-package gestionnaire;
-
+package com.jee.DAO;
+import com.jee.entity.Photographe;
 import java.sql.*;
 import java.util.ArrayList;
 
 public class PhotographeDAO {
 	
-	public static ArrayList<Photographe> listerPhotgrapheDAO() {
-		String sql = "SELECT * FROM Photographe";
-		PreparedStatement pstmt = connection.prepareStatement(sql);
-		ResultSet rs = pstmt.executeQuery();
-		ArrayList<Seance> photographes = new ArrayList<>();
-		while (rs.next()) {
-			Photographe photographe = new Photographe(
-				rs.getString("nom"),
-				rs.getString("mail"),
-				rs.getString("specialite"),
-				rs.getInt("statut")
-			);
-			photographes.add(photographe);
-		}
-		return photographes;
+	public static ArrayList<Photographe> listerPhotographeDAO() throws SQLException {
+
+	    String sql = """
+	        SELECT p.id, p.nom, p.email, p.estActif, es.specialite
+	        FROM Photographe p
+	        LEFT JOIN EstSpecialiste es ON p.id = es.photographe
+	        ORDER BY p.id
+	    """;
+
+	    PreparedStatement pstmt = connection.prepareStatement(sql);
+	    ResultSet rs = pstmt.executeQuery();
+
+	    ArrayList<Photographe> photographes = new ArrayList<>();
+
+	    Photographe photographe = null;
+	    int lastId = -1;
+
+	    while (rs.next()) {
+
+	        int id = rs.getInt("id");
+
+	        // Si on change de photographe → on en crée un nouveau
+	        if (id != lastId) {
+
+	            // Si ce n'est pas le premier, on ajoute le précédent à la liste
+	            if (photographe != null) {
+	                photographes.add(photographe);
+	            }
+
+	            // Nouveau photographe
+	            photographe = new Photographe(
+	                rs.getString("nom"),
+	                rs.getString("email"),
+	                new ArrayList<>(),
+	                rs.getBoolean("estActif")
+	            );
+
+	            lastId = id;
+	        }
+
+	        // Ajouter la spécialité si elle existe
+	        String spe = rs.getString("specialite");
+	        if (spe != null) {
+	            photographe.getSpecialites().add(spe);
+	        }
+	    }
+
+	    // Ajouter le dernier photographe
+	    if (photographe != null) {
+	        photographes.add(photographe);
+	    }
+
+	    return photographes;
 	}
+
 	
 	public static void creerPhotographeDAO(String nom, String mail, Boolean estActif) throws SQLException {
     String sql = "INSERT INTO Photographe (nom, mail, estActif) VALUES (?, ?, ?)";
@@ -33,7 +72,7 @@ public class PhotographeDAO {
 
 	
 	
-	public static void modifierPhotographeDAO(Int id, String nom, String mail) {
+	public static void modifierPhotographeDAO(int id, String nom, String mail) {
 		String sql = "UPDATE Photographe SET";
 		(if nom != null) {
 			sql += " nom = ?,";
@@ -55,22 +94,22 @@ public class PhotographeDAO {
 		pstmt.executeUpdate();
 	}
 	
-	public static void supprimerPhotographeDAO(Int id) {
+	public static void supprimerPhotographeDAO(int id) {
 		String sql = "DELETE FROM Photographe WHERE id = ?";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
-		pstmt.setString(1, id);
+		pstmt.setInt(1, id);
 		pstmt.executeUpdate();
 		
 		String sql = "DELETE FROM Seance WHERE Photographe = ?";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
-		pstmt.setString(1, id);
+		pstmt.setInt(1, id);
 		pstmt.executeUpdate();
 	}
 	
-	public static void changerStatutPhotographeDAO(Int id) {
+	public static void changerStatutPhotographeDAO(int id) {
 		String sql = "SELECT estActif FROM Photographe WHERE id = ?";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
-		pstmt.setString(1, id);
+		pstmt.setInt(1, id);
 		ResultSet rs = pstmt.executeQuery();
 		String activite = rs.getString("estActif");
 		if (activite = "actif") {
@@ -90,8 +129,9 @@ public class PhotographeDAO {
 		pstmt.executeUpdate();
 	}
 
-	public static void supprimerSpecialitePhotgrapheDAO(Int id_photographe, String specialite) {
+	public static void supprimerSpecialitePhotgrapheDAO(int id_photographe, String specialite) {
 		String sql = "DELETE FROM EstSpecialite WHERE photographe = ? and specialite = ?";
+		PreparedStatement pstmt = connection.prepareStatement(sql);
 		pstmt.setInt(1, id_photographe);
 		pstmt.setString(2, specialite);
 		pstmt.executeUpdate();

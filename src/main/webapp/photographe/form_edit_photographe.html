@@ -28,30 +28,40 @@
     		<input type="submit"/>
     	</form>
 		<script>
-			// Pour post le formulaire 
+			
+			
+			// Pour récupérer la liste des ids déjà existants dans le formulaire
+			fetch("http://localhost:8080/JEE/api/photographe/edit/getIds")
+            .then(response => response.json())
+            .then(ids => {
+                console.log(ids);
+                remplirMenu(ids);
+            })
+            .catch(err => console.error("Erreur fetch :", err));
+            
+            function remplirMenu(ids) {
+                const select = document.getElementById("idPhotographe");
+
+                ids.forEach(id => {
+                    const option = document.createElement("option");
+                    option.value = id;
+                    option.textContent = id;
+                    select.appendChild(option);
+                });
+            }
+
+
+            // Pour post le formulaire 
 			document.getElementById("editForm").addEventListener("submit",function (e) {
 				var id = document.getElementById("idPhotographe").value.trim();
 				if (!id) return;
-				this.action = "/JEE/photographe/edit/"+ encodeURIComponent(id);
-			});
-			
-			// Pour récupérer la liste des ids déjà existants dans le formulaire
-			fetch("http://localhost:8080/photographe/edit/getIds")
-			.then(response => response.json())
-			.then(ids => {
-				const select = document.getElementById("idPhotographe");
-				ids.forEach(id => {
-					const opt = document.createElement("option");
-					opt.value = id;
-					opt.textContent = id;
-					select.appendChild(opt);
-				});
+				this.action = "/JEE/api/photographe/edit/"+ encodeURIComponent(id);
 			});
 			
 		function chargerPhotographe() {
             const idChoisi = document.getElementById("idPhotographe").value;
 
-            fetch("http://localhost:8080/photographe/edit/getPhotographeParId?id=" + idChoisi)
+            fetch("http://localhost:8080/JEE/api/photographe/edit/getPhotographeParId?id=" + idChoisi)
                 .then(response => response.json())
                 .then(photographe => {
 
