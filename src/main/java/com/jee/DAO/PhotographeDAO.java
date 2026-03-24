@@ -147,7 +147,7 @@ public class PhotographeDAO {
 		pstmt.executeUpdate();
 	}
 
-	public static void supprimerSpecialitePhotgrapheDAO(int id_photographe, String specialite) throws SQLException {
+	public static void supprimerSpecialitePhotographeDAO(int id_photographe, String specialite) throws SQLException {
 		String sql = "DELETE FROM EstSpecialite WHERE photographe = ? and specialite = ?";
 		PreparedStatement pstmt = gestionnaireBDD.getConnection().prepareStatement(sql);
 		pstmt.setInt(1, id_photographe);

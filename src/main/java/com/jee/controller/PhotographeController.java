@@ -4,16 +4,19 @@ import jakarta.ws.rs.*;
 
 import jakarta.ws.rs.core.MediaType;
 
+import java.io.PrintWriter;
+import java.sql.SQLException;
 import java.util.List;
 
 import com.jee.DAO.PhotographeDAO;
+import com.jee.entity.*;
 
 @Path("/photographe")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
 public class PhotographeController {
 
-    private PhotographeDAO photograheDAO = new PhotographeDAO();
+    private PhotographeDAO photographeDAO = new PhotographeDAO();
 
 
     @POST
@@ -25,9 +28,9 @@ public class PhotographeController {
             @FormParam("estActif") boolean estActif,
             @FormParam("speSuppr") List<String> listeSpeSuppr,
             @FormParam("speAj") List<String> listeSpeAj
-    ) {
+    ) throws SQLException {
 
-        photograheDAO.modifierPhotographeDAO(id, nom, mail, estActif);
+        photographeDAO.modifierPhotographeDAO(id, nom, mail);
 
         if (listeSpeSuppr != null) {
             for (String spe : listeSpeSuppr) {
@@ -47,13 +50,13 @@ public class PhotographeController {
     @GET
     @Path("/edit/getIds")
     @Produces(MediaType.APPLICATION_JSON)
-    public List<Integer> getIds() {
+    public List<Integer> getIds() throws SQLException {
         return photographeDAO.listerIdPhotographeDAO();
     }
-
+    /*
     @GET
     @Path("/edit/getPhotographeParId")
-    public void getPhotographeParId(@QueryParam("id") int id, PrintWriter out) {
+    public void getPhotographeParId(@QueryParam("id") int id, PrintWriter out) throws SQLException {
 
         Photographe photographe = photographeDAO.photographeParId(id);
 
@@ -77,7 +80,7 @@ public class PhotographeController {
         json.append("]");
 
         out.print(json.toString());
-    }
+    }*/
 
 
 

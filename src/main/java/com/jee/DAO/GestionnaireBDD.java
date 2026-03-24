@@ -11,7 +11,8 @@ public class GestionnaireBDD {
 	private static final String HOST = "vps817240.ovh.net";
     private static final String PORT = "3306";
     private static final String USER = "info_team04 ";
-    private static final String PASSWORD = process.env.PASSWORD;
+    private static final String PASSWORD = System.getenv("PASSWORD");
+
     private static final String URL =
             "jdbc:mysql://vps817240.ovh.net:3306/info_team04_schema";
     private static Connection connexion = null;
