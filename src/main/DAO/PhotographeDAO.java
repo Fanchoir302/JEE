@@ -2,13 +2,40 @@ package main.DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import GestionnaireBDD;
+import main.DAO.GestionnaireBDD;
 import main.entity.Client;
 import main.entity.Photographe;
-import SpecialiteDAO;
+import main.DAO.SpecialiteDAO;
 
 public class PhotographeDAO {
 	
+	public static Photographe obtenirPhotographeParIdDAO(int id) {
+		// Récupérer le Photographe par son ID
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			String sql = "SELECT * FROM Photographe WHERE id = ?";
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			pstmt.setInt(1, id);
+			ResultSet rs = pstmt.executeQuery();
+			if (rs.next()) {
+				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
+				return new Photographe(
+					rs.getString("nom"),
+					rs.getString("mail"),
+					specialites,
+					rs.getBoolean("estActif")
+				);
+			}
+			else {
+				return null; // Aucun photographe trouvé avec cet ID
+			}
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
+
 	public static ArrayList<Photographe> listerPhotgrapheDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();

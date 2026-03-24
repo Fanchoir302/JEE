@@ -24,6 +24,9 @@ public class GestionnaireBDD {
      * @throws SQLException en cas d'échec à la connexion à la base de données
      */
     public static Connection getConnection() throws SQLException {
+    	if (HOST == null || PORT == null) {
+    	    throw new RuntimeException("Variables d'environnement HOST/PORT manquantes");
+    	}
         if (connexion == null || connexion.isClosed()) {
             connexion = DriverManager.getConnection(URL, USER, PASSWORD);
         }

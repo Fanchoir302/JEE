@@ -18,6 +18,7 @@ public class Seance {
 	private Client clientAssigne;
 	private String type;
 	private Statuts statut;
+	private int id;
 	
 	
 	//quand on cree une seance, on ne choisit pas son statut, elle est d'offfice PLANIFIEE
@@ -35,19 +36,13 @@ public class Seance {
 				System.err.println("Impossible de planifier une séance dans le passé");
 			}
 			else {
-				if(photographeAssigne.aDejaUneSeance(dateSeance,dureeEnMinutes) || photographeAssigne.isEstActif()==false) {
-					System.err.println("Impossible de créer un séance pour ce photographe : une autre séance est déjà prévue sur ce créneau ou il est inactif");
-				}
-				else {
-					this.dateSeance = dateSeance;
-					this.dureeEnMinutes = dureeEnMinutes;
-					this.lieu = lieu;
-					this.photographeAssigne = photographeAssigne;
-					this.clientAssigne = clientAssigne;
-					this.type = type;
-					this.statut = Statuts.PLANIFIEE;
-				}
-				
+				this.dateSeance = dateSeance;
+				this.dureeEnMinutes = dureeEnMinutes;
+				this.lieu = lieu;
+				this.photographeAssigne = photographeAssigne;
+				this.clientAssigne = clientAssigne;
+				this.type = type;
+				this.statut = Statuts.PLANIFIEE;
 			}
 		}
 	}
@@ -65,18 +60,12 @@ public class Seance {
 				System.err.println("Impossible de planifier une séance dans le passé");
 			}
 			else {
-				if(photographeAssigne.aDejaUneSeance(dateSeance,dureeEnMinutes) || photographeAssigne.isEstActif()==false) {
-					System.err.println("Impossible de créer un séance pour ce photographe : une autre séance est déjà prévue sur ce créneau ou il est incatif");
-				}
-				else {
-					this.dateSeance = dateSeance;
-					this.dureeEnMinutes = dureeEnMinutes;
-					this.lieu = lieu;
-					this.photographeAssigne = photographeAssigne;
-					this.type = type;
-					this.statut = Statuts.PLANIFIEE;
-				}
-				
+				this.dateSeance = dateSeance;
+				this.dureeEnMinutes = dureeEnMinutes;
+				this.lieu = lieu;
+				this.photographeAssigne = photographeAssigne;
+				this.type = type;
+				this.statut = Statuts.PLANIFIEE;
 			}
 		}
 	}
@@ -113,14 +102,14 @@ public class Seance {
 
 	public void setDateSeance(LocalDateTime dateSeance) {
 		this.dateSeance=dateSeance;
-		/*
-		if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-			System.err.println("Impossible de planifier une séance dans le passé");
-		}
-		else {
-			this.dateSeance = dateSeance;
-		}*/
-		
+	}
+
+	public int getId() {
+		return id;
+	}
+
+	public void setId(int id) {
+		this.id = id;
 	}
 
 	public int getdureeEnMinutes() {
