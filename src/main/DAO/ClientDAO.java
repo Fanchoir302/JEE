@@ -4,7 +4,7 @@ import java.sql.*;
 import java.util.ArrayList;
 
 public class ClientDAO {
-	public static ArrayList<Photogrape> listerClientDAO() {
+	public static ArrayList<Photographe> listerClientDAO() {
 		String sql = "SELECT * FROM Client";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
 		ResultSet rs = pstmt.executeQuery();

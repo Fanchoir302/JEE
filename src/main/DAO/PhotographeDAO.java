@@ -5,7 +5,7 @@ import java.util.ArrayList;
 
 public class PhotographeDAO {
 	
-	public static ArrayList<Photogrape> listerPhotgrapheDAO() {
+	public static ArrayList<Photographe> listerPhotgrapheDAO() {
 		String sql = "SELECT * FROM Photographe";
 		PreparedStatement pstmt = connection.prepareStatement(sql);
 		ResultSet rs = pstmt.executeQuery();
