@@ -1,3 +1,5 @@
+package main.entity;
+
 
 public enum Statuts {
 	PLANIFIEE, 
