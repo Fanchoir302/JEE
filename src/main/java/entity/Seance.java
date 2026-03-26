@@ -320,6 +320,7 @@ public class Seance {
 	    		      		</td>
 	    		      </tr>
 	            </table>
+	            <h2>Détails de la séance</h2>
 	            <p><b>Date :</b> %s</p>
 	            <p><b>Lieu :</b> %s</p>
 
