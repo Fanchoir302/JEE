@@ -6,3 +6,4 @@
 .project
 .settings/
 .classpath
+src/main/webapp/META-INF/MANIFEST.MF
