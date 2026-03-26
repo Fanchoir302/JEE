@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<body>
+    <!--
+    private LocalDateTime dateSeance; //heure sans fuseau horaire
+	private int dureeEnMinutes;
+	private String lieu;
+	private Photographe photographeAssigne;
+	private Client clientAssigne;
+	private String type;
+	private Statuts statut; est au depart planifiee 
+	private int id; est auto-incremente dans la bdd
+    -->
+
+    <h1>Quelle séance souhaitez-vous créer ?</h1>
+
+    <form action="/creer_seance" method="post">
+
+        <label for="date">Date de la séance :</label>
+        <input type="date" id="date" name="date" required><br><br>
+
+        <label for="heure">Heure de la séance :</label>
+        <input type="time" id="heure" name="heure" required><br><br>
+
+        <label for="lieu">Lieu de la séance :</label>
+        <input type="text" id="lieu" name="lieu" required><br><br>
+
+        <label for="photographe">Photographe que vous souhaitez pour la séance :</label>
+        <input type="text" id="photographe" name="photographe" required><br><br>
+
+        <label for="type">Le type de séance que vous souhaitez (reportage, mariage, fête, famille...) :</label>
+        <input type="text" id="type" name="type" required><br><br>
+
+        <label for="client">Renseignez votre mail :</label>
+        <input type="email" id="client" name="client" required><br><br>
+
+        <input type="submit" value="Créer la séance">
+    </form>
+</body>
+
+</html>
