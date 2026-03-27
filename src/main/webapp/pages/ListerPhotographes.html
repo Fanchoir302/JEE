@@ -3,38 +3,36 @@
 	<link rel="stylesheet" href="styles/style.css">
 </head>
 <script>
-function loadPhotographs(url) {
-	fetch(url)
-	.then(response => response.json())
-	.then(response => process(response))
-	.catch(error => alert("Erreur lors du chargement des photographes : " + error));
-}
-
-
-
-function process(photographs) {
-	var photographList = document.getElementById("photographList");
+	function chargerPhotographes(url) {
+		fetch(url)
+		.then(response => response.json())
+		.then(response => process(response))
+		.catch(error => alert("Erreur lors du chargement des photographes : " + error));
+	}	
 	
-	var table = document.createElement("table");
-	photographList.appendChild(table);
-	
-	console.log(photographs);
-	for (var photograph of photographs) {
-		console.log(photograph);
-		var tr = document.createElement("tr");
-		var td_id = document.createElement("td");
-		td_id.append(photograph.id);
-		var td_title = document.createElement("td");
-		td_title.append(photograph.name);
-		tr.appendChild(td_id);
-		tr.appendChild(td_title);
-		table.appendChild(tr);
+	function process(photographes) {
+		var listePhotographes = document.getElementById("listePhotographes");
+		
+		var table = document.createElement("table");
+		listePhotographes.appendChild(table);
+		
+		console.log(photographes);
+		for (var photographe of photographes) {
+			console.log(photographe);
+			var tr = document.createElement("tr");
+			var td_id = document.createElement("td");
+			td_id.append(photographe.id);
+			var td_title = document.createElement("td");
+			td_title.append(photographe.name);
+			tr.appendChild(td_id);
+			tr.appendChild(td_title);
+			table.appendChild(tr);
+		}
 	}
-}
 </script>
 
-<body onload="loadPhotographs('')">
+<body onload="loadPhotographs('http://localhost:8080/photographe/listerPhotgrapheDAO')">
 	<h1>Liste des photographes</h1>
-	<div id="photographList"></div>
+	<div id="listePhotographes"></div>
 </body>
 </html>
