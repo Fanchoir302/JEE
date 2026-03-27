@@ -1,4 +1,4 @@
-package main.entity;
+package com.jee.entity;
 
 
 public enum Statuts {

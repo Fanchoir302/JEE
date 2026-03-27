@@ -1,4 +1,4 @@
-package main.DAO;
+package com.jee.DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
