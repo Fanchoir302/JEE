@@ -1,10 +1,40 @@
 <html>
 <head>
-<link rel="stylesheet" href="styles/style.css">
+	<link rel="stylesheet" href="styles/style.css">
 </head>
-<body>
+<script>
+function loadPhotographs(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur lors du chargement des photographes : " + error));
+}
 
-<h1>Liste des photographes</h1>
 
+
+function process(photographs) {
+	var photographList = document.getElementById("photographList");
+	
+	var table = document.createElement("table");
+	photographList.appendChild(table);
+	
+	console.log(photographs);
+	for (var photograph of photographs) {
+		console.log(photograph);
+		var tr = document.createElement("tr");
+		var td_id = document.createElement("td");
+		td_id.append(photograph.id);
+		var td_title = document.createElement("td");
+		td_title.append(photograph.name);
+		tr.appendChild(td_id);
+		tr.appendChild(td_title);
+		table.appendChild(tr);
+	}
+}
+</script>
+
+<body onload="loadPhotographs('')">
+	<h1>Liste des photographes</h1>
+	<div id="photographList"></div>
 </body>
 </html>
