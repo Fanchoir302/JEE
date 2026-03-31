@@ -1,21 +1,40 @@
-package main.DAO;
+package DAO;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import io.github.cdimascio.dotenv.Dotenv;
 
 
 /**
  * Classe permettant de gérer la connexion et la déconnexion à la base de données
  */
 public class GestionnaireBDD {
-	private static final String HOST = System.getenv("HOST");
-    private static final String PORT = System.getenv("PORT");
-    private static final String USER = "info_team04 ";
-    private static final String PASSWORD = System.getenv("PASSWORD");
-    private static final String URL =
-            "jdbc:mysql://" + HOST + ":" + PORT + "/info_team04_schema";
+    private static String HOST;
+    private static String PORT;
+    private static String PASSWORD;
+    private static final String USER = "info_team04";
+    private static String URL;
     private static Connection connexion = null;
+    
+    static {
+        try {
+            // Charge explicitement le driver MySQL
+            Class.forName("com.mysql.cj.jdbc.Driver");
+            
+            Dotenv dotenv = Dotenv.load();
+            HOST = dotenv.get("HOST");
+            PORT = dotenv.get("PORT");
+            PASSWORD = dotenv.get("PASSWORD");
+            
+            if (HOST == null || PORT == null || PASSWORD == null) {
+                throw new RuntimeException("Variables d'environnement manquantes: HOST, PORT, ou PASSWORD");
+            }
+            URL = "jdbc:mysql://" + HOST + ":" + PORT + "/info_team04_schema";
+        } catch (Exception e) {
+            throw new RuntimeException("Erreur lors du chargement des variables d'environnement: " + e.getMessage(), e);
+        }
+    }
 
     /**
      * Permet la création de la connexion à la base de données MySQL si elle n'existe pas déjà, renvoie
@@ -24,9 +43,6 @@ public class GestionnaireBDD {
      * @throws SQLException en cas d'échec à la connexion à la base de données
      */
     public static Connection getConnection() throws SQLException {
-    	if (HOST == null || PORT == null) {
-    	    throw new RuntimeException("Variables d'environnement HOST/PORT manquantes");
-    	}
         if (connexion == null || connexion.isClosed()) {
             connexion = DriverManager.getConnection(URL, USER, PASSWORD);
         }
