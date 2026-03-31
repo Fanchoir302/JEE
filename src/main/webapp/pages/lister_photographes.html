@@ -34,7 +34,7 @@ function process(photographes) {
     // Créer les en-têtes
     var thead = document.createElement("thead");
     var tr_header = document.createElement("tr");
-    var headers = ["ID", "Nom", "Email"];
+    var headers = ["ID", "Nom", "Email", "Spécialités"];
     for (var header of headers) {
         var th = document.createElement("th");
         th.append(header);
@@ -57,9 +57,13 @@ function process(photographes) {
         var td_email = document.createElement("td");
         td_email.append(photographe.email);
         
+        var td_specialites = document.createElement("td");
+        td_specialites.append(photographe.specialites);
+        
         tr.appendChild(td_id);
         tr.appendChild(td_nom);
         tr.appendChild(td_email);
+        tr.appendChild(td_specialites);
         
         table.appendChild(tr);
     }
