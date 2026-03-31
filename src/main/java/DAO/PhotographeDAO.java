@@ -75,6 +75,46 @@ public class PhotographeDAO {
 		return listeId;
 	}
 	
+	public static Photographe photographeParId(int id) throws SQLException {
+
+		String sql = """
+			SELECT p.id, p.nom, p.email, p.estActif, es.specialite
+			FROM Photographe p
+			LEFT JOIN EstSpecialiste es ON p.id = es.photographe
+			WHERE p.id = ?
+		""";
+
+		Connection connexion = GestionnaireBDD.getConnection();
+		PreparedStatement pstmt = connexion.prepareStatement(sql);
+		
+		pstmt.setInt(1, id);
+
+		ResultSet rs = pstmt.executeQuery();
+
+		Photographe photographe = null;
+		ArrayList<String> specialites = new ArrayList<>();
+
+		while (rs.next()) {
+
+			if (photographe == null) {
+				photographe = new Photographe(
+					rs.getString("nom"),
+					rs.getString("email"),
+					specialites,
+					rs.getBoolean("estActif")
+				);
+			}
+
+			// Ajouter la spécialité si elle existe
+			String spe = rs.getString("specialite");
+			if (spe != null) {
+				specialites.add(spe);
+			}
+		}
+
+    	return photographe;
+}
+	
 	public static void creerPhotographeDAO(String nom, String mail, ArrayList<String> specialites, boolean estActif) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();

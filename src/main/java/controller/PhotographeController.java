@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import DAO.PhotographeDAO;
+import entity.Photographe;
 import jakarta.ws.rs.*;
 import jakarta.ws.rs.core.MediaType;
 
