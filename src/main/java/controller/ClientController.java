@@ -16,8 +16,7 @@ public class ClientController {
     
     @GET
     @Produces(MediaType.APPLICATION_JSON)
-    public static ArrayList<Client> listerClients(@Context HttpServletRequest request) {
-        ClientDAO clientDAO = new ClientDAO();
-        return clientDAO.listerClientDAO();
+    public ArrayList<Client> listerClients(@Context HttpServletRequest request) {
+        return ClientDAO.listerClientDAO();
     }
 }
