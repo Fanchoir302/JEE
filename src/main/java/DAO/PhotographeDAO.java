@@ -2,6 +2,8 @@ package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.List;
+
 import DAO.GestionnaireBDD;
 import entity.Client;
 import entity.Photographe;
@@ -48,10 +50,11 @@ public class PhotographeDAO {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				Photographe photographe = new Photographe(
 					rs.getString("nom"),
-					rs.getString("mail"),
+					rs.getString("email"),
 					specialites,
 					rs.getBoolean("estActif")
 				);
+				photographe.setId(rs.getInt("id"));
 				photographes.add(photographe);
 			}
 			return photographes;
