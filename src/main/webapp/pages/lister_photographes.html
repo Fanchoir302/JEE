@@ -1,0 +1,81 @@
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+</style>
+
+<script>
+function loadPhotographes(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(photographes) {
+    var liste_photographe = document.getElementById("liste_photographe");
+    
+    if (liste_photographe.hasChildNodes()) {
+    	liste_photographe.removeChild(liste_photographe.firstChild);
+    }
+    
+    var table = document.createElement("table");
+    
+    // Créer les en-têtes
+    var thead = document.createElement("thead");
+    var tr_header = document.createElement("tr");
+    var headers = ["ID", "Nom", "Email"];
+    for (var header of headers) {
+        var th = document.createElement("th");
+        th.append(header);
+        tr_header.appendChild(th);
+    }
+    thead.appendChild(tr_header);
+    table.appendChild(thead);
+    
+    console.log(photographes);
+    for (var photographe of photographes) {
+        console.log(photographe);
+        var tr = document.createElement("tr");
+        
+        var td_id = document.createElement("td");
+        td_id.append(photographe.id);
+        
+        var td_nom = document.createElement("td");
+        td_nom.append(photographe.nom);
+        
+        var td_email = document.createElement("td");
+        td_email.append(photographe.email);
+        
+        tr.appendChild(td_id);
+        tr.appendChild(td_nom);
+        tr.appendChild(td_email);
+        
+        table.appendChild(tr);
+    }
+    
+    liste_photographe.appendChild(table);
+}
+</script>
+
+</head>
+
+
+<body onload="loadPhotographes('/JEE/api/photographes')">
+
+<h1>Liste des photographes</h1>
+
+<div id="liste_photographe"></div>
+
+</body>
+</html>

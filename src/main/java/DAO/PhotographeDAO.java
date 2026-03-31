@@ -48,10 +48,11 @@ public class PhotographeDAO {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				Photographe photographe = new Photographe(
 					rs.getString("nom"),
-					rs.getString("mail"),
+					rs.getString("email"),
 					specialites,
 					rs.getBoolean("estActif")
 				);
+				photographe.setId(rs.getInt("id"));
 				photographes.add(photographe);
 			}
 			return photographes;
