@@ -62,6 +62,19 @@ public class PhotographeDAO {
         }
 	}
 	
+	public static ArrayList<Integer> listerIdPhotographeDAO() throws SQLException{
+		String sql = "SELECT id FROM Photographe";
+		Connection connexion = GestionnaireBDD.getConnection();
+		PreparedStatement pstmt = connexion.prepareStatement(sql);
+		ResultSet rs = pstmt.executeQuery();
+		ArrayList<Integer> listeId = new ArrayList<>();
+		while (rs.next()) {
+			int id = rs.getInt("id");
+			listeId.add(id);
+		}
+		return listeId;
+	}
+	
 	public static void creerPhotographeDAO(String nom, String mail, ArrayList<String> specialites, boolean estActif) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
