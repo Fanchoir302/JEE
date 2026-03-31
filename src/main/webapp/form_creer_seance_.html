@@ -14,7 +14,7 @@
 
     <h1>Quelle séance souhaitez-vous créer ?</h1>
 
-    <form action="/creer_seance" method="post">
+    <form action="/seance/creer" method="post">
 
         <label for="date">Date de la séance :</label>
         <input type="date" id="date" name="date" required><br><br>
@@ -22,11 +22,15 @@
         <label for="heure">Heure de la séance :</label>
         <input type="time" id="heure" name="heure" required><br><br>
 
+        <label for="duree">Duree de la séance (en minutes):</label>
+        <input type="number" id="duree" name="duree" required><br><br>
+
         <label for="lieu">Lieu de la séance :</label>
         <input type="text" id="lieu" name="lieu" required><br><br>
 
         <label for="photographe">Photographe que vous souhaitez pour la séance :</label>
         <input type="text" id="photographe" name="photographe" required><br><br>
+        <!-- je voudrais que cette partie la aille chercher tous les photographes qui existent et que ca envoie juste l'identifiant du photographe-->
 
         <label for="type">Le type de séance que vous souhaitez (reportage, mariage, fête, famille...) :</label>
         <input type="text" id="type" name="type" required><br><br>

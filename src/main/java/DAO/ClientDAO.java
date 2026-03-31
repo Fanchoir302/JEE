@@ -1,11 +1,11 @@
-package main.DAO;
+package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import main.DAO.GestionnaireBDD;
-import main.entity.Client;
-import main.entity.Personne;
-import main.entity.Entreprise;
+import DAO.GestionnaireBDD;
+import entity.Client;
+import entity.Personne;
+import entity.Entreprise;
 
 public class ClientDAO {
 
@@ -59,6 +59,64 @@ public class ClientDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+
+
+
+
+
+
+	public static Client obtenirClientParEmailDAO(String email) {
+		// JOIN sur Personne et Entreprise pour découvrir le type
+		// Retourner l'objet Personne ou Entreprise correspondant
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			
+			// Vérifier si c'est une Personne
+			String sqlPersonne = "SELECT c.email, c.adresse, p.nom, p.prenom " +
+									"FROM Client c " +
+									"INNER JOIN Personne p ON c.id = p.id " +
+									"WHERE c.email = ?";
+			PreparedStatement pstmtPersonne = connexion.prepareStatement(sqlPersonne);
+			pstmtPersonne.setString(1, email);
+			ResultSet rsPersonne = pstmtPersonne.executeQuery();
+			if (rsPersonne.next()) {
+				Personne personne = new Personne(
+					rsPersonne.getString("adresse"),
+					rsPersonne.getString("email"),
+					rsPersonne.getString("nom"),
+					rsPersonne.getString("prenom")
+				);
+				personne.setEmail(email);
+				return personne;
+			}
+			
+			// Vérifier si c'est une Entreprise
+			String sqlEntreprise = "SELECT c.email, c.adresse, e.raisonSociale " +
+									 "FROM Client c " +
+									 "INNER JOIN Entreprise e ON c.id = e.id " +
+									 "WHERE c.email = ?";
+			PreparedStatement pstmtEntreprise = connexion.prepareStatement(sqlEntreprise);
+			pstmtEntreprise.setString(1, email);
+			ResultSet rsEntreprise = pstmtEntreprise.executeQuery();
+			if (rsEntreprise.next()) {
+				Entreprise entreprise = new Entreprise(
+					rsEntreprise.getString("adresse"),
+					rsEntreprise.getString("email"),
+					rsEntreprise.getString("raisonSociale")
+				);
+				entreprise.setEmail(email);
+				return entreprise;
+			}
+			
+			return null; // Aucun client trouvé avec cette adresse email
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
+
+
 
 	public static ArrayList<Client> listerClientDAO() {
 		try {
