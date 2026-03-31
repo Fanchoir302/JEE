@@ -1,11 +1,11 @@
-package main.DAO;
+package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import main.DAO.GestionnaireBDD;
-import main.entity.Client;
-import main.entity.Photographe;
-import main.DAO.SpecialiteDAO;
+import DAO.GestionnaireBDD;
+import entity.Client;
+import entity.Photographe;
+import DAO.SpecialiteDAO;
 
 public class PhotographeDAO {
 	

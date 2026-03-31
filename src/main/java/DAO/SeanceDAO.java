@@ -1,14 +1,14 @@
-package main.DAO;
+package DAO;
 
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import main.DAO.GestionnaireBDD;
-import main.entity.Client;
-import main.entity.Photographe;
-import main.entity.Seance;
-import main.entity.Statuts;
-import main.DAO.SpecialiteDAO;
+import DAO.GestionnaireBDD;
+import entity.Client;
+import entity.Photographe;
+import entity.Seance;
+import entity.Statuts;
+import DAO.SpecialiteDAO;
 
 public class SeanceDAO {
 	
