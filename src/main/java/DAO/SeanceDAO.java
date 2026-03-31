@@ -3,12 +3,10 @@ package DAO;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import DAO.GestionnaireBDD;
 import entity.Client;
 import entity.Photographe;
 import entity.Seance;
 import entity.Statuts;
-import DAO.SpecialiteDAO;
 
 public class SeanceDAO {
 	
@@ -37,7 +35,8 @@ public class SeanceDAO {
 					rs.getString("lieu"),
 					photographe,
 					client,
-					rs.getString("type")
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
 				);
 				seance.setStatut(Statuts.valueOf(rs.getString("status")));
 				seances.add(seance);
@@ -348,7 +347,8 @@ public class SeanceDAO {
 					rs.getString("lieu"),
 					photographe,
 					client,
-					rs.getString("type")
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
 				);
 				seance.setStatut(Statuts.valueOf(rs.getString("status")));
 				seances.add(seance);
@@ -385,7 +385,8 @@ public class SeanceDAO {
 					rs.getString("lieu"),
 					photographe,
 					client,
-					rs.getString("type")
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
 				);
 				seance.setStatut(Statuts.valueOf(rs.getString("status")));
 				seances.add(seance);

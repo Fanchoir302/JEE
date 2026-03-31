@@ -2,10 +2,7 @@ package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import DAO.GestionnaireBDD;
-import entity.Client;
 import entity.Photographe;
-import DAO.SpecialiteDAO;
 
 public class PhotographeDAO {
 	
