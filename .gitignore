@@ -1,4 +1,4 @@
-/target/
+target/
 .env
 .env.*
 /.settings
@@ -6,5 +6,3 @@
 .project
 .settings/
 .classpath
-src/main/webapp/META-INF/MANIFEST.MF
-.vscode/settings.json
