@@ -1,6 +1,9 @@
-/target/
+target/
 .env
 .env.*
 /.settings
 .metadata
+.project
+.settings/
+.classpath
 facture.pdf

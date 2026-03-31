@@ -119,14 +119,6 @@ public class Seance {
 
 	public void setDateSeance(LocalDateTime dateSeance) {
 		this.dateSeance=dateSeance;
-		/*
-		if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-			System.err.println("Impossible de planifier une séance dans le passé");
-		}
-		else {
-			this.dateSeance = dateSeance;
-		}*/
-		
 	}
 
 	public int getdureeEnMinutes() {

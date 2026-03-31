@@ -11,6 +11,7 @@ public class Photographe {
 	/**
 	 * Un photographe est caractérisé par un nom, un email, une ou plusieurs spécialités (Reportage, mariage et fêtes, famille), un statut (actif / inactif).
 	 */
+	private int id;
 	private String nom;
 	private String email;
 	private List<String> specialites;
@@ -19,6 +20,7 @@ public class Photographe {
 	//si on connait deja les specialites du photographe
 	public Photographe(String nom, String email, List<String> specialites, boolean estActif) {
 		super();
+		this.id = 0;
 		this.nom = nom;
 		this.email = email;
 		this.specialites = specialites;
@@ -28,12 +30,19 @@ public class Photographe {
 	//le photographe n'a aucune specialite
 	public Photographe(String nom, String email, boolean estActif) {
 		super();
+		this.id = 0;
 		this.nom = nom;
 		this.email = email;
 		this.estActif = estActif;
 	}
 
-	
+	public int getId() {
+		return id;
+	}
+
+	public void setId(int id) {
+		this.id = id;
+	}
 	
 	public String getNom() {
 		return nom;

@@ -24,13 +24,23 @@ package entity;
 
 public abstract class Client {
 	
+	private int id;
 	private String adressePostale;
 	private String email;
 	
 	public Client(String adressePostale, String email) {
 		super();
+		this.id = 0;
 		this.adressePostale = adressePostale;
 		this.email = email;
+	}
+
+	public int getId() {
+		return id;
+	}
+
+	public void setId(int id) {
+		this.id = id;
 	}
 
 	public String getAdressePostale() {
