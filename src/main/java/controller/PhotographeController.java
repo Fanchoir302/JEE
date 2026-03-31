@@ -15,6 +15,7 @@ import jakarta.ws.rs.Path;
 public class PhotographeController {
     
     @GET
+    @Path("/lister")
     @Produces(MediaType.APPLICATION_JSON)
     public ArrayList<Photographe> listerPhotographes(@Context HttpServletRequest request) {
         return PhotographeDAO.listerPhotographeDAO();
