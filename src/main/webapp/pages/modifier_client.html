@@ -1,0 +1,103 @@
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+</style>
+
+<script>
+function loadClients(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(clients) {
+    var liste_client = document.getElementById("liste_client");
+    
+    if (liste_client.hasChildNodes()) {
+        liste_client.removeChild(liste_client.firstChild);
+    }
+    
+    var table = document.createElement("table");
+    
+    // Créer les en-têtes
+    var thead = document.createElement("thead");
+    var tr_header = document.createElement("tr");
+    var headers = ["ID", "Email", "Adresse", "Nom/Prénom ou Raison Sociale"];
+    for (var header of headers) {
+        var th = document.createElement("th");
+        th.append(header);
+        tr_header.appendChild(th);
+    }
+    thead.appendChild(tr_header);
+    table.appendChild(thead);
+    
+    console.log(clients);
+    for (var client of clients) {
+        console.log(client);
+        var tr = document.createElement("tr");
+        
+        var td_id = document.createElement("td");
+        td_id.append(client.id);
+        
+        var td_email = document.createElement("td");
+        td_email.append(client.email);
+        
+        var td_adresse = document.createElement("td");
+        td_adresse.append(client.adressePostale);
+        
+        var td_type = document.createElement("td");
+        // Vérifier si c'est une Personne ou une Entreprise
+        if (client.nom) {
+            td_type.append(client.nom + " " + client.prenom);
+        } else if (client.raisonSociale) {
+            td_type.append(client.raisonSociale);
+        }
+        
+        var td_action = document.createElement("td");
+        var btn_modifier = document.createElement("button");
+        btn_modifier.setAttribute("id", client.id);
+        btn_modifier.textContent = "Modifier";
+        
+        btn_modifier.onclick = function () {
+            // modifierClient(client.id);
+            console.log("Je modifie " + this.id);
+        };
+
+        td_action.appendChild(btn_modifier);
+        
+        tr.appendChild(td_id);
+        tr.appendChild(td_email);
+        tr.appendChild(td_adresse);
+        tr.appendChild(td_type);
+        tr.appendChild(td_action);
+        
+        table.appendChild(tr);
+    }
+    
+    liste_client.appendChild(table);
+}
+</script>
+
+</head>
+
+
+<body onload="loadClients('/JEE/api/clients')">
+
+<h1>Liste des clients</h1>
+
+<div id="liste_client"></div>
+
+</body>
+</html>
