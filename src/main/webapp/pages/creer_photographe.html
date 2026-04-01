@@ -1,0 +1,23 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Créer un photographe</title>
+</head>
+<body>
+    <h1>Créer un photographe</h1>
+    <form action="/JEE/api/photographes" method="post">
+        <label>Nom : </label>
+        <input type="text" name="nom"> <br>
+        <label>E-mail : </label>
+        <input type="email" name="email"> <br>
+        <label>Statut : </label>
+        <select name="statut">
+            <option value="true">Actif</option>
+            <option value="false">Inactif</option>
+        </select>
+        <br>
+        <label>Spécialitée(s) : todo plus tard </label> <br>
+        <button type="submit">Créer</button>
+    </form>
+</body>
+</html>
