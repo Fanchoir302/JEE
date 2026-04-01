@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 
-<body onload="loadPhotographes('/JEE/api/photographes/getIds')">
+<body onload="loadInformations('/JEE/api/photographes/getIds')">
 
 <main>
     <div class="jumbotron">
         <h1>Modifier les informations d'un photographe</h1>
     	<form id="editForm" action="" method="POST">
             <label>Id actuel : </label>
-            <select id="idPhotographe" name="id" onchange="chargerPhotographeSpecialites()"></select> <br>
+            <select id="idPhotographe" name="id" onchange="chargerPhotographe()"></select> <br>
 
             <label>Nom : </label>
             <input type="text" id="nom" name="nom"/> <br>
@@ -25,13 +25,14 @@
     	</form>
 		<script>
 		
-		function loadPhotographes(url) {
+		function loadInformations(url) {
 			fetch(url)
 			.then(response => response.json())
 			.then(ids => {
                 console.log(ids);
                 remplirIdsPhotographe(ids);// Remplir le menu déroulant avec les id des photographes existants
-            })
+                chargerSpecialites(); // Remplir le menue déroulant avec les spécialités existantes	
+			})
 			.catch(error => alert("Erreur : " + error));
 		}
 					            
@@ -46,10 +47,6 @@
                 });
             }
             
-		function chargerPhotographeSpecialites(){
-			chargerPhotographe();
-			chargerSpecialites();
-		}
             
 		function chargerPhotographe() {
             const idChoisi = document.getElementById("idPhotographe").value;
@@ -62,20 +59,6 @@
                     document.getElementById("nom").value = photographe.nom;
                     document.getElementById("email").value = photographe.email;
 
-                    // Récupérer la liste
-                    const selectAj = document.getElementById("specialitesAj");
-
-                    // Vider les anciennes options
-                    selectAj.innerHTML = "";
-
-                    // Ajouter les spécialités
-                    photographe.specialites.forEach(spe => {
-
-                        const opt = document.createElement("option");
-                        opt.value = spe;
-                        opt.textContent = spe;
-                        selectAj.appendChild(opt);
-                    });
                 });
         }
 		
