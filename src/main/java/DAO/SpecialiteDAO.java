@@ -8,7 +8,7 @@ public class SpecialiteDAO {
     public static Boolean estSpecialiste(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
-            String sql = "SELECT * FROM EstSpecialite WHERE photographe = ? AND specialite LIKE ?";
+            String sql = "SELECT * FROM EstSpecialiste WHERE photographe = ? AND specialite LIKE ?";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
             pstmt.setString(2, "%" + specialite + "%");
@@ -24,7 +24,7 @@ public class SpecialiteDAO {
     public static void ajouterSpecialite(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
-            String sql = "INSERT INTO EstSpecialite (photographe, specialite) VALUES (?, ?)";
+            String sql = "INSERT INTO EstSpecialiste (photographe, specialite) VALUES (?, ?)";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
             pstmt.setString(2, specialite);
@@ -39,7 +39,7 @@ public class SpecialiteDAO {
     public static void supprimerSpecialite(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
-            String sql = "DELETE FROM EstSpecialite WHERE photographe = ? AND specialite LIKE ?";
+            String sql = "DELETE FROM EstSpecialiste WHERE photographe = ? AND specialite LIKE ?";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
             pstmt.setString(2, "%" + specialite + "%");
@@ -54,7 +54,7 @@ public class SpecialiteDAO {
     public static ArrayList<String> listerSpecialites(Integer idPhotographe) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
-            String sql = "SELECT specialite FROM EstSpecialite WHERE photographe = ?";
+            String sql = "SELECT specialite FROM EstSpecialiste WHERE photographe = ?";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
             ResultSet rs = pstmt.executeQuery();

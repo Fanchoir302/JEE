@@ -33,7 +33,7 @@ public class PhotographeDAO {
 		}
 	}
 
-	public static ArrayList<Photographe> listerPhotgrapheDAO() {
+	public static ArrayList<Photographe> listerPhotographeDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "SELECT * FROM Photographe";
@@ -45,10 +45,11 @@ public class PhotographeDAO {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				Photographe photographe = new Photographe(
 					rs.getString("nom"),
-					rs.getString("mail"),
+					rs.getString("email"),
 					specialites,
 					rs.getBoolean("estActif")
 				);
+				photographe.setId(rs.getInt("id"));
 				photographes.add(photographe);
 			}
 			return photographes;
@@ -59,7 +60,7 @@ public class PhotographeDAO {
         }
 	}
 	
-	public static void creerPhotgrapheDAO(String nom, String mail, ArrayList<String> specialites, boolean estActif) {
+	public static void creerPhotographeDAO(String nom, String mail, ArrayList<String> specialites, boolean estActif) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "INSERT INTO Photographe (nom, mail, estActif) VALUES (?, ?, ?)";
@@ -92,7 +93,7 @@ public class PhotographeDAO {
 		}
 	}
 	
-	public static void modifierPhotgrapheDAO(int id, String nom, String mail, ArrayList<String> specialites) {
+	public static void modifierPhotographeDAO(int id, String nom, String mail, ArrayList<String> specialites) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "UPDATE Photographe SET";
@@ -134,7 +135,7 @@ public class PhotographeDAO {
 		}
 	}
 	
-	public static void supprimerPhotgrapheDAO(int id) {
+	public static void supprimerPhotographeDAO(int id) {
 		try {
 			// Supprimer les spécialités du photographe
 			ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
