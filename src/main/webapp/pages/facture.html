@@ -1,0 +1,60 @@
+<html>
+<head>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        .header-table {
+            border: 1px solid black;
+        }
+
+        .cell {
+            border: 1px solid black;
+            vertical-align: top;
+            text-align: left;
+            padding: 10px;
+        }
+
+        .title {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Facture</h1>
+    
+    <table class="header-table">
+        <tr>
+            <td class="cell">
+                <p class="title">Photographe :</p>
+                <p>{{photographe_nom}}</p>
+                <p>{{photographe_email}}</p>
+            </td>
+            <td class="cell">
+                <p class="title">Client :</p>
+                <p>{{client_nom}}</p>
+                <p>{{client_adresse}}</p>
+                <p>{{client_email}}</p>
+            </td>
+        </tr>
+    </table>
+    <h2>Détails de la séance</h2>
+    <p><b>Date :</b> {{date}}</p>
+    <p><b>Lieu :</b> {{lieu}}</p>
+
+    <table class="header-table">
+        <tr>
+            <th>Type</th>
+            <th>Durée</th>
+            <th>Prix</th>
+        </tr>
+        <tr>
+            <td>{{type}}</td>
+            <td>{{duree}} min</td>
+            <td>{{prix}} €</td>
+        </tr>
+    </table>
+</body>
+</html>

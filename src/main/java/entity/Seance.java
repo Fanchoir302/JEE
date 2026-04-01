@@ -5,6 +5,8 @@ import java.time.LocalDateTime;
 import java.util.Objects;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 import java.io.FileOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
 
 public class Seance {
@@ -270,92 +272,47 @@ public class Seance {
 	
 	
 	public String toHtml() {
-	    String html = """
-	        <html>
-			<head>
-				<style>
-					table {
-						border-collapse: collapse;
-						width: 100%%;
-					}
+		try {
+			String html = Files.readString(Path.of("src/main/webapp/pages/facture.html"));
+			String client = "";
+			if (clientAssigne instanceof Personne) {
+				client = ((Personne) clientAssigne).getPrenom() + " " + ((Personne) clientAssigne).getNom();
+			}
+			else if (clientAssigne instanceof Entreprise) {
+				client = ((Entreprise) clientAssigne).getRaisonSociale();
+			}
+			else {
+				System.err.println("Type de client non supporté");
+			}
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+			String dateFormatee = dateSeance.format(formatter);
+			
+			html = html.replace("{{photographe_nom}}", photographeAssigne.getNom());
+			html = html.replace("{{photographe_email}}", photographeAssigne.getEmail());
 
-					.header-table {
-						border: 1px solid black;
-					}
+			html = html.replace("{{client_nom}}", client);
+			html = html.replace("{{client_adresse}}", clientAssigne.getAdressePostale());
+			html = html.replace("{{client_email}}", clientAssigne.getEmail());
 
-					.cell {
-						border: 1px solid black;
-						vertical-align: top;
-						text-align: left;
-						padding: 10px;
-					}
+			html = html.replace("{{date}}", dateFormatee);
+			html = html.replace("{{lieu}}", lieu);
 
-					.title {
-						font-weight: bold;
-					}
-				</style>
-			</head>
-	        <body>
-	            <h1>Facture</h1>
-	            <table class="header-table">
-	    		      <tr>
-	    		      		<td class="cell">
-	    		      			<p class="title">Photographe :</p>
-					    		<p>%s</p>
-					    		<p>%s</p>
-	    		      		</td>
-	    		      		<td class="cell">
-	    		      			<p class="title">Client :</p>
-					            <p>%s</p>
-					    		<p>%s</p>
-					    		<p>%s</p>
-	    		      		</td>
-	    		      </tr>
-	            </table>
-	            <h2>Détails de la séance</h2>
-	            <p><b>Date :</b> %s</p>
-	            <p><b>Lieu :</b> %s</p>
+			html = html.replace("{{type}}", type);
+			html = html.replace("{{duree}}", String.valueOf(dureeEnMinutes));
+			html = html.replace("{{prix}}", prix.toString());
 
-	            <table class="header-table">
-	                <tr>
-	                    <th>Type</th>
-	                    <th>Durée</th>
-	                    <th>Prix</th>
-	                </tr>
-	                <tr>
-	                    <td>%s</td>
-	                    <td>%d min</td>
-	                    <td>%s €</td>
-	                </tr>
-	            </table>
-	        </body>
-	        </html>
-	        """;
-	    String client = "";
-	    if (clientAssigne instanceof Personne) {
-	    	client = ((Personne) clientAssigne).getPrenom() + " " + ((Personne) clientAssigne).getNom();
-	    }
-	    else if (clientAssigne instanceof Entreprise) {
-	    	client = ((Entreprise) clientAssigne).getRaisonSociale();
-	    }
-	    else {
-	    	System.err.println("Type de client non supporté");
-	    }
-		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
-		String dateFormatee = dateSeance.format(formatter);
-	    return String.format(
-	        html,
-	        photographeAssigne.getNom(),
-	        photographeAssigne.getEmail(),
-	        client,
-	        clientAssigne.getAdressePostale(),
-	        clientAssigne.getEmail(),
-	        dateFormatee,
-	        lieu,
-	        type,
-	        dureeEnMinutes,
-	        prix
-	    );
+			return html;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return """
+					<html>
+						<body>
+							<h1>Erreur lors de la génération de la facture</h1>
+							<p>Impossible de générer la facture pour cette séance.</p>
+						</body>
+					</html>
+					""";
+		}
 	}
 	
 	
