@@ -22,14 +22,14 @@ public class PhotographeController {
     @GET
     @Path("/lister")
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<Photographe> listerPhotographes(@Context HttpServletRequest request) {
+    public ArrayList<Photographe> listerPhotographes() {
         return PhotographeDAO.listerPhotographeDAO();
     }
     
     @GET
     @Path("/getIds")
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<Integer> getIds(@Context HttpServletRequest request) {
+    public ArrayList<Integer> getIds() {
 		return PhotographeDAO.listerIdPhotographeDAO();
     }
     
@@ -37,8 +37,7 @@ public class PhotographeController {
     @Path("/{id}")
     @Produces(MediaType.APPLICATION_JSON)
     public Photographe getPhotographeParId(@PathParam("id") int id) throws SQLException {
-    	PhotographeDAO photographeDAO = new PhotographeDAO();
-    	return photographeDAO.obtenirPhotographeParIdDAO(id);
+    	return PhotographeDAO.obtenirPhotographeParIdDAO(id);
     }
     /*
     @POST

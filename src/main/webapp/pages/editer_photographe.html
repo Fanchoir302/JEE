@@ -51,7 +51,7 @@
 		function chargerPhotographe() {
             const idChoisi = document.getElementById("idPhotographe").value;
 
-            fetch("/JEE/api/photographe/" + idChoisi)
+            fetch("/JEE/api/photographes/" + idChoisi)
                 .then(response => response.json())
                 .then(photographe => {
 
@@ -85,7 +85,7 @@
 		        return;
 		    }
 
-		    this.action = "/JEE/api/photographe/edit/" + encodeURIComponent(id);
+		    this.action = "/JEE/api/photographes/edit/" + encodeURIComponent(id);
 		});
 
 
