@@ -32,18 +32,13 @@ public class Seance {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
 		else {
-			if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-				System.err.println("Impossible de planifier une séance dans le passé");
-			}
-			else {
-				this.dateSeance = dateSeance;
-				this.dureeEnMinutes = dureeEnMinutes;
-				this.lieu = lieu;
-				this.photographeAssigne = photographeAssigne;
-				this.clientAssigne = clientAssigne;
-				this.type = type;
-				this.statut = Statuts.PLANIFIEE;
-			}
+			this.dateSeance = dateSeance;
+			this.dureeEnMinutes = dureeEnMinutes;
+			this.lieu = lieu;
+			this.photographeAssigne = photographeAssigne;
+			this.clientAssigne = clientAssigne;
+			this.type = type;
+			this.statut = Statuts.PLANIFIEE;
 		}
 	}
 
@@ -56,17 +51,12 @@ public class Seance {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
 		else {
-			if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-				System.err.println("Impossible de planifier une séance dans le passé");
-			}
-			else {
-				this.dateSeance = dateSeance;
-				this.dureeEnMinutes = dureeEnMinutes;
-				this.lieu = lieu;
-				this.photographeAssigne = photographeAssigne;
-				this.type = type;
-				this.statut = Statuts.PLANIFIEE;
-			}
+			this.dateSeance = dateSeance;
+			this.dureeEnMinutes = dureeEnMinutes;
+			this.lieu = lieu;
+			this.photographeAssigne = photographeAssigne;
+			this.type = type;
+			this.statut = statut;
 		}
 	}
 
@@ -78,19 +68,12 @@ public class Seance {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
 		else {
-		
-			if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-				System.err.println("Impossible de planifier une séance dans le passé");
-			}
-			else {
-				this.dateSeance = dateSeance;
-				this.dureeEnMinutes = dureeEnMinutes;
-				this.lieu = lieu;
-				this.type = type;
-				this.statut = Statuts.PLANIFIEE;
-			}
+			this.dateSeance = dateSeance;
+			this.dureeEnMinutes = dureeEnMinutes;
+			this.lieu = lieu;
+			this.type = type;
+			this.statut = Statuts.PLANIFIEE;
 		}
-		
 	}
 
 
