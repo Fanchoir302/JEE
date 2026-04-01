@@ -23,7 +23,7 @@ public class PhotographeDAO {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				return new Photographe(
 					rs.getString("nom"),
-					rs.getString("mail"),
+					rs.getString("email"),
 					specialites,
 					rs.getBoolean("estActif")
 				);
@@ -65,21 +65,41 @@ public class PhotographeDAO {
         }
 	}
 	
-	public static void creerPhotographeDAO(String nom, String mail, ArrayList<String> specialites, boolean estActif) {
+	public static ArrayList<Integer> listerIdPhotographeDAO() {
+		String sql = "SELECT id FROM Photographe";
+		Connection connexion;
+		try {
+			connexion = GestionnaireBDD.getConnection();
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			ArrayList<Integer> listeId = new ArrayList<>();
+			while (rs.next()) {
+				int id = rs.getInt("id");
+				listeId.add(id);
+			}
+			return listeId;			
+		} 
+		catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erreur BDD", e);
+        }
+	}
+	
+	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "INSERT INTO Photographe (nom, mail, estActif) VALUES (?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setString(1, nom);
-			pstmt.setString(2, mail);
+			pstmt.setString(2, email);
 			pstmt.setBoolean(3, estActif);
 			pstmt.executeUpdate();
 			
 			// Récupérer l'id du photographe créé
-			String sqlId = "SELECT id FROM Photographe WHERE nom = ? AND mail = ?";
+			String sqlId = "SELECT id FROM Photographe WHERE nom = ? AND email = ?";
 			PreparedStatement pstmtId = connexion.prepareStatement(sqlId);
 			pstmtId.setString(1, nom);
-			pstmtId.setString(2, mail);
+			pstmtId.setString(2, email);
 			ResultSet rs = pstmtId.executeQuery();
 			
 			if (rs.next()) {
@@ -98,15 +118,15 @@ public class PhotographeDAO {
 		}
 	}
 	
-	public static void modifierPhotographeDAO(int id, String nom, String mail, ArrayList<String> specialites) {
+	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "UPDATE Photographe SET";
 			if (nom != null) {
 				sql += " nom = ?,";
 			}
-			if (mail != null) {
-				sql += " mail = ?,";
+			if (email != null) {
+				sql += " email = ?,";
 			}
 			sql = sql.substring(0, sql.length() - 1); // Supprimer la dernière virgule
 			sql += " WHERE id = ?";
@@ -115,8 +135,8 @@ public class PhotographeDAO {
 			if (nom != null) {
 				pstmt.setString(paramIndex++, nom);
 			}
-			if (mail != null) {
-				pstmt.setString(paramIndex++, mail);
+			if (email != null) {
+				pstmt.setString(paramIndex++, email);
 			}
 			pstmt.setInt(paramIndex, id);
 			pstmt.executeUpdate();
