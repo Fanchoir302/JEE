@@ -1,110 +1,99 @@
-<!DOCTYPE html>
-<html lang="fr">
+<html>
 <head>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="../styles/style.css">
+
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+</style>
+
+<script>
+function loadPhotographes(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(photographes) {
+    var liste_photographe = document.getElementById("liste_photographe");
+    
+    if (liste_photographe.hasChildNodes()) {
+    	liste_photographe.removeChild(liste_photographe.firstChild);
+    }
+    
+    var table = document.createElement("table");
+    
+    // Créer les en-têtes
+    var thead = document.createElement("thead");
+    var tr_header = document.createElement("tr");
+    var headers = ["ID", "Nom", "Email", "Spécialités"];
+    for (var header of headers) {
+        var th = document.createElement("th");
+        th.append(header);
+        tr_header.appendChild(th);
+    }
+    thead.appendChild(tr_header);
+    table.appendChild(thead);
+    
+    console.log(photographes);
+    for (var photographe of photographes) {
+        console.log(photographe);
+        var tr = document.createElement("tr");
+        
+        var td_id = document.createElement("td");
+        td_id.append(photographe.id);
+        
+        var td_nom = document.createElement("td");
+        td_nom.append(photographe.nom);
+        
+        var td_email = document.createElement("td");
+        td_email.append(photographe.email);
+        
+        var td_specialites = document.createElement("td");
+        td_specialites.append(photographe.specialites);
+        
+        var td_action = document.createElement("td");
+        var btn_modifier = document.createElement("button");
+        btn_modifier.setAttribute("id", photographe.id);
+        btn_modifier.textContent = "Modifier";
+        
+        btn_modifier.onclick = function () {
+            console.log("Je modifie " + this.id);
+        };
+
+        td_action.appendChild(btn_modifier);
+        
+        tr.appendChild(td_id);
+        tr.appendChild(td_nom);
+        tr.appendChild(td_email);
+        tr.appendChild(td_specialites);
+        
+        tr.appendChild(td_action);
+
+        
+        table.appendChild(tr);
+    }
+    
+    liste_photographe.appendChild(table);
+}
+</script>
+
 </head>
-<body onload="loadInformations('/JEE/api/photographes/getIds')">
-
-<main>
-    <div class="form">
-        <h1>Modifier les informations d'un photographe</h1>
-    	<form id="editForm" action="" method="POST">
-            <label>Id actuel : </label>
-            <select id="idPhotographe" name="id" onchange="chargerPhotographe()"></select> <br>
-
-            <label>Nom : </label>
-            <input type="text" id="nom" name="nom"/> <br>
-
-            <label>Email : </label>
-            <input type="text" id="email" name="email"/> <br>
-
-            <label>Spécialités :</label>
-            <select id="specialitesAj" name="SpeAj[]" multiple></select> <br>
-
-    		<input type="submit"/>
-    	</form>
-		<script>
-		
-		function loadInformations(url) {
-			fetch(url)
-			.then(response => response.json())
-			.then(ids => {
-                console.log(ids);
-                remplirIdsPhotographe(ids);// Remplir le menu déroulant avec les id des photographes existants
-                chargerSpecialites(); // Remplir le menue déroulant avec les spécialités existantes	
-			})
-			.catch(error => alert("Erreur : " + error));
-		}
-					            
-            function remplirIdsPhotographe(ids) {
-                const select = document.getElementById("idPhotographe");
-
-                ids.forEach(id => {
-                    const option = document.createElement("option");
-                    option.value = id;
-                    option.textContent = id;
-                    select.appendChild(option);
-                });
-            }
-            
-            
-		function chargerPhotographe() {
-            const idChoisi = document.getElementById("idPhotographe").value;
-
-            fetch("/JEE/api/photographes/" + idChoisi)
-                .then(response => response.json())
-                .then(photographe => {
-
-                    // Remplir les champs simples
-                    document.getElementById("nom").value = photographe.nom;
-                    document.getElementById("email").value = photographe.email;
-
-                });
-        }
-		
-		function chargerSpecialites() {
-
-            fetch("/JEE/api/photographes/getSpecialites" )
-                .then(response => response.json())
-                .then(specialites => {                    
-
-                    // Récupérer la liste
-                    const selectAj = document.getElementById("specialitesAj");
-
-                    // Vider les anciennes options
-                    selectAj.innerHTML = "";
-
-                    // Ajouter les spécialités
-                    specialites.forEach(spe => {
-
-                        const opt = document.createElement("option");
-                        opt.value = spe;
-                        opt.textContent = spe;
-                        selectAj.appendChild(opt);
-                    });
-                });
-        }
-		
-		document.getElementById("editForm").addEventListener("submit", function (e) {
-			
-			
-			const id = document.getElementById("idPhotographe").value.trim();
-
-		    if (!id) {
-		        e.preventDefault(); // Empêche l’envoi si pas d’ID
-		        alert("Veuillez sélectionner un photographe.");
-		        return;
-		    }
-
-		    this.action = "/JEE/api/photographes/edit/" + encodeURIComponent(id);
-		});
 
 
-        </script>
-      </div> 
-</main>
+<body onload="loadPhotographes('/JEE/api/photographes/lister')">
 
+<h1>Sélectionnez un photographe à modifier : </h1>
+
+<div id="liste_photographe"></div>
 
 </body>
 </html>
