@@ -2,6 +2,9 @@ package controller;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
 import entity.Photographe;
 import DAO.PhotographeDAO;
 import DAO.SpecialiteDAO;
@@ -46,7 +49,7 @@ public class PhotographeController {
     public ArrayList<String> getSpecialites() {
         return SpecialiteDAO.listerToutesSpecialites();
     }
-    /*
+    
     @POST
     @Path("/edit/{id}")
     @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
@@ -55,13 +58,21 @@ public class PhotographeController {
             @PathParam("id") int id,
             @FormParam("nom") String nom,
             @FormParam("email") String email,
-            @FormParam("speAj[]") ArrayList<String> listeSpeAj
+            @FormParam("SpeAj[]") String[] listeSpeAj
     ) throws SQLException {
-        PhotographeDAO photographeDAO = new PhotographeDAO();
-        photographeDAO.modifierPhotographeDAO(id, nom, email, listeSpeAj);
+
+        ArrayList<String> specialites = new ArrayList<>();
+
+        if (listeSpeAj != null) {
+            for (String spe : listeSpeAj) {
+                specialites.add(spe);
+            }
+        }
+
+        PhotographeDAO.modifierPhotographeDAO(id, nom, email, specialites);
 
         return "Photographe modifié avec succès";
-    }*/
+    }
 
 
 }

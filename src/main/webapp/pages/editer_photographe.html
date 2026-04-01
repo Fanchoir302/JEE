@@ -2,11 +2,12 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-
+<link rel="stylesheet" href="../styles/style.css">
+</head>
 <body onload="loadInformations('/JEE/api/photographes/getIds')">
 
 <main>
-    <div class="jumbotron">
+    <div class="form">
         <h1>Modifier les informations d'un photographe</h1>
     	<form id="editForm" action="" method="POST">
             <label>Id actuel : </label>
@@ -86,7 +87,9 @@
         }
 		
 		document.getElementById("editForm").addEventListener("submit", function (e) {
-		    const id = document.getElementById("idPhotographe").value.trim();
+			
+			
+			const id = document.getElementById("idPhotographe").value.trim();
 
 		    if (!id) {
 		        e.preventDefault(); // Empêche l’envoi si pas d’ID
