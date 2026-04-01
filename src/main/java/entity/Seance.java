@@ -18,7 +18,6 @@ public class Seance {
 	private Client clientAssigne;
 	private String type;
 	private Statuts statut;
-	private int id;
 	
 	
 	//quand on cree une seance, on ne choisit pas son statut, elle est d'offfice PLANIFIEE
@@ -87,13 +86,6 @@ public class Seance {
 		this.dateSeance=dateSeance;
 	}
 
-	public int getId() {
-		return id;
-	}
-
-	public void setId(int id) {
-		this.id = id;
-	}
 
 	public int getdureeEnMinutes() {
 		return dureeEnMinutes;

@@ -22,6 +22,7 @@ public class PhotographeDAO {
 			if (rs.next()) {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				return new Photographe(
+					id,
 					rs.getString("nom"),
 					rs.getString("email"),
 					specialites,
@@ -49,6 +50,7 @@ public class PhotographeDAO {
 				int id = rs.getInt("id");
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				Photographe photographe = new Photographe(
+					id,
 					rs.getString("nom"),
 					rs.getString("email"),
 					specialites,
