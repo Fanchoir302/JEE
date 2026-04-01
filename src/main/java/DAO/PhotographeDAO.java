@@ -23,7 +23,7 @@ public class PhotographeDAO {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				return new Photographe(
 					rs.getString("nom"),
-					rs.getString("mail"),
+					rs.getString("email"),
 					specialites,
 					rs.getBoolean("estActif")
 				);
@@ -65,17 +65,24 @@ public class PhotographeDAO {
         }
 	}
 	
-	public static ArrayList<Integer> listerIdPhotographeDAO() throws SQLException{
+	public static ArrayList<Integer> listerIdPhotographeDAO() {
 		String sql = "SELECT id FROM Photographe";
-		Connection connexion = GestionnaireBDD.getConnection();
-		PreparedStatement pstmt = connexion.prepareStatement(sql);
-		ResultSet rs = pstmt.executeQuery();
-		ArrayList<Integer> listeId = new ArrayList<>();
-		while (rs.next()) {
-			int id = rs.getInt("id");
-			listeId.add(id);
-		}
-		return listeId;
+		Connection connexion;
+		try {
+			connexion = GestionnaireBDD.getConnection();
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			ArrayList<Integer> listeId = new ArrayList<>();
+			while (rs.next()) {
+				int id = rs.getInt("id");
+				listeId.add(id);
+			}
+			return listeId;			
+		} 
+		catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erreur BDD", e);
+        }
 	}
 	
 	public static void creerPhotographeDAO(String nom, String mail, ArrayList<String> specialites, boolean estActif) {

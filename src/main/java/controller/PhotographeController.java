@@ -1,5 +1,6 @@
 package controller;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import entity.Photographe;
 import DAO.PhotographeDAO;
@@ -8,8 +9,12 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 
 @Path("/photographes")
 public class PhotographeController {
@@ -20,4 +25,37 @@ public class PhotographeController {
     public ArrayList<Photographe> listerPhotographes(@Context HttpServletRequest request) {
         return PhotographeDAO.listerPhotographeDAO();
     }
+    
+    @GET
+    @Path("/getIds")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Integer> getIds(@Context HttpServletRequest request) {
+		return PhotographeDAO.listerIdPhotographeDAO();
+    }
+    
+    @GET
+    @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Photographe getPhotographeParId(@PathParam("id") int id) throws SQLException {
+    	PhotographeDAO photographeDAO = new PhotographeDAO();
+    	return photographeDAO.obtenirPhotographeParIdDAO(id);
+    }
+    /*
+    @POST
+    @Path("/edit/{id}")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String modifierPhotographe(
+            @PathParam("id") int id,
+            @FormParam("nom") String nom,
+            @FormParam("email") String email,
+            @FormParam("speAj[]") ArrayList<String> listeSpeAj
+    ) throws SQLException {
+        PhotographeDAO photographeDAO = new PhotographeDAO();
+        photographeDAO.modifierPhotographeDAO(id, nom, email, listeSpeAj);
+
+        return "Photographe modifié avec succès";
+    }*/
+
+
 }

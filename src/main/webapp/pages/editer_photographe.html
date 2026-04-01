@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 
-<body onload="loadPhotographes('/JEE/api/photographes/edit/getId')">
+<body onload="loadPhotographes('/JEE/api/photographes/getIds')">
 
 <main>
     <div class="jumbotron">
@@ -19,7 +19,7 @@
             <input type="text" id="email" name="email"/> <br>
 
             <label>Spécialités :</label>
-            <select id="specialitesAj" name="SpeAj" multiple></select> <br>
+            <select id="specialitesAj" name="SpeAj[]" multiple></select> <br>
 
     		<input type="submit"/>
     	</form>
@@ -51,14 +51,13 @@
 		function chargerPhotographe() {
             const idChoisi = document.getElementById("idPhotographe").value;
 
-            fetch("/JEE/api/photographe/edit/getPhotographeParId?id=" + idChoisi)
+            fetch("/JEE/api/photographe/" + idChoisi)
                 .then(response => response.json())
                 .then(photographe => {
 
                     // Remplir les champs simples
-                    document.getElementById("nom").value = photographe[0];
-                    document.getElementById("email").value = photographe[1];
-                    document.getElementById("estActif").value = photographe[2];
+                    document.getElementById("nom").value = photographe.nom;
+                    document.getElementById("email").value = photographe.email;
 
                     // Récupérer la liste
                     const selectAj = document.getElementById("specialitesAj");
@@ -67,7 +66,7 @@
                     selectAj.innerHTML = "";
 
                     // Ajouter les spécialités
-                    photographe[3].forEach(spe => {
+                    photographe.specialites.forEach(spe => {
 
                         const opt = document.createElement("option");
                         opt.value = spe;
