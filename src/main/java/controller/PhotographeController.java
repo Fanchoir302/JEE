@@ -4,7 +4,7 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import entity.Photographe;
 import DAO.PhotographeDAO;
-
+import DAO.SpecialiteDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.Context;
@@ -38,6 +38,13 @@ public class PhotographeController {
     @Produces(MediaType.APPLICATION_JSON)
     public Photographe getPhotographeParId(@PathParam("id") int id) throws SQLException {
     	return PhotographeDAO.obtenirPhotographeParIdDAO(id);
+    }
+    
+    @GET
+    @Path("/getSpecialites")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<String> getSpecialites() {
+        return SpecialiteDAO.listerToutesSpecialites();
     }
     /*
     @POST

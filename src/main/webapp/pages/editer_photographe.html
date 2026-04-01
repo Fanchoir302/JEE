@@ -10,7 +10,7 @@
         <h1>Modifier les informations d'un photographe</h1>
     	<form id="editForm" action="" method="POST">
             <label>Id actuel : </label>
-            <select id="idPhotographe" name="id" onchange="chargerPhotographe()"></select> <br>
+            <select id="idPhotographe" name="id" onchange="chargerPhotographeSpecialites()"></select> <br>
 
             <label>Nom : </label>
             <input type="text" id="nom" name="nom"/> <br>
@@ -30,13 +30,12 @@
 			.then(response => response.json())
 			.then(ids => {
                 console.log(ids);
-                remplirMenu(ids);// Remplir le menu déroulant avec les id des photographes existants
+                remplirIdsPhotographe(ids);// Remplir le menu déroulant avec les id des photographes existants
             })
 			.catch(error => alert("Erreur : " + error));
 		}
-			
-		            
-            function remplirMenu(ids) {
+					            
+            function remplirIdsPhotographe(ids) {
                 const select = document.getElementById("idPhotographe");
 
                 ids.forEach(id => {
@@ -46,7 +45,11 @@
                     select.appendChild(option);
                 });
             }
-
+            
+		function chargerPhotographeSpecialites(){
+			chargerPhotographe();
+			chargerSpecialites();
+		}
             
 		function chargerPhotographe() {
             const idChoisi = document.getElementById("idPhotographe").value;
@@ -67,6 +70,29 @@
 
                     // Ajouter les spécialités
                     photographe.specialites.forEach(spe => {
+
+                        const opt = document.createElement("option");
+                        opt.value = spe;
+                        opt.textContent = spe;
+                        selectAj.appendChild(opt);
+                    });
+                });
+        }
+		
+		function chargerSpecialites() {
+
+            fetch("/JEE/api/photographes/getSpecialites" )
+                .then(response => response.json())
+                .then(specialites => {                    
+
+                    // Récupérer la liste
+                    const selectAj = document.getElementById("specialitesAj");
+
+                    // Vider les anciennes options
+                    selectAj.innerHTML = "";
+
+                    // Ajouter les spécialités
+                    specialites.forEach(spe => {
 
                         const opt = document.createElement("option");
                         opt.value = spe;
