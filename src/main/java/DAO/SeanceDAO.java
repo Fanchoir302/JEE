@@ -3,12 +3,10 @@ package DAO;
 import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import DAO.GestionnaireBDD;
 import entity.Client;
 import entity.Photographe;
 import entity.Seance;
 import entity.Statuts;
-import DAO.SpecialiteDAO;
 
 public class SeanceDAO {
 	
