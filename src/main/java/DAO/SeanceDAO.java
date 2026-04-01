@@ -77,7 +77,7 @@ public class SeanceDAO {
 		}
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
-			String sql = "INSERT INTO Seance (date, duree, lieu, type, photographe, client, statut) VALUES (?, ?, ?, ?, ?, ?, ?)";
+			String sql = "INSERT INTO Seance (date, duree, lieu, type, photographe, client, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setObject(1, date);
 			pstmt.setInt(2, duree);
