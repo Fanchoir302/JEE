@@ -70,7 +70,7 @@ public class SpecialiteDAO {
         }
     }
     
-    public static ArrayList<String> listerSpecialites() {
+    public static ArrayList<String> listerToutesSpecialites() {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
             String sql = "SELECT nom FROM Specialite";
@@ -88,4 +88,3 @@ public class SpecialiteDAO {
         }
     }
 }
-
