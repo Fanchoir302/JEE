@@ -11,6 +11,13 @@ import DAO.SpecialiteDAO;
 
 public class PhotographeDAO {
 	
+	/**
+	 * Récupère un photographe par son ID.
+	 * 
+	 * @param id l'ID du photographe à récupérer
+	 * @return l'objet Photographe correspondant à l'ID, ou null si aucun photographe trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Photographe obtenirPhotographeParIdDAO(int id) {
 		// Récupérer le Photographe par son ID
 		try {
@@ -38,6 +45,12 @@ public class PhotographeDAO {
 		}
 	}
 
+	/**
+	 * Récupère la liste de tous les photographes.
+	 * 
+	 * @return ArrayList contenant tous les photographes de la base de données
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Photographe> listerPhotographeDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -65,6 +78,12 @@ public class PhotographeDAO {
         }
 	}
 	
+	/**
+	 * Récupère la liste de tous les IDs des photographes.
+	 * 
+	 * @return ArrayList contenant tous les IDs des photographes
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Integer> listerIdPhotographeDAO() {
 		String sql = "SELECT id FROM Photographe";
 		Connection connexion;
@@ -85,6 +104,16 @@ public class PhotographeDAO {
         }
 	}
 	
+	/**
+	 * Crée un nouveau photographe dans la base de données.
+	 * Insère le photographe et ajoute ses spécialités.
+	 * 
+	 * @param nom le nom du photographe
+	 * @param email l'email du photographe
+	 * @param specialites la liste des spécialités du photographe (peut être null)
+	 * @param estActif le statut d'activité du photographe
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -118,6 +147,16 @@ public class PhotographeDAO {
 		}
 	}
 	
+	/**
+	 * Modifie les informations d'un photographe existant.
+	 * Met à jour le nom et l'email, et remplace les spécialités.
+	 * 
+	 * @param id l'ID du photographe à modifier
+	 * @param nom le nouveau nom (null pour ne pas modifier)
+	 * @param email le nouvel email (null pour ne pas modifier)
+	 * @param specialites la nouvelle liste de spécialités (null pour ne pas modifier)
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -160,6 +199,13 @@ public class PhotographeDAO {
 		}
 	}
 	
+	/**
+	 * Supprime un photographe de la base de données.
+	 * Supprime d'abord ses spécialités et ses séances associées.
+	 * 
+	 * @param id l'ID du photographe à supprimer
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void supprimerPhotographeDAO(int id) {
 		try {
 			// Supprimer les spécialités du photographe
@@ -185,6 +231,13 @@ public class PhotographeDAO {
 		}
 	}
 	
+	/**
+	 * Change le statut d'activité d'un photographe.
+	 * Bascule entre actif et inactif.
+	 * 
+	 * @param id l'ID du photographe dont changer le statut
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void changerStatutPhotographeDAO(int id) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();

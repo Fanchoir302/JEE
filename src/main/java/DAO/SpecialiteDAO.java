@@ -6,6 +6,14 @@ import DAO.GestionnaireBDD;
 
 public class SpecialiteDAO {
     
+    /**
+     * Vérifie si un photographe est spécialiste d'une spécialité donnée.
+     * 
+     * @param idPhotographe l'ID du photographe
+     * @param specialite la spécialité à vérifier
+     * @return true si le photographe est spécialiste de cette spécialité, false sinon
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static Boolean estSpecialiste(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
@@ -22,6 +30,13 @@ public class SpecialiteDAO {
         }
     }
 
+    /**
+     * Ajoute une spécialité à un photographe.
+     * 
+     * @param idPhotographe l'ID du photographe
+     * @param specialite la spécialité à ajouter
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static void ajouterSpecialite(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
@@ -37,6 +52,13 @@ public class SpecialiteDAO {
         }
     }
 
+    /**
+     * Supprime une spécialité d'un photographe.
+     * 
+     * @param idPhotographe l'ID du photographe
+     * @param specialite la spécialité à supprimer
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static void supprimerSpecialite(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
@@ -52,6 +74,13 @@ public class SpecialiteDAO {
         }
     }
 
+    /**
+     * Récupère la liste des spécialités d'un photographe.
+     * 
+     * @param idPhotographe l'ID du photographe
+     * @return ArrayList contenant les spécialités du photographe
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static ArrayList<String> listerSpecialites(Integer idPhotographe) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
@@ -71,6 +100,12 @@ public class SpecialiteDAO {
         }
     }
     
+    /**
+     * Récupère la liste de toutes les spécialités disponibles.
+     * 
+     * @return ArrayList contenant toutes les spécialités de la base de données
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static ArrayList<String> listerToutesSpecialites() {
         try {
             Connection connexion = GestionnaireBDD.getConnection();

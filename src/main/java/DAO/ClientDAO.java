@@ -9,6 +9,14 @@ import entity.Entreprise;
 
 public class ClientDAO {
 
+	/**
+	 * Récupère un client par son ID.
+	 * Effectue une jointure sur les tables Personne et Entreprise pour déterminer le type de client.
+	 * 
+	 * @param id l'ID du client à récupérer
+	 * @return l'objet Client (Personne ou Entreprise) correspondant à l'ID, ou null si aucun client trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Client obtenirClientParIdDAO(int id) {
 		// JOIN sur Personne et Entreprise pour découvrir le type
 		// Retourner l'objet Personne ou Entreprise correspondant
@@ -60,6 +68,12 @@ public class ClientDAO {
 		}
 	}
 
+	/**
+	 * Récupère la liste de tous les clients (Personnes et Entreprises).
+	 * 
+	 * @return ArrayList contenant tous les clients de la base de données
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Client> listerClientDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -106,6 +120,16 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Crée une nouvelle personne dans la base de données.
+	 * Insère d'abord dans la table Client, puis dans la table Personne.
+	 * 
+	 * @param adresse l'adresse de la personne
+	 * @param email l'email de la personne
+	 * @param nom le nom de la personne
+	 * @param prenom le prénom de la personne
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerPersonneDAO(String adresse, String email, String nom, String prenom) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -138,6 +162,15 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Crée une nouvelle entreprise dans la base de données.
+	 * Insère d'abord dans la table Client, puis dans la table Entreprise.
+	 * 
+	 * @param adresse l'adresse de l'entreprise
+	 * @param email l'email de l'entreprise
+	 * @param raisonSociale la raison sociale de l'entreprise
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerEntrepriseDAO(String adresse, String email, String raisonSociale) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -169,6 +202,17 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Modifie les informations d'une personne existante.
+	 * Met à jour les tables Client et Personne selon les paramètres fournis (null pour ne pas modifier).
+	 * 
+	 * @param id l'ID de la personne à modifier
+	 * @param adresse la nouvelle adresse (null pour ne pas modifier)
+	 * @param email le nouvel email (null pour ne pas modifier)
+	 * @param nom le nouveau nom (null pour ne pas modifier)
+	 * @param prenom le nouveau prénom (null pour ne pas modifier)
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierPersonneDAO(int id, String adresse, String email, String nom, String prenom) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -231,6 +275,16 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Modifie les informations d'une entreprise existante.
+	 * Met à jour les tables Client et Entreprise selon les paramètres fournis (null pour ne pas modifier).
+	 * 
+	 * @param id l'ID de l'entreprise à modifier
+	 * @param adresse la nouvelle adresse (null pour ne pas modifier)
+	 * @param email le nouvel email (null pour ne pas modifier)
+	 * @param raisonSociale la nouvelle raison sociale (null pour ne pas modifier)
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierEntrepriseDAO(int id, String adresse, String email, String raisonSociale) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -276,6 +330,13 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Supprime un client de la base de données.
+	 * Supprime d'abord les séances associées, puis de Personne/Entreprise et enfin de Client.
+	 * 
+	 * @param id l'ID du client à supprimer
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void supprimerClientDAO(int id) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
