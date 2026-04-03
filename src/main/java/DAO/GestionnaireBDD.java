@@ -5,7 +5,19 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import io.github.cdimascio.dotenv.Dotenv;
 
-
+/** 
+ * @swagger
+ * components:
+ *   schemas:
+ *     GestionnaireBDD:
+ *       type: object
+ *       description: Gestionnaire des connexions a la base de donnees MySQL
+ *       operations:
+ *         getConnection:
+ *           description: Obtient une connexion active a la base de donnees
+ *         closeConnection:
+ *           description: Ferme la connexion a la base de donnees
+ */
 /**
  * Classe permettant de gérer la connexion et la déconnexion à la base de données
  */
@@ -36,12 +48,7 @@ public class GestionnaireBDD {
         }
     }
 
-    /**
-     * Permet la création de la connexion à la base de données MySQL si elle n'existe pas déjà, renvoie
-     * la connexion existante sinon
-     * @return connexion à la base de données
-     * @throws SQLException en cas d'échec à la connexion à la base de données
-     */
+
     public static Connection getConnection() throws SQLException {
         if (connexion == null || connexion.isClosed()) {
             connexion = DriverManager.getConnection(URL, USER, PASSWORD);
@@ -49,10 +56,7 @@ public class GestionnaireBDD {
         return connexion;
     }
 
-    /**
-     * Permet de fermer la connexion à la base de données
-     * @throws SQLException en cas d'échec de la fermeture de la connexion à la base de données
-     */
+
     public static void closeConnection() throws SQLException {
         if (connexion != null && !connexion.isClosed()) {
             connexion.close();

@@ -10,13 +10,35 @@ import entity.Seance;
 import entity.Statuts;
 import DAO.SpecialiteDAO;
 
+/** 
+ * @swagger
+ * components:
+ *   schemas:
+ *     SeanceDAO:
+ *       type: object
+ *       description: Data Access Object pour la gestion des seances en base de donnees
+ *       operations:
+ *         listerSeanceDAO:
+ *           description: Recupere la liste de toutes les seances
+ *         creerSeanceDAO:
+ *           description: Cree une nouvelle seance avec verifications
+ *         supprimerSeanceDAO:
+ *           description: Supprime une seance
+ *         modifierSeanceDAO:
+ *           description: Modifie une seance existante
+ *         changerStatutSeanceConfirmeeDAO:
+ *           description: Confirme une seance
+ *         changerStatutSeanceAnnuleeDAO:
+ *           description: Annule une seance
+ *         photographeDisponibleDAO:
+ *           description: Verifie la disponibilite d'un photographe
+ *         listerSeancesParClientDAO:
+ *           description: Recupere les seances d'un client
+ *         listerSeancesParPhotographeDAO:
+ *           description: Recupere les seances d'un photographe
+ */
 public class SeanceDAO {
 	
-	/**
-	 * Récupère la liste de toutes les séances.
-	 * 
-	 * @return ArrayList de toutes les séances
-	 */
 	public static ArrayList<Seance> listerSeanceDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -50,19 +72,7 @@ public class SeanceDAO {
 		}
 	}
 
-	/**
-	 * Crée une nouvelle séance avec les paramètres donnés.
-	 * Vérifie que la date n'est pas dans le passé et que le photographe est disponible à cette date et heure.
-	 * 
-	 * @param dateHeure la date et heure de la séance
-	 * @param duree la durée de la séance en minutes
-	 * @param lieu le lieu de la séance
-	 * @param type le type de la séance
-	 * @param photographe le photographe assigné
-	 * @param client le client
-	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
+
 	public static void creerSeanceDAO(LocalDateTime dateHeure, int duree, String lieu, String type, Photographe photographe, Client client) {
 		// Vérifier que la date n'est pas dans le passé
 		if (dateHeure.isBefore(LocalDateTime.now())) {
@@ -96,13 +106,6 @@ public class SeanceDAO {
 	}
 	
 
-	/**
-	 * Supprime la séance avec le LocalDateTime et le photographe donnés.
-	 * 
-	 * @param dateHeure la date et heure de la séance à supprimer
-	 * @param photographe le photographe de la séance à supprimer
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static void supprimerSeanceDAO(LocalDateTime dateHeure, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -118,22 +121,6 @@ public class SeanceDAO {
 		}
 	}
 	
-	/**
-	 * Met à jour les paramètres d'une séance existante.
-	 * On peut rentrer des paramètres null pour les champs que l'on ne souhaite pas modifier.
-	 * 
-	 * 
-	 * @param dateHeureActuelle dateHeure actuelle de la séance à modifier
-	 * @param photographeActuel photographe actuel de la séance à modifier
-	 * @param dateHeure nouvelle dateHeure (peut être null)
-	 * @param duree nouvelle durée (peut être null)
-	 * @param lieu nouveau lieu (peut être null)
-	 * @param type nouveau type (peut être null)
-	 * @param photographe nouveau photographe (peut être null)
-	 * @param client nouveau client (peut être null)
-	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static void modifierSeanceDAO(LocalDateTime dateHeureActuelle, Photographe photographeActuel, LocalDateTime dateHeure, Integer duree, String lieu, String type, Photographe photographe, Client client) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -202,15 +189,6 @@ public class SeanceDAO {
 		}
 	}
 
-	/**
-	 * Change le statut d'une séance à CONFIRMEE.
-	 * Vérifie que la séance est actuellement PLANIFIEE.
-	 * 
-	 * @param dateHeure la date et heure de la séance
-	 * @param photographe le photographe de la séance
-	 * @throws IllegalArgumentException si la séance n'est pas PLANIFIEE
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static void changerStatutSeanceConfirmeeDAO(LocalDateTime dateHeure, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -237,15 +215,6 @@ public class SeanceDAO {
 		}
 	}
 
-	/**
-	 * Change le statut d'une séance à ANNULEE.
-	 * Vérifie que la séance est actuellement PLANIFIEE ou CONFIRMEE.
-	 * 
-	 * @param dateHeure la date et heure de la séance
-	 * @param photographe le photographe de la séance
-	 * @throws IllegalArgumentException si la séance n'est pas PLANIFIEE ou CONFIRMEE
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static void changerStatutSeanceAnnuleeDAO(LocalDateTime dateHeure, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -272,32 +241,10 @@ public class SeanceDAO {
 		}
 	}
 
-	/**
-	 * Vérifie si un photographe est disponible à une date et heure données, en tenant compte de la durée de la séance.
-	 * Si dateHeureActuelle et photographeActuel sont fournis, la séance avec ces identifiants sera ignorée dans la vérification (utile pour la modification d'une séance existante).
-	 * 
-	 * @param photographe le photographe à vérifier
-	 * @param dateHeure la date et heure de la séance
-	 * @param duree la durée de la séance en minutes
-	 * @return true si le photographe est disponible, false sinon
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime dateHeure, int duree) {
 		return photographeDisponibleDAO(photographe, dateHeure, duree, null, null);
 	}
 	
-	/**
-	 * Vérifie si un photographe est disponible à une date et heure données, en tenant compte de la durée de la séance.
-	 * Si dateHeureActuelle et photographeActuel sont fournis, la séance avec ces identifiants sera ignorée dans la vérification (utile pour la modification d'une séance existante).
-	 * 
-	 * @param photographe le photographe à vérifier
-	 * @param dateHeure la date et heure de la séance
-	 * @param duree la durée de la séance en minutes
-	 * @param dateHeureActuelle dateHeure de la séance à ignorer (null si aucune)
-	 * @param photographeActuel photographe de la séance à ignorer (null si aucun)
-	 * @return true si le photographe est disponible, false sinon
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime dateHeure, int duree, LocalDateTime dateHeureActuelle, Photographe photographeActuel) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -336,13 +283,6 @@ public class SeanceDAO {
 		return true; // Aucun chevauchement trouvé, le photographe est disponible
 	}
 	
-	/**
-	 * Récupère la liste de toutes les séances d'un client.
-	 * 
-	 * @param client le client dont on souhaite récupérer les séances
-	 * @return ArrayList des séances du client
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static ArrayList<Seance> listerSeancesParClientDAO(Client client) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -374,13 +314,6 @@ public class SeanceDAO {
 		}
 	}
 	
-	/**
-	 * Récupère la liste de toutes les séances d'un photographe.
-	 * 
-	 * @param photographe le photographe dont on souhaite récupérer les séances
-	 * @return ArrayList des séances du photographe
-	 * @throws RuntimeException en cas d'erreur de base de données
-	 */
 	public static ArrayList<Seance> listerSeancesParPhotographeDAO(Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
