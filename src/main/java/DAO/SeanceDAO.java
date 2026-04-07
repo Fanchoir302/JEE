@@ -12,6 +12,7 @@ import DAO.SpecialiteDAO;
 
 public class SeanceDAO {
 	
+		
 	/**
 	 * Récupère la liste de toutes les séances.
 	 * 

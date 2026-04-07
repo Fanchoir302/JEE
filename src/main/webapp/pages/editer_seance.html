@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+</head>
+<body onload="loadInformations('/JEE/api/photographes/getIds')">
+
+<main>
+    <div class="form">
+        <h1>Modifier les informations d'un photographe</h1>
+    	<form id="editForm" action="" method="POST">
+    	
+            <label>Id photographe actuel : </label>
+            <select id="idPhotographeActuel" name="idPhotographeActuel" onchange="chargerPhotographeActuel()"></select> <br>
+			 
+			 <label>Id date actuelle : </label>
+            <select id="dateHeureActuelle" name="dateHeureActuelle" onchange="chargerdateHeureActuelle()"></select> <br>
+			
+			 <label>Id client : </label>
+            <select id="idClient" name="idClient" onchange="chargerClient()"></select> <br>
+			
+			
+            <label>Lieu : </label>
+            <input type="text" id="lieu" name="lieu"/> <br>
+
+            <label>Durée : </label>
+            <input type="text" id="duree" name="duree"/> <br>
+
+            <label>Type :</label>
+            <select id="types" name="types" multiple></select> <br>
+
+    		<input type="submit"/>
+    	</form>
+		<script>
+		
+		function loadInformations(url) {
+			fetch(url)
+			.then(response => response.json())
+			.then(ids => {
+                console.log(ids);
+                remplirIdsPhotographe(ids);// Remplir le menu déroulant avec les id des photographes existants
+                chargerSpecialites(); // Remplir le menue déroulant avec les spécialités existantes	
+			})
+			.catch(error => alert("Erreur : " + error));
+		}
+					            
+            function remplirIdsPhotographe(ids) {
+                const select = document.getElementById("idPhotographe");
+
+                ids.forEach(id => {
+                    const option = document.createElement("option");
+                    option.value = id;
+                    option.textContent = id;
+                    select.appendChild(option);
+                });
+            }
+            
+            
+		function chargerPhotographe() {
+            const idChoisi = document.getElementById("idPhotographe").value;
+
+            fetch("/JEE/api/photographes/" + idChoisi)
+                .then(response => response.json())
+                .then(photographe => {
+
+                    // Remplir les champs simples
+                    document.getElementById("nom").value = photographe.nom;
+                    document.getElementById("email").value = photographe.email;
+
+                });
+        }
+		
+		function chargerSpecialites() {
+
+            fetch("/JEE/api/seances/getSpecialites" )
+                .then(response => response.json())
+                .then(specialites => {                    
+
+                    // Récupérer la liste
+                    const types = document.getElementById("types");
+
+                    // Vider les anciennes options
+                    types.innerHTML = "";
+
+                    // Ajouter les spécialités
+                    specialite.forEach(spe => {
+
+                        const opt = document.createElement("option");
+                        opt.value = spe;
+                        opt.textContent = spe;
+                        types.appendChild(opt);
+                    });
+                });
+        }
+		
+		
+		document.getElementById("editForm").addEventListener("submit", function (e) {
+			
+			
+		    this.action = "/JEE/api/photographes/edit/";
+		});
+
+
+        </script>
+      </div> 
+</main>
+
+
+</body>
+</html>
