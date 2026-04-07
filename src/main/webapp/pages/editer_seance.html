@@ -72,7 +72,7 @@ var liste_seance = document.getElementById("liste_seance");
 	// Créer les en-têtes
 	var thead = document.createElement("thead");
 	var tr_header = document.createElement("tr");
-	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut"];
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut","IdPhotographe","IdClient"];
 	for (var header of headers) {
 		var th = document.createElement("th");
 		th.append(header);
@@ -95,17 +95,21 @@ var liste_seance = document.getElementById("liste_seance");
 		td_type.append(seance.type);
 		var td_statut = document.createElement("td");
 		td_statut.append(seance.statut);
+		var td_idphotographe = document.createElement("td");
+		td_statut.append(seance.photographe.id);
+		var td_idclient = document.createElement("td");
+		td_statut.append(seance.client.id);
 		
 		
 		var td_action = document.createElement("td");
         var btn_modifier = document.createElement("button");
-        btn_modifier.setAttribute("dateSeanced", seance.dateSeance);
+        btn_modifier.setAttribute("dateSeanced", seance.photographe.id);
         btn_modifier.textContent = "Modifier";
         
         btn_modifier.onclick = function () {
-            console.log("Je modifie " + this.dateSeance);
-            document.getElementById("idPhotographeActuel").value = this.dateSeance; // Nécessaire pour le post après
-            chargerPhotographe(this.id);
+            console.log("Je modifie " + this.photographe.id);
+            document.getElementById("idPhotographeActuel").value = this.photographe.id; // Nécessaire pour le post après
+            //chargerPhotographe(this.photographe.id);
         };
 
         td_action.appendChild(btn_modifier);
@@ -149,18 +153,6 @@ function chargerSpecialites() {
         });
 }
 
-function chargerPhotographe(idChoisi) {
-
-    fetch("/JEE/api/seances/" + idChoisi)
-        .then(response => response.json())
-        .then(photographe => {
-
-            // Remplir les champs simples
-            document.getElementById("nom").value = photographe.nom;
-            document.getElementById("email").value = photographe.email;
-
-        });
-}
 
 
 document.getElementById("editForm").addEventListener("submit", function (e) {

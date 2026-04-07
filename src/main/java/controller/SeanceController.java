@@ -37,9 +37,9 @@ public class SeanceController {
     @Produces(MediaType.TEXT_PLAIN)
     public String modifierPhotographe(
     		@FormParam("idPhotographeActuel") int idPhotographeActuel,
-            @FormParam("dateHeureActuelle") Object dateHeureActuelle,
-            @FormParam("dateHeure") Object dateHeure,
-            @FormParam("duree") float duree,
+            @FormParam("dateHeureActuelle") LocalDateTime dateHeureActuelle,
+            @FormParam("dateHeure") LocalDateTime dateHeure,
+            @FormParam("duree") int duree,
             @FormParam("lieu") String lieu,
             @FormParam("type") String type,
             @FormParam("idPhotographe") int idPhotographe,
@@ -69,5 +69,6 @@ public class SeanceController {
     public ArrayList<String> getSpecialites() {
         return SpecialiteDAO.listerToutesSpecialites();
     }
+    
 
 }
