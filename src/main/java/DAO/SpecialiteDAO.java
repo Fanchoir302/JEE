@@ -2,7 +2,6 @@ package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import DAO.GestionnaireBDD;
 
 public class SpecialiteDAO {
     

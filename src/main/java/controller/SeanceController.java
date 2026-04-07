@@ -16,7 +16,6 @@ import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
-import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
@@ -37,8 +36,8 @@ public class SeanceController {
     @Produces(MediaType.TEXT_PLAIN)
     public String modifierPhotographe(
     		@FormParam("idPhotographeActuel") int idPhotographeActuel,
-            @FormParam("dateHeureActuelle") LocalDateTime dateHeureActuelle,
-            @FormParam("dateHeure") LocalDateTime dateHeure,
+            @FormParam("dateHeureActuelle") String dateHeureActuelleStr,
+            @FormParam("dateHeure") String dateHeureStr,
             @FormParam("duree") int duree,
             @FormParam("lieu") String lieu,
             @FormParam("type") String type,
@@ -47,7 +46,9 @@ public class SeanceController {
             
     ) throws SQLException {
 
-        
+    	LocalDateTime dateHeureActuelle = LocalDateTime.parse(dateHeureActuelleStr);
+    	LocalDateTime dateHeure = LocalDateTime.parse(dateHeureStr);
+
         
         // Récupérer le photographe initialement assigné à la séance
         Photographe photographeActuel = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographeActuel);

@@ -75,4 +75,21 @@ public class PhotographeController {
     }
 
 
+    
+    @POST
+	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    public void creerPhotographe(
+		@FormParam("nom") String nom,
+		@FormParam("email") String email,
+		@FormParam("specialite") List<String> specialites,
+		@FormParam("statut") boolean estActif
+	) {
+    	System.out.println("Tentative de création d'un photographe");
+		ArrayList<String> liste = new ArrayList<>(specialites);
+    	
+    	System.out.println("Tentative d'ajout de " + nom + " email: " + "email" + email);
+    	
+    	
+    	PhotographeDAO.creerPhotographeDAO(nom, email, liste, estActif);
+    }
 }

@@ -2,12 +2,7 @@ package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.List;
-
-import DAO.GestionnaireBDD;
-import entity.Client;
 import entity.Photographe;
-import DAO.SpecialiteDAO;
 
 public class PhotographeDAO {
 	
@@ -22,6 +17,7 @@ public class PhotographeDAO {
 			if (rs.next()) {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				return new Photographe(
+					id,
 					rs.getString("nom"),
 					rs.getString("email"),
 					specialites,
@@ -49,6 +45,7 @@ public class PhotographeDAO {
 				int id = rs.getInt("id");
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				Photographe photographe = new Photographe(
+					id,
 					rs.getString("nom"),
 					rs.getString("email"),
 					specialites,
@@ -64,7 +61,7 @@ public class PhotographeDAO {
             throw new RuntimeException("Erreur BDD", e);
         }
 	}
-	
+
 	public static ArrayList<Integer> listerIdPhotographeDAO() {
 		String sql = "SELECT id FROM Photographe";
 		Connection connexion;
@@ -88,7 +85,7 @@ public class PhotographeDAO {
 	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
-			String sql = "INSERT INTO Photographe (nom, mail, estActif) VALUES (?, ?, ?)";
+			String sql = "INSERT INTO Photographe (nom, email, estActif) VALUES (?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setString(1, nom);
 			pstmt.setString(2, email);
@@ -138,6 +135,7 @@ public class PhotographeDAO {
 			if (email != null) {
 				pstmt.setString(paramIndex++, email);
 			}
+
 			pstmt.setInt(paramIndex, id);
 			pstmt.executeUpdate();
 			

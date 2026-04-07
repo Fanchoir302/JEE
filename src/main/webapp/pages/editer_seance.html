@@ -26,11 +26,11 @@ margin-top: 10px;}
 <div id="liste_seance"></div>
 
 <div class="form">
-        <h1>Modifier les informations d'un photographe</h1>
+        <h1>Modifier les informations d'une séance</h1>
     	<form id="editForm" action="" method="POST">
     	
     		 <label>Id photographe : </label>
-    		 <select type ="" id="idPhotographe" name="idPhotographe" "></select> <br>
+    		 <select id="idPhotographe" name="idPhotographe" "></select> <br>
 			 
             <input type="hidden" id="idPhotographeActuel" name="idPhotographeActuel">
 			 
@@ -50,7 +50,7 @@ margin-top: 10px;}
             <input type="text" id="duree" name="duree"/> <br>
 
             <label>Type :</label>
-            <select id="types" name="types" multiple></select> <br>
+            <select id="type" name="type"></select> <br>
     		 
 
     		<input type="submit"/>
@@ -100,9 +100,9 @@ var liste_seance = document.getElementById("liste_seance");
 		var td_statut = document.createElement("td");
 		td_statut.append(seance.statut);
 		var td_idphotographe = document.createElement("td");
-		td_statut.append(seance.photographe.id);
+		td_idphotographe.append(seance.photographeAssigne.id);
 		var td_idclient = document.createElement("td");
-		td_statut.append(seance.client.id);
+		td_idclient.append(seance.clientAssigne.id);
 		
 		
 		var td_action = document.createElement("td");
@@ -111,9 +111,9 @@ var liste_seance = document.getElementById("liste_seance");
 		btn_modifier.textContent = "Modifier";
 
 		
-		btn_modifier.dataset.idphotographe = seance.photographe.id;
+		btn_modifier.dataset.idphotographe = seance.photographeAssigne.id;
 		btn_modifier.dataset.date = seance.dateSeance;
-		btn_modifier.dataset.client = seance.client.id;
+		btn_modifier.dataset.client = seance.clientAssigne.id;
 		btn_modifier.dataset.lieu = seance.lieu;
 		btn_modifier.dataset.duree = seance.dureeEnMinutes;
 		btn_modifier.dataset.type = seance.type;
@@ -151,13 +151,13 @@ function chargerSpecialites() {
         .then(specialites => {                    
 
             // Récupérer la liste
-            const types = document.getElementById("types");
+            const types = document.getElementById("type");
 
             // Vider les anciennes options
             types.innerHTML = "";
 
             // Ajouter les spécialités
-            specialite.forEach(spe => {
+            specialites.forEach(spe => {
 
                 const opt = document.createElement("option");
                 opt.value = spe;
