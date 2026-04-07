@@ -29,14 +29,18 @@ margin-top: 10px;}
         <h1>Modifier les informations d'un photographe</h1>
     	<form id="editForm" action="" method="POST">
     	
-    		 <label>Id photographe actuel : </label>
-            <select id="idPhotographeActuel" name="idPhotographeActuel" onchange="chargerPhotographeActuel()"></select> <br>
+    		 <label>Id photographe : </label>
+    		 <select type ="" id="idPhotographe" name="idPhotographe" "></select> <br>
 			 
-			 <label>Id date actuelle : </label>
-            <select id="dateHeureActuelle" name="dateHeureActuelle" onchange="chargerdateHeureActuelle()"></select> <br>
+            <input type="hidden" id="idPhotographeActuel" name="idPhotographeActuel">
+			 
+			 <label>Id date : </label>
+			  <select  id="dateHeure" name="dateHeure""></select> <br>
+			
+            <input type="hidden" id="dateHeureActuelle" name="dateHeureActuelle">
 			
 			 <label>Id client : </label>
-            <select id="idClient" name="idClient" onchange="chargerClient()"></select> <br>
+            <select id="idClient" name="idClient"></select> <br>
 			
 			
             <label>Lieu : </label>
@@ -102,15 +106,23 @@ var liste_seance = document.getElementById("liste_seance");
 		
 		
 		var td_action = document.createElement("td");
-        var btn_modifier = document.createElement("button");
-        btn_modifier.setAttribute("dateSeanced", seance.photographe.id);
-        btn_modifier.textContent = "Modifier";
-        
-        btn_modifier.onclick = function () {
-            console.log("Je modifie " + this.photographe.id);
-            document.getElementById("idPhotographeActuel").value = this.photographe.id; // Nécessaire pour le post après
-            //chargerPhotographe(this.photographe.id);
-        };
+		
+		var btn_modifier = document.createElement("button");
+		btn_modifier.textContent = "Modifier";
+
+		
+		btn_modifier.dataset.idphotographe = seance.photographe.id;
+		btn_modifier.dataset.date = seance.dateSeance;
+		btn_modifier.dataset.client = seance.client.id;
+		btn_modifier.dataset.lieu = seance.lieu;
+		btn_modifier.dataset.duree = seance.dureeEnMinutes;
+		btn_modifier.dataset.type = seance.type;
+
+		btn_modifier.onclick = function () {
+		    preRemplirFormulaire(this.dataset);
+		};
+
+
 
         td_action.appendChild(btn_modifier);
 		
@@ -120,6 +132,8 @@ var liste_seance = document.getElementById("liste_seance");
 		tr.appendChild(td_lieu);
 		tr.appendChild(td_type);
 		tr.appendChild(td_statut);
+		tr.appendChild(td_idphotographe);
+		tr.appendChild(td_idclient);
 		tr.appendChild(td_action);
 		table.appendChild(tr);
 	}
@@ -152,6 +166,23 @@ function chargerSpecialites() {
             });
         });
 }
+
+function preRemplirFormulaire(data) {
+
+    document.getElementById("idPhotographeActuel").value = data.idphotographe;
+
+    document.getElementById("idPhotographe").value = data.idphotographe;
+
+    document.getElementById("dateHeureActuelle").value = data.date;
+
+    document.getElementById("dateHeure").value = data.date;
+
+    document.getElementById("idClient").value = data.client;
+
+    document.getElementById("lieu").value = data.lieu;
+    document.getElementById("duree").value = data.duree;
+}
+
 
 
 
