@@ -2,12 +2,7 @@ package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import java.util.List;
-
-import DAO.GestionnaireBDD;
-import entity.Client;
 import entity.Photographe;
-import DAO.SpecialiteDAO;
 
 public class PhotographeDAO {
 	
@@ -24,6 +19,7 @@ public class PhotographeDAO {
 				return new Photographe(
 					id,
 					rs.getString("nom"),
+					rs.getString("email"),
 					rs.getString("email"),
 					specialites,
 					rs.getBoolean("estActif")
@@ -71,16 +67,20 @@ public class PhotographeDAO {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "INSERT INTO Photographe (nom, email, estActif) VALUES (?, ?, ?)";
+			String sql = "INSERT INTO Photographe (nom, email, estActif) VALUES (?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setString(1, nom);
+			pstmt.setString(2, email);
 			pstmt.setString(2, email);
 			pstmt.setBoolean(3, estActif);
 			pstmt.executeUpdate();
 			
 			// Récupérer l'id du photographe créé
 			String sqlId = "SELECT id FROM Photographe WHERE nom = ? AND email = ?";
+			String sqlId = "SELECT id FROM Photographe WHERE nom = ? AND email = ?";
 			PreparedStatement pstmtId = connexion.prepareStatement(sqlId);
 			pstmtId.setString(1, nom);
+			pstmtId.setString(2, email);
 			pstmtId.setString(2, email);
 			ResultSet rs = pstmtId.executeQuery();
 			
@@ -101,12 +101,15 @@ public class PhotographeDAO {
 	}
 	
 	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites) {
+	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "UPDATE Photographe SET";
 			if (nom != null) {
 				sql += " nom = ?,";
 			}
+			if (email != null) {
+				sql += " email = ?,";
 			if (email != null) {
 				sql += " email = ?,";
 			}
@@ -117,6 +120,8 @@ public class PhotographeDAO {
 			if (nom != null) {
 				pstmt.setString(paramIndex++, nom);
 			}
+			if (email != null) {
+				pstmt.setString(paramIndex++, email);
 			if (email != null) {
 				pstmt.setString(paramIndex++, email);
 			}
