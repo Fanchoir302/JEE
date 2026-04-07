@@ -1,17 +1,35 @@
-<!DOCTYPE html>
-<html lang="fr">
+
+<html>
 <head>
 <meta charset="UTF-8">
-<link rel="stylesheet" href="../styles/style.css">
-</head>
-<body onload="loadInformations('/JEE/api/photographes/getIds')">
 
-<main>
-    <div class="form">
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+</style>
+
+</head>
+
+
+<body onload="loadSeances('/JEE/api/seances/lister'); chargerSpecialites();">
+
+
+<h1>Sélectionnez une séance à modifier : </h1>
+
+<div id="liste_seance"></div>
+
+<div class="form">
         <h1>Modifier les informations d'un photographe</h1>
     	<form id="editForm" action="" method="POST">
     	
-            <label>Id photographe actuel : </label>
+    		 <label>Id photographe actuel : </label>
             <select id="idPhotographeActuel" name="idPhotographeActuel" onchange="chargerPhotographeActuel()"></select> <br>
 			 
 			 <label>Id date actuelle : </label>
@@ -29,83 +47,129 @@
 
             <label>Type :</label>
             <select id="types" name="types" multiple></select> <br>
+    		 
 
     		<input type="submit"/>
     	</form>
-		<script>
-		
-		function loadInformations(url) {
-			fetch(url)
-			.then(response => response.json())
-			.then(ids => {
-                console.log(ids);
-                remplirIdsPhotographe(ids);// Remplir le menu déroulant avec les id des photographes existants
-                chargerSpecialites(); // Remplir le menue déroulant avec les spécialités existantes	
-			})
-			.catch(error => alert("Erreur : " + error));
-		}
-					            
-            function remplirIdsPhotographe(ids) {
-                const select = document.getElementById("idPhotographe");
 
-                ids.forEach(id => {
-                    const option = document.createElement("option");
-                    option.value = id;
-                    option.textContent = id;
-                    select.appendChild(option);
-                });
-            }
-            
-            
-		function chargerPhotographe() {
-            const idChoisi = document.getElementById("idPhotographe").value;
+<script>
+function loadSeances(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
 
-            fetch("/JEE/api/photographes/" + idChoisi)
-                .then(response => response.json())
-                .then(photographe => {
-
-                    // Remplir les champs simples
-                    document.getElementById("nom").value = photographe.nom;
-                    document.getElementById("email").value = photographe.email;
-
-                });
-        }
-		
-		function chargerSpecialites() {
-
-            fetch("/JEE/api/seances/getSpecialites" )
-                .then(response => response.json())
-                .then(specialites => {                    
-
-                    // Récupérer la liste
-                    const types = document.getElementById("types");
-
-                    // Vider les anciennes options
-                    types.innerHTML = "";
-
-                    // Ajouter les spécialités
-                    specialite.forEach(spe => {
-
-                        const opt = document.createElement("option");
-                        opt.value = spe;
-                        opt.textContent = spe;
-                        types.appendChild(opt);
-                    });
-                });
-        }
+function process(seances) {
+var liste_seance = document.getElementById("liste_seance");
+	
+	if (liste_seance.hasChildNodes()) {
+		liste_seance.removeChild(liste_seance.firstChild);
+	}
+	
+	var table = document.createElement("table");
+	
+	// Créer les en-têtes
+	var thead = document.createElement("thead");
+	var tr_header = document.createElement("tr");
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut"];
+	for (var header of headers) {
+		var th = document.createElement("th");
+		th.append(header);
+		tr_header.appendChild(th);
+	}
+	thead.appendChild(tr_header);
+	table.appendChild(thead);
+	
+	console.log(seances);
+	for (var seance of seances) {
+		console.log(seance);
+		var tr = document.createElement("tr");
+		var td_date = document.createElement("td");
+		td_date.append(seance.dateSeance);
+		var td_duree = document.createElement("td");
+		td_duree.append(seance.dureeEnMinutes);
+		var td_lieu = document.createElement("td");
+		td_lieu.append(seance.lieu);
+		var td_type = document.createElement("td");
+		td_type.append(seance.type);
+		var td_statut = document.createElement("td");
+		td_statut.append(seance.statut);
 		
 		
-		document.getElementById("editForm").addEventListener("submit", function (e) {
-			
-			
-		    this.action = "/JEE/api/photographes/edit/";
-		});
+		var td_action = document.createElement("td");
+        var btn_modifier = document.createElement("button");
+        btn_modifier.setAttribute("dateSeanced", seance.dateSeance);
+        btn_modifier.textContent = "Modifier";
+        
+        btn_modifier.onclick = function () {
+            console.log("Je modifie " + this.dateSeance);
+            document.getElementById("idPhotographeActuel").value = this.dateSeance; // Nécessaire pour le post après
+            chargerPhotographe(this.id);
+        };
+
+        td_action.appendChild(btn_modifier);
+		
+		
+		tr.appendChild(td_date);
+		tr.appendChild(td_duree);
+		tr.appendChild(td_lieu);
+		tr.appendChild(td_type);
+		tr.appendChild(td_statut);
+		tr.appendChild(td_action);
+		table.appendChild(tr);
+	}
+	
+   
+    
+    liste_seance.appendChild(table);
+}
 
 
-        </script>
-      </div> 
-</main>
+function chargerSpecialites() {
+
+    fetch("/JEE/api/seances/getSpecialites" )
+        .then(response => response.json())
+        .then(specialites => {                    
+
+            // Récupérer la liste
+            const types = document.getElementById("types");
+
+            // Vider les anciennes options
+            types.innerHTML = "";
+
+            // Ajouter les spécialités
+            specialite.forEach(spe => {
+
+                const opt = document.createElement("option");
+                opt.value = spe;
+                opt.textContent = spe;
+                types.appendChild(opt);
+            });
+        });
+}
+
+function chargerPhotographe(idChoisi) {
+
+    fetch("/JEE/api/seances/" + idChoisi)
+        .then(response => response.json())
+        .then(photographe => {
+
+            // Remplir les champs simples
+            document.getElementById("nom").value = photographe.nom;
+            document.getElementById("email").value = photographe.email;
+
+        });
+}
 
 
+document.getElementById("editForm").addEventListener("submit", function (e) {
+
+
+    this.action = "/JEE/api/seances/edit/";
+});
+
+
+</script>
 </body>
 </html>
