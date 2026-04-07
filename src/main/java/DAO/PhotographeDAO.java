@@ -61,6 +61,26 @@ public class PhotographeDAO {
             throw new RuntimeException("Erreur BDD", e);
         }
 	}
+
+	public static ArrayList<Integer> listerIdPhotographeDAO() {
+		String sql = "SELECT id FROM Photographe";
+		Connection connexion;
+		try {
+			connexion = GestionnaireBDD.getConnection();
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			ArrayList<Integer> listeId = new ArrayList<>();
+			while (rs.next()) {
+				int id = rs.getInt("id");
+				listeId.add(id);
+			}
+			return listeId;			
+		} 
+		catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erreur BDD", e);
+        }
+	}
 	
 	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif) {
 		try {
