@@ -2,7 +2,6 @@ package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import DAO.GestionnaireBDD;
 
 public class SpecialiteDAO {
     
@@ -62,6 +61,24 @@ public class SpecialiteDAO {
             ArrayList<String> specialites = new ArrayList<>();
             while (rs.next()) {
                 specialites.add(rs.getString("specialite"));
+            }
+            return specialites;
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erreur BDD", e);
+        }
+    }
+    
+    public static ArrayList<String> listerToutesSpecialites() {
+        try {
+            Connection connexion = GestionnaireBDD.getConnection();
+            String sql = "SELECT nom FROM Specialite";
+            PreparedStatement pstmt = connexion.prepareStatement(sql);
+            ResultSet rs = pstmt.executeQuery();
+            ArrayList<String> specialites = new ArrayList<>();
+            while (rs.next()) {
+                specialites.add(rs.getString("nom"));
             }
             return specialites;
         }
