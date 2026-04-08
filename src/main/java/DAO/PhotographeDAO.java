@@ -17,6 +17,7 @@ public class PhotographeDAO {
 			if (rs.next()) {
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				return new Photographe(
+					id,
 					rs.getString("nom"),
 					rs.getString("email"),
 					specialites,
@@ -44,6 +45,7 @@ public class PhotographeDAO {
 				int id = rs.getInt("id");
 				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
 				Photographe photographe = new Photographe(
+					id,
 					rs.getString("nom"),
 					rs.getString("email"),
 					specialites,
@@ -59,7 +61,7 @@ public class PhotographeDAO {
             throw new RuntimeException("Erreur BDD", e);
         }
 	}
-	
+
 	public static ArrayList<Integer> listerIdPhotographeDAO() {
 		String sql = "SELECT id FROM Photographe";
 		Connection connexion;
@@ -133,6 +135,7 @@ public class PhotographeDAO {
 			if (email != null) {
 				pstmt.setString(paramIndex++, email);
 			}
+
 			pstmt.setInt(paramIndex, id);
 			pstmt.executeUpdate();
 			
