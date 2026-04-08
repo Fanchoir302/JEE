@@ -30,7 +30,7 @@ public class SeanceDAO {
 				Client client = ClientDAO.obtenirClientParIdDAO(clientId);
 				
 				Seance seance = new Seance(
-					rs.getObject("dateHeure", LocalDateTime.class),
+					rs.getObject("date", LocalDateTime.class),
 					rs.getInt("duree"),
 					rs.getString("lieu"),
 					photographe,
@@ -75,7 +75,7 @@ public class SeanceDAO {
 		}
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
-			String sql = "INSERT INTO Seance (dateHeure, duree, lieu, type, photographe, client, statut) VALUES (?, ?, ?, ?, ?, ?, ?)";
+			String sql = "INSERT INTO Seance (date, duree, lieu, type, photographe, client, statut) VALUES (?, ?, ?, ?, ?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setObject(1, dateHeure);
 			pstmt.setInt(2, duree);
@@ -102,7 +102,7 @@ public class SeanceDAO {
 	public static void supprimerSeanceDAO(LocalDateTime dateHeure, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
-			String sql = "DELETE FROM Seance WHERE dateHeure = ? AND photographe = ?";
+			String sql = "DELETE FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setObject(1, dateHeure);
 			pstmt.setInt(2, photographe.getId());
@@ -138,7 +138,7 @@ public class SeanceDAO {
 				if (dateHeure.isBefore(LocalDateTime.now())) {
 					throw new IllegalArgumentException("La date de la séance ne peut pas être dans le passé.");
 				}
-				sql += " dateHeure = ?,";
+				sql += " date = ?,";
 			}
 			if (duree != null) {
 				sql += " duree = ?,";
@@ -166,7 +166,7 @@ public class SeanceDAO {
 				sql += " client = ?,";
 			}
 			sql = sql.substring(0, sql.length() - 1); // Supprimer la dernière virgule
-			sql += " WHERE dateHeure = ? AND photographe = ?";
+			sql += " WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			int paramIndex = 1;
 			if (dateHeure != null) {
@@ -215,7 +215,7 @@ public class SeanceDAO {
 				if (!statut.equals("PLANIFIEE")) {
 					throw new IllegalArgumentException("La séance n'est pas PLANIFIEE");
 				}
-				String sql2 = "UPDATE Seance SET status = 'CONFIRMEE' WHERE dateHeure = ? AND photographe = ?";
+				String sql2 = "UPDATE Seance SET status = 'CONFIRMEE' WHERE date = ? AND photographe = ?";
 				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);
 				pstmt2.setObject(1, dateHeure);
 				pstmt2.setInt(2, photographe.getId());
@@ -236,7 +236,7 @@ public class SeanceDAO {
 	public static void changerStatutSeanceAnnuleeDAO(LocalDateTime dateHeure, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
-			String sql = "SELECT status FROM Seance WHERE dateHeure = ? AND photographe = ?";
+			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setObject(1, dateHeure);
 			pstmt.setInt(2, photographe.getId());
@@ -246,7 +246,7 @@ public class SeanceDAO {
 				if (!statut.equals("PLANIFIEE") && !statut.equals("CONFIRMEE")) {
 					throw new IllegalArgumentException("La séance n'est pas PLANIFIEE ou CONFIRMEE");
 				}
-				String sql2 = "UPDATE Seance SET status = 'ANNULEE' WHERE dateHeure = ? AND photographe = ?";
+				String sql2 = "UPDATE Seance SET status = 'ANNULEE' WHERE date = ? AND photographe = ?";
 				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);
 				pstmt2.setObject(1, dateHeure);
 				pstmt2.setInt(2, photographe.getId());
@@ -287,9 +287,9 @@ public class SeanceDAO {
 	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime dateHeure, int duree, LocalDateTime dateHeureActuelle, Photographe photographeActuel) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
-			String sql = "SELECT dateHeure, duree FROM Seance WHERE photographe = ? AND DATE(dateHeure) = DATE(?) ";
+			String sql = "SELECT date, duree FROM Seance WHERE photographe = ? AND DATE(date) = DATE(?) ";
 			if (dateHeureActuelle != null && photographeActuel != null) {
-				sql += "AND NOT (dateHeure = ? AND photographe = ?)";
+				sql += "AND NOT (date = ? AND photographe = ?)";
 			}
 			
 			try (PreparedStatement pstmt = connexion.prepareStatement(sql)) {
@@ -304,7 +304,7 @@ public class SeanceDAO {
 
 				try (ResultSet rs = pstmt.executeQuery()) {
 					while (rs.next()) {
-						LocalDateTime debutExistant = rs.getObject("dateHeure", LocalDateTime.class);
+						LocalDateTime debutExistant = rs.getObject("date", LocalDateTime.class);
 						int dureeExistante = rs.getInt("duree");
 						LocalDateTime finExistant = debutExistant.plusMinutes(dureeExistante);
 						LocalDateTime finNouveau = dateHeure.plusMinutes(duree);
@@ -341,7 +341,7 @@ public class SeanceDAO {
 				Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
 				
 				Seance seance = new Seance(
-					rs.getObject("dateHeure", LocalDateTime.class),
+					rs.getObject("date", LocalDateTime.class),
 					rs.getInt("duree"),
 					rs.getString("lieu"),
 					photographe,
@@ -378,7 +378,7 @@ public class SeanceDAO {
 				Client client = ClientDAO.obtenirClientParIdDAO(clientId);
 				
 				Seance seance = new Seance(
-					rs.getObject("dateHeure", LocalDateTime.class),
+					rs.getObject("date", LocalDateTime.class),
 					rs.getInt("duree"),
 					rs.getString("lieu"),
 					photographe,
