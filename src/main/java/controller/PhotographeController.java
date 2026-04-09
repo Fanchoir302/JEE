@@ -2,15 +2,12 @@ package controller;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import entity.Photographe;
 import DAO.PhotographeDAO;
 import DAO.SpecialiteDAO;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.FormParam;
@@ -58,21 +55,28 @@ public class PhotographeController {
             @PathParam("id") int id,
             @FormParam("nom") String nom,
             @FormParam("email") String email,
-            @FormParam("SpeAj[]") String[] listeSpeAj
+            @FormParam("specialite") List<String> specialites
     ) throws SQLException {
 
-        ArrayList<String> specialites = new ArrayList<>();
+    	ArrayList<String> liste = new ArrayList<>(specialites);
 
-        if (listeSpeAj != null) {
-            for (String spe : listeSpeAj) {
-                specialites.add(spe);
-            }
-        }
-
-        PhotographeDAO.modifierPhotographeDAO(id, nom, email, specialites);
+        PhotographeDAO.modifierPhotographeDAO(id, nom, email, liste);
 
         return "Photographe modifié avec succès";
     }
 
 
+    
+    @POST
+	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    public void creerPhotographe(
+		@FormParam("nom") String nom,
+		@FormParam("email") String email,
+		@FormParam("specialite") List<String> specialites,
+		@FormParam("statut") boolean estActif
+	) {
+		ArrayList<String> liste = new ArrayList<>(specialites);
+    	
+    	PhotographeDAO.creerPhotographeDAO(nom, email, liste, estActif);
+    }
 }

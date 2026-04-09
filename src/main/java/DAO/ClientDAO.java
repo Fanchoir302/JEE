@@ -2,7 +2,6 @@ package DAO;
 
 import java.sql.*;
 import java.util.ArrayList;
-import DAO.GestionnaireBDD;
 import entity.Client;
 import entity.Personne;
 import entity.Entreprise;

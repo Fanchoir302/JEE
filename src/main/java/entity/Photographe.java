@@ -1,6 +1,5 @@
 package entity;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 /** 
@@ -46,6 +45,15 @@ public class Photographe {
 	private List<String> specialites;
 	private boolean estActif;
 	
+	public Photographe(int id, String nom, String email, List<String> specialites, boolean estActif) {
+		super();
+		this.id = id;
+		this.nom = nom;
+		this.email = email;
+		this.specialites = specialites;
+		this.estActif = estActif;
+	}
+
 	//si on connait deja les specialites du photographe
 	/**
 	 * Constructeur de la classe Photographe avec spécialités.
