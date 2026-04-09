@@ -39,12 +39,13 @@ import jakarta.ws.rs.core.MediaType;
 
 
 
-//le probleme c'est lui
 
-@Path("/seance")
+
+@Path("/seances")
 public class SeanceController {
 
 	@GET
+	@Path("/lister")
 	@Produces(MediaType.APPLICATION_JSON)
 	public ArrayList<Seance> listerSeances(@Context HttpServletRequest request) {
 		return SeanceDAO.listerSeanceDAO();
@@ -68,7 +69,7 @@ public class SeanceController {
 							   @FormParam("duree") int duree,
                                @FormParam("lieu") String lieu,
                                @FormParam("photographe") int photographeId,
-                               @FormParam("type") String type,
+                               @FormParam("specialite") String type,
                                @FormParam("client") String email_client) throws IllegalArgumentException {
         
 

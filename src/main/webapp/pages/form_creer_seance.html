@@ -33,10 +33,11 @@
         <input type="text" id="lieu" name="lieu" required><br><br>
 
         <label for="photographe">Photographe que vous souhaitez pour la séance :</label>
-        <select id="photographe" name="photographe" required></select> <br><br>
+        <select id="photographe" name="photographe" onchange="chargerSpecialitesPhotographe()" required></select> <br><br>
 
-        <label for="type">Le type de séance que vous souhaitez (reportage, mariage, fête, famille...) :</label>
-        <input type="text" id="type" name="type" required><br><br>
+        <label for="specialite">Voici les spécialités du photographe, choisissez le type de séance que vous souhaitez :</label>
+        <select id="specialites" name="specialite" required></select> <br><br>
+        <!-- <input type="text" id="type" name="type" required><br><br>-->
 
         <label for="client">Renseignez votre mail :</label>
         <input type="email" id="client" name="client" required><br><br>
@@ -61,20 +62,63 @@
 
                     // Ajouter les photographes dans la liste des trucs selectionnables
                     photographes.forEach(pho => {
-                        const opt = document.createElement("option");
-                        opt.value = pho.id;  // L'ID du photographe
-                        opt.textContent = pho.nom;  // Le nom du photographe a afficher
-                        selectAj.appendChild(opt);
+                        if(pho.estActif){
+                            const opt = document.createElement("option");
+                            opt.value = pho.id;  // L'ID du photographe
+                            opt.textContent = pho.nom;  // Le nom du photographe a afficher
+                            selectAj.appendChild(opt);
+                        }
+                        
                     });
                 })
                 .catch(error => console.error("Erreur lors du chargement des photographes :", error));
+        }
+
+        function chargerSpecialitesPhotographe() {
+            //on peut pas mettre n'importe quoi comme type de seance
+
+            const idPho = document.getElementById("photographe").value;
+            const selectSpe = document.getElementById("specialites");
+            selectSpe.innerHTML = "";
+
+            if (!idPho) {
+                const optionDefaut = document.createElement("option");
+                optionDefaut.value = "";
+                optionDefaut.textContent = "-- Sélectionner une spécialité --";
+                selectSpe.appendChild(optionDefaut);
+                return;
+            }
+
+            fetch("/JEE/api/photographes/" + idPho)
+                .then(response => response.json())
+                .then(photographe => {
+                    // Vider les options
+                    selectSpe.innerHTML = "";
+
+                    // Option par défaut
+                    const optionDefaut = document.createElement("option");
+                    optionDefaut.value = "";
+                    optionDefaut.textContent = "-- Sélectionner une spécialité --";
+                    selectSpe.appendChild(optionDefaut);
+
+                    // Ajouter les spécialités du photographe
+                    if (photographe.specialites && Array.isArray(photographe.specialites)) {
+                        photographe.specialites.forEach(spe => {
+                            const opt = document.createElement("option");
+                            opt.value = spe;
+                            opt.textContent = spe;
+                            selectSpe.appendChild(opt);
+                        });
+                    }
+                })
+                .catch(error => console.error("Erreur lors du chargement des spécialités :", error));
         }
 
         // Appeler la fonction au chargement de la page
         document.addEventListener("DOMContentLoaded", listerPhotographe);
 
         document.getElementById("seanceCreerForm").addEventListener("submit", function (e) {
-            this.action = "/JEE/api/seance/creer/";
+            this.action = "/JEE/api/seances/creer/";
         });
     </script>
 </body>

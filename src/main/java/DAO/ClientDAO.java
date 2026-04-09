@@ -71,7 +71,7 @@ public class ClientDAO {
 			Connection connexion = GestionnaireBDD.getConnection();
 			
 			// Vérifier si c'est une Personne
-			String sqlPersonne = "SELECT c.email, c.adresse, p.nom, p.prenom " +
+			String sqlPersonne = "SELECT c.id, c.email, c.adresse, p.nom, p.prenom " +
 									"FROM Client c " +
 									"INNER JOIN Personne p ON c.id = p.id " +
 									"WHERE c.email = ?";
@@ -86,11 +86,12 @@ public class ClientDAO {
 					rsPersonne.getString("prenom")
 				);
 				personne.setEmail(email);
+				personne.setId(rsPersonne.getInt("id"));
 				return personne;
 			}
 			
 			// Vérifier si c'est une Entreprise
-			String sqlEntreprise = "SELECT c.email, c.adresse, e.raisonSociale " +
+			String sqlEntreprise = "SELECT c.id, c.email, c.adresse, e.raisonSociale " +
 									 "FROM Client c " +
 									 "INNER JOIN Entreprise e ON c.id = e.id " +
 									 "WHERE c.email = ?";
@@ -104,6 +105,7 @@ public class ClientDAO {
 					rsEntreprise.getString("raisonSociale")
 				);
 				entreprise.setEmail(email);
+				entreprise.setId(rsEntreprise.getInt(("id")));
 				return entreprise;
 			}
 			
