@@ -43,9 +43,11 @@
         <input type="email" id="client" name="client" required><br><br>
 
         <input type="submit" value="Créer la séance">
+        <div id="formError" style="color: red; display: none; margin-top: 10px;"></div>
     </form>
 
     <script>
+        //pour avoir la liste des photographes existants
         function listerPhotographe() {
             fetch("/JEE/api/photographes/lister")
                 .then(response => response.json())
@@ -74,6 +76,7 @@
                 .catch(error => console.error("Erreur lors du chargement des photographes :", error));
         }
 
+        //pour avoir la liste des specialites du photographe choisi
         function chargerSpecialitesPhotographe() {
             //on peut pas mettre n'importe quoi comme type de seance
 
@@ -114,12 +117,60 @@
                 .catch(error => console.error("Erreur lors du chargement des spécialités :", error));
         }
 
+
+
         // Appeler la fonction au chargement de la page
         document.addEventListener("DOMContentLoaded", listerPhotographe);
 
+        //pour gerer un peu les erreurs (en mode si t'ecrit mal ton email c'est un peu overkill de faire crash le serveur)
         document.getElementById("seanceCreerForm").addEventListener("submit", function (e) {
-            this.action = "/JEE/api/seances/creer/";
+            e.preventDefault();
+            envoyerFormulaireSeance();
         });
+
+        function afficherErreur(message) {
+            const errorDiv = document.getElementById("formError");
+            errorDiv.textContent = message;
+            errorDiv.style.display = "block";
+        }
+
+        function resetErreur() {
+            const errorDiv = document.getElementById("formError");
+            errorDiv.textContent = "";
+            errorDiv.style.display = "none";
+        }
+
+        function envoyerFormulaireSeance() {
+            resetErreur();
+            const form = document.getElementById("seanceCreerForm");
+            const formData = new URLSearchParams(new FormData(form));
+
+            fetch("/JEE/api/seances/creer", {
+                method: "POST",
+                headers: {
+                    "Accept": "text/plain"
+                },
+                body: formData
+            })
+            .then(response => {
+                return response.text().then(text => {
+                    if (!response.ok) {
+                        throw new Error(text || `Erreur ${response.status}`);
+                    }
+                    return text;
+                });
+            })
+            .then(message => {
+                alert(message || "Séance créée avec succès.");
+                form.reset();
+                const selectSpe = document.getElementById("specialites");
+                selectSpe.innerHTML = "";
+            })
+            .catch(error => {
+                console.error("Erreur lors de l'envoi du formulaire :", error);
+                afficherErreur(error.message || "Une erreur est survenue.");
+            });
+        }
     </script>
 </body>
 
