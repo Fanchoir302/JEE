@@ -16,6 +16,7 @@ import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 
@@ -26,7 +27,7 @@ public class SeanceController {
     @Path("/lister")
     @Produces(MediaType.APPLICATION_JSON)
     public ArrayList<Seance> listerSeances() {
-        return SeanceDAO.listerSeanceDAO();
+        return SeanceDAO.listerSeanceDAOParPersonneEntreprise();
     }
     
     
@@ -71,5 +72,20 @@ public class SeanceController {
         return SpecialiteDAO.listerToutesSpecialites();
     }
     
+    @GET
+    @Path("/getPhotographes")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Photographe> getPhotographes() {
+        return PhotographeDAO.listerPhotographeDAO();
+    }
+    
+    
+    @GET
+    @Path("/getPhotographesParNom/{nom}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Photographe getPhotographesParNom(@PathParam("nom") String nom) {
+        return PhotographeDAO.obtenirPhotographeParNomDAO(nom);
+    }
+
 
 }

@@ -18,7 +18,7 @@ margin-top: 10px;}
 </head>
 
 
-<body onload="loadSeances('/JEE/api/seances/lister'); chargerSpecialites();">
+<body onload="loadSeances('/JEE/api/seances/lister'); chargerSpecialites(); chargerPhotographes();">
 
 
 <h1>Sélectionnez une séance à modifier : </h1>
@@ -29,13 +29,15 @@ margin-top: 10px;}
         <h1>Modifier les informations d'une séance</h1>
     	<form id="editForm" action="" method="POST">
     	
-    		 <label>Id photographe : </label>
-    		 <select id="idPhotographe" name="idPhotographe" "></select> <br>
+    		 <label>Nom photographe : </label>
+    		 <select id="nomPhotographe" name="nomPhotographe" onchange="chargeridPhotographe()"></select> <br>
+    		 
+    		 <input type="hidden" id="idPhotographe" name="idPhotographe">
 			 
             <input type="hidden" id="idPhotographeActuel" name="idPhotographeActuel">
 			 
 			 <label>Id date : </label>
-			  <select  id="dateHeure" name="dateHeure""></select> <br>
+			  <select  id="dateHeure" name="dateHeure"></select> <br>
 			
             <input type="hidden" id="dateHeureActuelle" name="dateHeureActuelle">
 			
@@ -76,7 +78,7 @@ var liste_seance = document.getElementById("liste_seance");
 	// Créer les en-têtes
 	var thead = document.createElement("thead");
 	var tr_header = document.createElement("tr");
-	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut","IdPhotographe","IdClient"];
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut","IdPhotographe","nomPhotographe","IdClient"];
 	for (var header of headers) {
 		var th = document.createElement("th");
 		th.append(header);
@@ -89,21 +91,29 @@ var liste_seance = document.getElementById("liste_seance");
 	for (var seance of seances) {
 		console.log(seance);
 		var tr = document.createElement("tr");
+		
 		var td_date = document.createElement("td");
 		td_date.append(seance.dateSeance);
+		
 		var td_duree = document.createElement("td");
 		td_duree.append(seance.dureeEnMinutes);
+		
 		var td_lieu = document.createElement("td");
 		td_lieu.append(seance.lieu);
+		
 		var td_type = document.createElement("td");
 		td_type.append(seance.type);
+		
 		var td_statut = document.createElement("td");
 		td_statut.append(seance.statut);
+		
 		var td_idphotographe = document.createElement("td");
 		td_idphotographe.append(seance.photographeAssigne.id);
+		var td_nomphotographe = document.createElement("td");
+		td_nomphotographe.append(seance.photographeAssigne.nom);
+		
 		var td_idclient = document.createElement("td");
 		td_idclient.append(seance.clientAssigne.id);
-		
 		
 		var td_action = document.createElement("td");
 		
@@ -112,6 +122,7 @@ var liste_seance = document.getElementById("liste_seance");
 
 		
 		btn_modifier.dataset.idphotographe = seance.photographeAssigne.id;
+		btn_modifier.dataset.nomphotographe = seance.photographeAssigne.nom;
 		btn_modifier.dataset.date = seance.dateSeance;
 		btn_modifier.dataset.client = seance.clientAssigne.id;
 		btn_modifier.dataset.lieu = seance.lieu;
@@ -133,6 +144,7 @@ var liste_seance = document.getElementById("liste_seance");
 		tr.appendChild(td_type);
 		tr.appendChild(td_statut);
 		tr.appendChild(td_idphotographe);
+		tr.appendChild(td_nomphotographe);
 		tr.appendChild(td_idclient);
 		tr.appendChild(td_action);
 		table.appendChild(tr);
@@ -167,17 +179,48 @@ function chargerSpecialites() {
         });
 }
 
+function chargerPhotographes() {
+
+    fetch("/JEE/api/seances/getPhotographes" )
+        .then(response => response.json())
+        .then(photographes => {                    
+
+            // Récupérer la liste
+            const nomPhotographe = document.getElementById("nomPhotographe");
+
+            // Vider les anciennes options
+            nomPhotographe.innerHTML = "";
+
+            // Ajouter les spécialités
+            photographes.forEach(photographe => {
+
+                const opt = document.createElement("option");
+                opt.value = photographe.nom;
+                opt.textContent = photographe.nom;
+                nomPhotographe.appendChild(opt);
+            });
+        });
+}
+
+function chargeridPhotographe() {
+    const nomPhotographeChoisi = document.getElementById("nomPhotographe").value;
+
+    fetch("/JEE/api/seances/getPhotographesParNom/" + nomPhotographeChoisi)
+        .then(response => response.json())
+        .then(photographe => {
+
+            // Remplir les champs simples
+            document.getElementById("idPhotographe").value = photographe.id;
+
+        });
+}
 function preRemplirFormulaire(data) {
 
     document.getElementById("idPhotographeActuel").value = data.idphotographe;
 
-    document.getElementById("idPhotographe").value = data.idphotographe;
-
     document.getElementById("dateHeureActuelle").value = data.date;
 
     document.getElementById("dateHeure").value = data.date;
-
-    document.getElementById("idClient").value = data.client;
 
     document.getElementById("lieu").value = data.lieu;
     document.getElementById("duree").value = data.duree;
