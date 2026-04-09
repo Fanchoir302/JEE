@@ -2,6 +2,15 @@
 <head>
 <meta charset="UTF-8">
 
+<!-- CSS Select2 -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<!-- jQuery (obligatoire pour Select2) -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+<!-- JS Select2 -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
 <style>
 table, th, td {
   border: 1px solid;
@@ -14,10 +23,19 @@ div {
 margin-top: 10px;}
 </style>
 
+
+<script>
+    $(document).ready(function() {
+	    $('#specialite').select2({
+	        placeholder: "Choisir des spécialités",
+	        allowClear: true
+	    });
+	});
+</script>
 </head>
 
 
-<body onload="loadPhotographes('/JEE/api/photographes/lister'); chargerSpecialites();">
+<body onload="loadPhotographes('/JEE/api/photographes/lister'); chargerSpecialites('/JEE/api/photographes/getSpecialites');">
 
 
 <h1>Sélectionnez un photographe à modifier : </h1>
@@ -27,21 +45,21 @@ margin-top: 10px;}
 
     <h1>Modifier les informations d'un photographe</h1>
  	<form id="editForm" action="" method="POST">
- 	
+
  		 <input type="hidden" id="idPhotographe" name="id">
-         
+
          <label>Nom : </label>
          <input type="text" id="nom" name="nom"/> <br>
 
          <label>Email : </label>
          <input type="text" id="email" name="email"/> <br>
 
-         <label>Spécialités :</label>
-         <select id="specialitesAj" name="SpeAj[]" multiple></select> <br>
+            <label>Spécialités :</label>
+            <select id="specialite" name="specialite" multiple style="width: 300px;"></select> <br>
 
- 		<input type="submit"/>
- 	</form>
-
+    		<input type="submit"/>
+    	</form>
+</div>
 <script>
 function loadPhotographes(url) {
 	fetch(url)
@@ -94,6 +112,7 @@ function process(photographes) {
         btn_modifier.textContent = "Modifier";
         
         btn_modifier.onclick = function () {
+            console.log("Je modifie " + this.id);
             document.getElementById("idPhotographe").value = this.id; // Nécessaire pour le post après
             chargerPhotographe(this.id);
         };
@@ -124,31 +143,29 @@ function chargerPhotographe(idChoisi) {
             // Remplir les champs simples
             document.getElementById("nom").value = photographe.nom;
             document.getElementById("email").value = photographe.email;
+            $('#specialite').val(photographe.specialites).trigger('change');
 
         });
 }
 
-function chargerSpecialites() {
+function chargerSpecialites(url) {
+    fetch(url)
+    .then(response => response.json())
+    .then(response => processSpecialites(response))
+    .catch(error => alert("Erreur : " + error));
+}
 
-    fetch("/JEE/api/photographes/getSpecialites" )
-        .then(response => response.json())
-        .then(specialites => {                    
+function processSpecialites(specialites) {
+    const select = document.getElementById("specialite");
 
-            // Récupérer la liste
-            const selectAj = document.getElementById("specialitesAj");
+    console.log(specialites);
 
-            // Vider les anciennes options
-            selectAj.innerHTML = "";
-
-            // Ajouter les spécialités
-            specialites.forEach(spe => {
-
-                const opt = document.createElement("option");
-                opt.value = spe;
-                opt.textContent = spe;
-                selectAj.appendChild(opt);
-            });
-        });
+    for (var specialite of specialites) {
+        var option = document.createElement("option");
+        option.value = specialite;
+        option.text = specialite;
+        select.appendChild(option);
+    }
 }
 
 document.getElementById("editForm").addEventListener("submit", function (e) {
