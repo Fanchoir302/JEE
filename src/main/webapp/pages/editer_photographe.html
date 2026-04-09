@@ -42,17 +42,17 @@ margin-top: 10px;}
 
 <div id="liste_photographe"></div>
 
-<div class="form">
-        <h1>Modifier les informations d'un photographe</h1>
-    	<form id="editForm" action="" method="POST">
-    	
-    		 <input type="hidden" id="idPhotographe" name="id">
-            
-            <label>Nom : </label>
-            <input type="text" id="nom" name="nom"/> <br>
 
-            <label>Email : </label>
-            <input type="text" id="email" name="email"/> <br>
+    <h1>Modifier les informations d'un photographe</h1>
+ 	<form id="editForm" action="" method="POST">
+
+ 		 <input type="hidden" id="idPhotographe" name="id">
+
+         <label>Nom : </label>
+         <input type="text" id="nom" name="nom"/> <br>
+
+         <label>Email : </label>
+         <input type="text" id="email" name="email"/> <br>
 
             <label>Spécialités :</label>
             <select id="specialite" name="specialite" multiple style="width: 300px;"></select> <br>
@@ -139,8 +139,7 @@ function chargerPhotographe(idChoisi) {
     fetch("/JEE/api/photographes/" + idChoisi)
         .then(response => response.json())
         .then(photographe => {
-        	
-        	console.log(photographe);
+
             // Remplir les champs simples
             document.getElementById("nom").value = photographe.nom;
             document.getElementById("email").value = photographe.email;
@@ -160,7 +159,7 @@ function processSpecialites(specialites) {
     const select = document.getElementById("specialite");
 
     console.log(specialites);
-    
+
     for (var specialite of specialites) {
         var option = document.createElement("option");
         option.value = specialite;

@@ -1,0 +1,203 @@
+<html>
+	<head>
+		<meta charset="UTF-8">
+		
+		<style>
+			table, th, td {
+			  border: 1px solid;
+			  padding:5px;
+			}
+			table {
+			  border-collapse: collapse;
+			}
+			div {
+			margin-top: 10px;}
+		</style>
+	
+	</head>
+	
+	<body onload="loadClients('/JEE/api/clients/lister')">
+	
+		<h1>Sélectionnez un client à modifier :</h1>
+		
+		<div id="liste_client"></div>
+		
+		<h1>Modifier les informations d'un client</h1>
+	 	<form id="editForm" action="" method="POST">
+	 	
+	 		 <input type="hidden" id="idClient" name="id">
+	
+	         <label>Email : </label>
+	         <input type="text" id="email" name="email"/> <br>
+	         
+	         <label>Adresse : </label>
+	         <input type="text" id="adresse" name="adresse"/> <br>
+	         
+	         <label>Type : </label>
+	         <div>
+	         	<input type="radio" id="client" name="type" value="client"/>
+	         	<label for="client">Client</label>
+	         </div>
+	         <div>
+	         	<input type="radio" id="entreprise" name="type" value="entreprise"/>
+	         	<label for="entreprise">Entreprise</label>
+	         </div>
+	         <br>
+	
+	         <div id="zoneClient" style="display:none;">
+			    <label>Nom :</label>
+			    <input type="text" id="nom" name="nom"/><br>
+			
+			    <label>Prénom :</label>
+			    <input type="text" id="prenom" name="prenom"/><br>
+			</div>
+			
+			<div id="zoneEntreprise" style="display:none;">
+			    <label>Raison sociale :</label>
+			    <input type="text" id="raisonSociale" name="raisonSociale"/><br>
+			</div>
+	
+	 		<input type="submit"/>
+	 	</form>
+		
+		<script>
+			function loadClients(url) {
+				fetch(url)
+				.then(response => response.json())
+				.then(response => process(response))
+				.catch(error => alert("Erreur : " + error));
+			}
+			
+			function process(clients) {
+			    var liste_client = document.getElementById("liste_client");
+			    
+			    if (liste_client.hasChildNodes()) {
+			        liste_client.removeChild(liste_client.firstChild);
+			    }
+			    
+			    var table = document.createElement("table");
+			    
+			    // Créer les en-têtes
+			    var thead = document.createElement("thead");
+			    var tr_header = document.createElement("tr");
+			    var headers = ["ID", "Email", "Adresse", "Type", "Nom/Prénom ou Raison Sociale"];
+			    for (var header of headers) {
+			        var th = document.createElement("th");
+			        th.append(header);
+			        tr_header.appendChild(th);
+			    }
+			    thead.appendChild(tr_header);
+			    table.appendChild(thead);
+			    
+			    console.log(clients);
+			    for (var client of clients) {
+			        console.log(client);
+			        var tr = document.createElement("tr");
+			        
+			        var td_id = document.createElement("td");
+			        td_id.append(client.id);
+			        
+			        var td_email = document.createElement("td");
+			        td_email.append(client.email);
+			        
+			        var td_adresse = document.createElement("td");
+			        td_adresse.append(client.adressePostale);
+			        
+			        var td_type = document.createElement("td");
+			        var td_nom = document.createElement("td");
+			        // Vérifier si c'est une Personne ou une Entreprise
+			        if (client.nom) {
+			        	td_type.append("Client");
+			            td_nom.append(client.nom + " " + client.prenom);
+			        } else if (client.raisonSociale) {
+			        	td_type.append("Entreprise");
+			            td_nom.append(client.raisonSociale);
+			        }
+			        
+			        var td_action = document.createElement("td");
+			        var btn_modifier = document.createElement("button");
+			        btn_modifier.setAttribute("id", client.id);
+			        btn_modifier.textContent = "Modifier";
+			        
+			        btn_modifier.onclick = function () {
+			            document.getElementById("idClient").value = this.id; // Nécessaire pour le post après
+			            chargerClient(this.id);
+			        };
+			
+			        td_action.appendChild(btn_modifier);
+			        
+			        tr.appendChild(td_id);
+			        tr.appendChild(td_email);
+			        tr.appendChild(td_adresse);
+			        tr.appendChild(td_type);
+			        tr.appendChild(td_nom);
+			        tr.appendChild(td_action);
+			        
+			        table.appendChild(tr);
+			    }
+			    
+			    liste_client.appendChild(table);
+			}
+			
+            document.getElementById("client").addEventListener("change", afficherChamps);
+            document.getElementById("entreprise").addEventListener("change", afficherChamps);
+			
+			function afficherChamps() {
+
+                if (document.getElementById("client").checked) {
+                    document.getElementById("zoneClient").style.display = "block";
+                    document.getElementById("zoneEntreprise").style.display = "none";
+                }
+
+                if (document.getElementById("entreprise").checked) {
+                    document.getElementById("zoneClient").style.display = "none";
+                    document.getElementById("zoneEntreprise").style.display = "block";
+                }
+            }
+			
+			function chargerClient(idChoisi) {
+
+			    fetch("/JEE/api/clients/" + idChoisi)
+			        .then(response => response.json())
+			        .then(client => {
+
+			            // Remplir les champs simples
+			            document.getElementById("email").value = client.email;
+			            document.getElementById("adresse").value = client.adressePostale;
+			            
+			            if (client.nom) {
+
+			                document.getElementById("client").checked = true;
+			                afficherChamps();
+
+			                document.getElementById("nom").value = client.nom;
+			                document.getElementById("prenom").value = client.prenom;
+
+			            } else if (client.raisonSociale) {
+
+			                document.getElementById("entreprise").checked = true;
+			                afficherChamps();
+
+			                document.getElementById("raisonSociale").value = client.raisonSociale;
+			            }
+			        });
+			}
+			document.getElementById("editForm").addEventListener("submit", function (e) {
+
+			    const id = document.getElementById("idClient").value;
+
+			    if (!id) {
+			        e.preventDefault();
+			        alert("Veuillez sélectionner un client.");
+			        return;
+			    }
+
+			    console.log("/JEE/api/clients/edit/" + encodeURIComponent(id));
+			    this.action = "/JEE/api/clients/edit/" + encodeURIComponent(id);
+			});
+		</script>
+	
+	
+	
+	</body>
+</html>
