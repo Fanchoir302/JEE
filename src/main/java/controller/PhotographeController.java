@@ -2,15 +2,12 @@ package controller;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import entity.Photographe;
 import DAO.PhotographeDAO;
 import DAO.SpecialiteDAO;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Produces;
-import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.FormParam;
