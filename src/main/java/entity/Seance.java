@@ -36,25 +36,14 @@ public class Seance {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
 		else {
-			if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-				System.err.println("Impossible de planifier une séance dans le passé");
-			}
-			else {
-				if(photographeAssigne.aDejaUneSeance(dateSeance,dureeEnMinutes) || photographeAssigne.isEstActif()==false) {
-					System.err.println("Impossible de créer un séance pour ce photographe : une autre séance est déjà prévue sur ce créneau ou il est inactif");
-				}
-				else {
-					this.dateSeance = dateSeance;
-					this.dureeEnMinutes = dureeEnMinutes;
-					this.lieu = lieu;
-					this.photographeAssigne = photographeAssigne;
-					this.clientAssigne = clientAssigne;
-					this.type = type;
-					this.statut = Statuts.PLANIFIEE;
-					this.prix = prix;
-				}
-				
-			}
+			this.dateSeance = dateSeance;
+			this.dureeEnMinutes = dureeEnMinutes;
+			this.lieu = lieu;
+			this.photographeAssigne = photographeAssigne;
+			this.clientAssigne = clientAssigne;
+			this.type = type;
+			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
@@ -67,24 +56,13 @@ public class Seance {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
 		else {
-			if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-				System.err.println("Impossible de planifier une séance dans le passé");
-			}
-			else {
-				if(photographeAssigne.aDejaUneSeance(dateSeance,dureeEnMinutes) || photographeAssigne.isEstActif()==false) {
-					System.err.println("Impossible de créer un séance pour ce photographe : une autre séance est déjà prévue sur ce créneau ou il est incatif");
-				}
-				else {
-					this.dateSeance = dateSeance;
-					this.dureeEnMinutes = dureeEnMinutes;
-					this.lieu = lieu;
-					this.photographeAssigne = photographeAssigne;
-					this.type = type;
-					this.statut = Statuts.PLANIFIEE;
-					this.prix = prix;
-				}
-				
-			}
+			this.dateSeance = dateSeance;
+			this.dureeEnMinutes = dureeEnMinutes;
+			this.lieu = lieu;
+			this.photographeAssigne = photographeAssigne;
+			this.type = type;
+			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
@@ -96,20 +74,13 @@ public class Seance {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
 		else {
-		
-			if(dateSeance.isBefore(LocalDateTime.now())) {//Il est impossible de planifier une séance dans le passé. 
-				System.err.println("Impossible de planifier une séance dans le passé");
-			}
-			else {
-				this.dateSeance = dateSeance;
-				this.dureeEnMinutes = dureeEnMinutes;
-				this.lieu = lieu;
-				this.type = type;
-				this.statut = Statuts.PLANIFIEE;
-				this.prix = prix;
-			}
+			this.dateSeance = dateSeance;
+			this.dureeEnMinutes = dureeEnMinutes;
+			this.lieu = lieu;
+			this.type = type;
+			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
-		
 	}
 
 
