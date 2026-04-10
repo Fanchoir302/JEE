@@ -48,6 +48,45 @@ public class SeanceDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+	
+	/**
+	 * Récupère la liste de toutes les séances terminées.
+	 * 
+	 * @return ArrayList de toutes les séances terminées
+	 */
+	public static ArrayList<Seance> listerSeanceTermineeDAO() {
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			String sql = "SELECT * FROM Seance WHERE status = 'TERMINEE'";
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			ArrayList<Seance> seances = new ArrayList<>();
+			while (rs.next()) {
+				int photographeId = rs.getInt("photographe");
+				int clientId = rs.getInt("client");
+				
+				Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+				Client client = ClientDAO.obtenirClientParIdDAO(clientId);
+				
+				Seance seance = new Seance(
+					rs.getObject("date", LocalDateTime.class),
+					rs.getInt("duree"),
+					rs.getString("lieu"),
+					photographe,
+					client,
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
+				);
+				seance.setStatut(Statuts.valueOf(rs.getString("status")));
+				seances.add(seance);
+			}
+			return seances;
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
 
 	/**
 	 * Crée une nouvelle séance avec les paramètres donnés.

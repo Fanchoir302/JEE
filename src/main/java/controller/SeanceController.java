@@ -41,6 +41,13 @@ public class SeanceController {
 	public ArrayList<Seance> listerSeances(@Context HttpServletRequest request) {
 		return SeanceDAO.listerSeanceDAO();
 	}
+	
+	@GET
+	@Path("/listerTerminee")
+	@Produces(MediaType.APPLICATION_JSON)
+	public ArrayList<Seance> listerSeancesTerminees(@Context HttpServletRequest request) {
+		return SeanceDAO.listerSeanceTermineeDAO();
+	}
 
 
 	@GET
