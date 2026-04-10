@@ -34,7 +34,7 @@ function process(clients) {
     // Créer les en-têtes
     var thead = document.createElement("thead");
     var tr_header = document.createElement("tr");
-    var headers = ["ID", "Email", "Adresse", "Nom/Prénom ou Raison Sociale"];
+    var headers = ["ID", "Email", "Adresse", "Type", "Nom/Prénom ou Raison Sociale"];
     for (var header of headers) {
         var th = document.createElement("th");
         th.append(header);
@@ -58,17 +58,21 @@ function process(clients) {
         td_adresse.append(client.adressePostale);
         
         var td_type = document.createElement("td");
+        var td_nom = document.createElement("td");
         // Vérifier si c'est une Personne ou une Entreprise
         if (client.nom) {
-            td_type.append(client.nom + " " + client.prenom);
+        	td_type.append("Client");
+            td_nom.append(client.nom + " " + client.prenom);
         } else if (client.raisonSociale) {
-            td_type.append(client.raisonSociale);
+        	td_type.append("Entreprise");
+            td_nom.append(client.raisonSociale);
         }
         
         tr.appendChild(td_id);
         tr.appendChild(td_email);
         tr.appendChild(td_adresse);
         tr.appendChild(td_type);
+        tr.appendChild(td_nom);
         
         table.appendChild(tr);
     }
@@ -80,7 +84,7 @@ function process(clients) {
 </head>
 
 
-<body onload="loadClients('/JEE/api/clients')">
+<body onload="loadClients('/JEE/api/clients/lister')">
 
 <h1>Liste des clients</h1>
 

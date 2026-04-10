@@ -55,18 +55,12 @@ public class PhotographeController {
             @PathParam("id") int id,
             @FormParam("nom") String nom,
             @FormParam("email") String email,
-            @FormParam("SpeAj[]") String[] listeSpeAj
+            @FormParam("specialite") List<String> specialites
     ) throws SQLException {
 
-        ArrayList<String> specialites = new ArrayList<>();
+    	ArrayList<String> liste = new ArrayList<>(specialites);
 
-        if (listeSpeAj != null) {
-            for (String spe : listeSpeAj) {
-                specialites.add(spe);
-            }
-        }
-
-        PhotographeDAO.modifierPhotographeDAO(id, nom, email, specialites);
+        PhotographeDAO.modifierPhotographeDAO(id, nom, email, liste);
 
         return "Photographe modifié avec succès";
     }
@@ -81,11 +75,7 @@ public class PhotographeController {
 		@FormParam("specialite") List<String> specialites,
 		@FormParam("statut") boolean estActif
 	) {
-    	System.out.println("Tentative de création d'un photographe");
 		ArrayList<String> liste = new ArrayList<>(specialites);
-    	
-    	System.out.println("Tentative d'ajout de " + nom + " email: " + "email" + email);
-    	
     	
     	PhotographeDAO.creerPhotographeDAO(nom, email, liste, estActif);
     }
