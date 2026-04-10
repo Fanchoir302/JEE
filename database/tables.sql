@@ -30,10 +30,10 @@ CREATE TABLE `Client` (
 -- info_team04_schema.Seance definition
 
 CREATE TABLE `Seance` (
-  `date` date NOT NULL,
-  `duree` float NOT NULL,
+  `date` datetime DEFAULT NULL,
+  `duree` int DEFAULT NULL,
   `lieu` varchar(100) NOT NULL,
-  `status` enum('PLANNIFIEE','CONFIRMEE','TERMINEE','ANNULEE') NOT NULL DEFAULT 'PLANNIFIEE',
+  `status` enum('PLANIFIEE','CONFIRMEE','TERMINEE','ANNULEE') CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NOT NULL DEFAULT 'PLANIFIEE',
   `prix` float NOT NULL,
   `photographe` int DEFAULT NULL,
   `type` varchar(100) DEFAULT NULL,
