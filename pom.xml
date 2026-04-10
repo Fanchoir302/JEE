@@ -77,6 +77,39 @@
     <artifactId>dotenv-java</artifactId>
     <version>3.0.0</version>
     </dependency>
+    
+
+    <!-- pour les test, ya le scope 'test' qui permet de ne pas inclure ces dependances dans l'executable WAR qu'on fera a la fin-->
+    <!-- JUnit 5 (Jupiter) pour les tests unitaires -->
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter-api</artifactId>
+        <version>5.10.2</version>
+        <scope>test</scope>
+    </dependency>
+    
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter-engine</artifactId>
+        <version>5.10.2</version>
+        <scope>test</scope>
+    </dependency>
+    
+    <!-- Mockito pour créer des mocks -->
+    <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-core</artifactId>
+        <version>5.7.0</version>
+        <scope>test</scope>
+    </dependency>
+    
+    <!-- Intégration Mockito avec JUnit 5 -->
+    <dependency>
+        <groupId>org.mockito</groupId>
+        <artifactId>mockito-junit-jupiter</artifactId>
+        <version>5.7.0</version>
+        <scope>test</scope>
+    </dependency>
 
   </dependencies>
 
