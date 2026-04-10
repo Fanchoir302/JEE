@@ -1,7 +1,11 @@
 package controller;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
+
+import entity.Photographe;
 import entity.Seance;
+import DAO.PhotographeDAO;
 import DAO.SeanceDAO;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,12 +27,20 @@ public class SeanceController {
 	}
 	
 	@DELETE
-	public void supprimerSeance(
-			@QueryParam("date") String date,
-			@QueryParam("photographe") int photographe
+	public String supprimerSeance(
+			@QueryParam("date") String dateString,
+			@QueryParam("photographe") int photographeId
 			) {
 		System.out.println("Tentative de suppression détectée");
+		
+		LocalDateTime date = LocalDateTime.parse(dateString);
 		System.out.println("Date: " + date);
+		
+		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
 		System.out.println("Photographe: " + photographe);
+
+		SeanceDAO.supprimerSeanceDAO(date, photographe);
+
+		return "Séance supprimée avec succès";
 	}
 }

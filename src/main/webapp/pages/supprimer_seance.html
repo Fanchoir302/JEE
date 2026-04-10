@@ -77,8 +77,6 @@ function process(seances) {
 			const date = this.dataset.date;
 		    const photographe = this.dataset.photographe;
 			
-			console.log("Je supprime {date: " + date + ", photographe: " + photographe + "}");
-			
 			fetch(`/JEE/api/seances?date=${encodeURIComponent(date)}&photographe=${encodeURIComponent(photographe)}`, {method: "DELETE"})
 			.then(response => {
 				if (!response.ok) {
@@ -87,7 +85,6 @@ function process(seances) {
 				return response.text();
 			})
 			.then(data => {
-				console.log("Supprimé !");
 				loadSeances('/JEE/api/seances'); //MAJ de la liste des séances
 			})
 			.catch(error => {
