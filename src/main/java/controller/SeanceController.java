@@ -79,13 +79,21 @@ public class SeanceController {
         return PhotographeDAO.listerPhotographeDAO();
     }
     
+    @GET
+    @Path("/getClients")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Client> getClients() {
+        return ClientDAO.listerClientDAO();
+    }
+    
+    
     
     @GET
-    @Path("/getPhotographesParNom/{nom}")
+    @Path("/getPhotographesParSpecialite/{type}")
     @Produces(MediaType.APPLICATION_JSON)
-    public Photographe getPhotographesParNom(@PathParam("nom") String nom) {
-        return PhotographeDAO.obtenirPhotographeParNomDAO(nom);
+    public ArrayList<Photographe> getPhotographesParSpecialite(@PathParam("type") String type) {
+        return PhotographeDAO.listerPhotographeParSpecialite(type);
     }
-
+    
 
 }
