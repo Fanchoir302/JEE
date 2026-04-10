@@ -85,7 +85,7 @@ function process(seances) {
 				return response.text();
 			})
 			.then(data => {
-				loadSeances('/JEE/api/seances'); //MAJ de la liste des séances
+				loadSeances('/JEE/api/seances/lister'); //MAJ de la liste des séances
 			})
 			.catch(error => {
 				alert(error);
@@ -104,7 +104,7 @@ function process(seances) {
 </head>
 
 
-<body onload="loadSeances('/JEE/api/seances')">
+<body onload="loadSeances('/JEE/api/seances/lister')">
 
 <h1>Supprimer des séances</h1>
 
