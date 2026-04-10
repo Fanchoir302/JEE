@@ -1,0 +1,82 @@
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+</style>
+
+<script>
+function loadSeances(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(seances) {
+	var liste_seance = document.getElementById("liste_seance");
+	
+	if (liste_seance.hasChildNodes()) {
+		liste_seance.removeChild(liste_seance.firstChild);
+	}
+	
+	var table = document.createElement("table");
+	
+	// Créer les en-têtes
+	var thead = document.createElement("thead");
+	var tr_header = document.createElement("tr");
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut"];
+	for (var header of headers) {
+		var th = document.createElement("th");
+		th.append(header);
+		tr_header.appendChild(th);
+	}
+	thead.appendChild(tr_header);
+	table.appendChild(thead);
+	
+	console.log(seances);
+	for (var seance of seances) {
+		console.log(seance);
+		var tr = document.createElement("tr");
+		var td_date = document.createElement("td");
+		td_date.append(seance.dateSeance);
+		var td_duree = document.createElement("td");
+		td_duree.append(seance.dureeEnMinutes);
+		var td_lieu = document.createElement("td");
+		td_lieu.append(seance.lieu);
+		var td_type = document.createElement("td");
+		td_type.append(seance.type);
+		var td_statut = document.createElement("td");
+		td_statut.append(seance.statut);
+		tr.appendChild(td_date);
+		tr.appendChild(td_duree);
+		tr.appendChild(td_lieu);
+		tr.appendChild(td_type);
+		tr.appendChild(td_statut);
+		table.appendChild(tr);
+	}
+	
+	liste_seance.appendChild(table);
+}
+</script>
+
+</head>
+
+
+<body onload="loadSeances('/JEE/api/seances/lister')">
+
+<h1>Liste des séances</h1>
+
+<div id="liste_seance"></div>
+
+</body>
+</html>

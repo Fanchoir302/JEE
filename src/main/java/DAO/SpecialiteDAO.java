@@ -69,4 +69,22 @@ public class SpecialiteDAO {
             throw new RuntimeException("Erreur BDD", e);
         }
     }
+    
+    public static ArrayList<String> listerToutesSpecialites() {
+        try {
+            Connection connexion = GestionnaireBDD.getConnection();
+            String sql = "SELECT nom FROM Specialite";
+            PreparedStatement pstmt = connexion.prepareStatement(sql);
+            ResultSet rs = pstmt.executeQuery();
+            ArrayList<String> specialites = new ArrayList<>();
+            while (rs.next()) {
+                specialites.add(rs.getString("nom"));
+            }
+            return specialites;
+        }
+        catch (SQLException e) {
+            e.printStackTrace();
+            throw new RuntimeException("Erreur BDD", e);
+        }
+    }
 }
