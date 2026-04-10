@@ -10,11 +10,9 @@ import java.util.ArrayList;
 
 import entity.Photographe;
 import entity.Seance;
-import entity.Photographe;
 import entity.Client;
 import DAO.PhotographeDAO;
 import DAO.SeanceDAO;
-import DAO.PhotographeDAO;
 import DAO.ClientDAO;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -46,25 +44,6 @@ public class SeanceController {
 	public ArrayList<Seance> listerSeances(@Context HttpServletRequest request) {
 		return SeanceDAO.listerSeanceDAO();
 	}
-	
-	@DELETE
-	public String supprimerSeance(
-			@QueryParam("date") String dateString,
-			@QueryParam("photographe") int photographeId
-			) {
-		System.out.println("Tentative de suppression détectée");
-		
-		LocalDateTime date = LocalDateTime.parse(dateString);
-		System.out.println("Date: " + date);
-		
-		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
-		System.out.println("Photographe: " + photographe);
-
-		SeanceDAO.supprimerSeanceDAO(date, photographe);
-
-		return "Séance supprimée avec succès";
-	}
-
 
 	@GET
 	@Path("/hello")
@@ -119,4 +98,22 @@ public class SeanceController {
                     .build();
         }
     }
+	
+	@DELETE
+	public String supprimerSeance(
+			@QueryParam("date") String dateString,
+			@QueryParam("photographe") int photographeId
+			) {
+		System.out.println("Tentative de suppression détectée");
+		
+		LocalDateTime date = LocalDateTime.parse(dateString);
+		System.out.println("Date: " + date);
+		
+		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+		System.out.println("Photographe: " + photographe);
+
+		SeanceDAO.supprimerSeanceDAO(date, photographe);
+
+		return "Séance supprimée avec succès";
+	}
 }
