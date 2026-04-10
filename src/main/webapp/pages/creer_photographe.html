@@ -1,0 +1,62 @@
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Créer un photographe</title>
+    
+    <!-- CSS Select2 -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+    <!-- jQuery (obligatoire pour Select2) -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- JS Select2 -->
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    
+    <script>
+    function loadSpecialites(url) {
+        fetch(url)
+        .then(response => response.json())
+        .then(response => process(response))
+        .catch(error => alert("Erreur : " + error));
+    }
+
+    function process(specialites) {
+        var select = document.getElementById("specialite");
+
+        console.log(specialites);
+        
+        for (var specialite of specialites) {
+            var option = document.createElement("option");
+            option.value = specialite;
+            option.text = specialite;
+            select.appendChild(option);
+        }
+    }
+    
+	$(document).ready(function() {
+	    $('#specialite').select2({
+	        placeholder: "Choisir des spécialités",
+	        allowClear: true
+	    });
+	});
+	</script>
+</head>
+<body onload="loadSpecialites('/JEE/api/photographes/getSpecialites')">
+    <h1>Créer un photographe</h1>
+    <form action="/JEE/api/photographes" method="post">
+        <label>Nom : </label>
+        <input type="text" name="nom"> <br>
+        <label>E-mail : </label>
+        <input type="email" name="email"> <br>
+        <label>Statut : </label>
+        <select name="statut">
+            <option value="true">Actif</option>
+            <option value="false">Inactif</option>
+        </select>
+        <br>
+        <label>Spécialitée(s) : </label>
+        <select id="specialite" name="specialite" multiple style="width: 300px;"></select> <br>
+        <button type="submit">Créer</button>
+    </form>
+</body>
+</html>

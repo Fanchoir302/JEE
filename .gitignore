@@ -1,1 +1,10 @@
-/target/
+target/
+.env
+.env.*
+/.settings
+.metadata
+.project
+.settings/
+.classpath
+.idea
+/bin/

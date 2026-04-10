@@ -1,0 +1,59 @@
+package controller;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import entity.Client;
+import entity.Photographe;
+import DAO.ClientDAO;
+import DAO.PhotographeDAO;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+
+@Path("/clients")
+public class ClientController {
+    
+    @GET
+    @Path("/lister")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Client> listerClients(@Context HttpServletRequest request) {
+        return ClientDAO.listerClientDAO();
+    }
+    
+    @GET
+    @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Client getClientParId(@PathParam("id") int id) throws SQLException {
+    	return ClientDAO.obtenirClientParIdDAO(id);
+    }
+    
+    @POST
+    @Path("/edit/{id}")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String modifierClient(
+            @PathParam("id") int id,
+            @FormParam("email") String email,
+            @FormParam("adresse") String adressePostale,
+            @FormParam("type") String type,
+            @FormParam("nom") String nom,
+            @FormParam("prenom") String prenom,
+            @FormParam("raisonSociale") String raisonSociale            
+    ) throws SQLException {
+
+    	if (type.equals("client")) {
+    		ClientDAO.modifierPersonneDAO(id, adressePostale, email, nom, prenom);
+    	} else {
+    		ClientDAO.modifierEntrepriseDAO(id, adressePostale, email, raisonSociale);
+    	}
+
+        return "Client modifié avec succès";
+    }
+}
