@@ -1,7 +1,9 @@
 package controller;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 
 import DAO.ClientDAO;
@@ -31,39 +33,66 @@ public class SeanceController {
     }
     
     
-    @POST
-    @Path("/edit")
-    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
-    @Produces(MediaType.TEXT_PLAIN)
-    public String modifierPhotographe(
-    		@FormParam("idPhotographeActuel") int idPhotographeActuel,
-            @FormParam("dateHeureActuelle") String dateHeureActuelleStr,
-            @FormParam("dateHeure") String dateHeureStr,
-            @FormParam("duree") int duree,
-            @FormParam("lieu") String lieu,
-            @FormParam("type") String type,
-            @FormParam("idPhotographe") int idPhotographe,
-            @FormParam("idClient") int idClient
-            
-    ) throws SQLException {
+	@POST
+	@Path("/edit")
+	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+	@Produces(MediaType.TEXT_PLAIN)
+	public String modifierPhotographe(
+	        @FormParam("idPhotographeActuel") int idPhotographeActuel,
+	        @FormParam("dateHeureActuelle") String dateHeureActuelleStr,
+	        @FormParam("date") String dateStr,
+	        @FormParam("heure") String heureStr,
+	        @FormParam("duree") int duree,
+	        @FormParam("lieu") String lieu,
+	        @FormParam("type") String type,
+	        @FormParam("idPhotographe") int idPhotographe,
+	        @FormParam("idClient") int idClient
+	) throws SQLException {
 
-    	LocalDateTime dateHeureActuelle = LocalDateTime.parse(dateHeureActuelleStr);
-    	LocalDateTime dateHeure = LocalDateTime.parse(dateHeureStr);
+	    // DateTime actuel (avant modification)
+	    LocalDateTime dateHeureActuelle = LocalDateTime.parse(dateHeureActuelleStr);
 
-        
-        // Récupérer le photographe initialement assigné à la séance
-        Photographe photographeActuel = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographeActuel);
-        
-     // Récupérer le photographe nouvellement assigné à la séance
-        Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographe);
-        
-     // Récupérer le client nouvellement assigné à la séance
-        Client client = ClientDAO.obtenirClientParIdDAO(idClient);
+	    LocalDate date = null;
+	    LocalTime heure = null;
 
-        SeanceDAO.modifierSeanceDAO(dateHeureActuelle, photographeActuel, dateHeure, duree, lieu, type, photographe, client);
+	    // Si une nouvelle date est fournie
+	    if (dateStr != null && !dateStr.isBlank()) {
+	        date = LocalDate.parse(dateStr);
+	    }
 
-        return "Seance modifié avec succès";
-    }
+	    // Si une nouvelle heure est fournie
+	    if (heureStr != null && !heureStr.isBlank()) {
+	        heure = LocalTime.parse(heureStr);
+	    }
+
+	    // Reconstruction de la nouvelle date+heure
+	    LocalDateTime date_et_heure;
+
+	    if (date != null && heure != null) {
+	        date_et_heure = LocalDateTime.of(date, heure);
+	    }
+	    else if (date == null && heure != null) {
+	        date_et_heure = LocalDateTime.of(dateHeureActuelle.toLocalDate(), heure);
+	    }
+	    else if (date != null && heure == null) {
+	        date_et_heure = LocalDateTime.of(date, dateHeureActuelle.toLocalTime());
+	    }
+	    else {
+	        // Aucun changement → garder l’ancienne valeur
+	        date_et_heure = null;
+	    }
+
+	    // Récupération des entités
+	    Photographe photographeActuel = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographeActuel);
+	    Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographe);
+	    Client client = ClientDAO.obtenirClientParIdDAO(idClient);
+
+	    // Mise à jour
+	    SeanceDAO.modifierSeanceDAO(dateHeureActuelle, photographeActuel, date_et_heure, duree, lieu, type, photographe, client);
+
+	    return "Séance modifiée avec succès";
+	}
+
     
     @GET
     @Path("/getSpecialites")

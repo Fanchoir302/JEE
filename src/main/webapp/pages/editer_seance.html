@@ -3,18 +3,7 @@
 <head>
 <meta charset="UTF-8">
 
-<style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
-</style>
-
+ <link rel="stylesheet" href="../styles/style.css">
 </head>
 
 
@@ -25,37 +14,40 @@ margin-top: 10px;}
 
 <div id="liste_seance"></div>
 
-<div class="form">
+<div class="form" style="display:none;" >
         <h1>Modifier les informations d'une séance</h1>
     	<form id="editForm" action="" method="POST">
+    		
+    		<label>Type :</label>
+            <select id="type" name="type" onchange="chargerSpecialitesPhotographe()"></select> <br>
+    		 
+    		 
+    		 <input type="hidden" id="idPhotographeActuel" name="idPhotographeActuel">
     	
     		 <label>Nom photographe : </label>
-    		 <select id="nomPhotographe" name="idPhotographe"></select>
- <br>
-    		 
+    		 <select id="nomPhotographe" name="idPhotographe"></select><br>
+           	
+           	
+           	<input type="hidden" id="dateHeureActuelle" name="dateHeureActuelle">
 			 
-            <input type="hidden" id="idPhotographeActuel" name="idPhotographeActuel">
-			 
-			  <label for="date">Date de la séance :</label>
-        		<input type="date" id="dateHeure" name="dateHeure" required><br><br>
-			
-            <input type="hidden" id="dateHeureActuelle" name="dateHeureActuelle">
+			 <label for="date">Date de la séance :</label>
+        		<input type="date" id="date" name="date"><br><br>        			
+            
+            <label for="heure">Heure de la séance :</label>
+        		<input type="time" id="heure" name="heure"><br><br>
+        		
+        	
+        	<label for="duree">Duree de la séance (en minutes):</label>
+        	<input type="number" id="duree" name="duree"><br><br>
+        	
+        	<label>Lieu : </label>
+            <input type="text" id="lieu" name="lieu"/> <br>
 			
 			 <label>Nom client : </label>
             <select id="nomClient" name="idClient"></select> <br>
-			
-			
-            <label>Lieu : </label>
-            <input type="text" id="lieu" name="lieu"/> <br>
-
+					        
             
-            <label for="duree">Duree de la séance (en minutes):</label>
-        	<input type="number" id="duree" name="duree"><br><br>
-
-            <label>Type :</label>
-            <select id="type" name="type" onchange="chargerSpecialitesPhotographe()"></select> <br>
-    		 
-
+        
     		<input type="submit"/>
     	</form>
 
@@ -261,6 +253,9 @@ function chargerSpecialitesPhotographe() {
 
 
 function preRemplirFormulaire(data) {
+	
+	 // Afficher le formulaire
+    document.querySelector(".form").style.display = "block";
 
 	document.getElementById("idPhotographeActuel").value = data.photographeId;
 	
@@ -268,12 +263,24 @@ function preRemplirFormulaire(data) {
     
     document.getElementById("nomClient").value = data.clientId;
 
-    document.getElementById("dateHeureActuelle").value = data.date;
-
-    document.getElementById("dateHeure").value = data.date;
-
     document.getElementById("lieu").value = data.lieu;
     document.getElementById("duree").value = data.duree;
+    
+    const dateTime = data.date; // ex: "2026-12-24T14:30:00"
+
+	// Séparation entre le type date et le type time
+	const [datePart, timePart] = dateTime.split("T");
+	
+	// si timePart = "14:30:00" alors on garde HH:MM
+	const heure = timePart.substring(0, 5);
+	
+	document.getElementById("date").value = datePart;
+	document.getElementById("heure").value = heure;
+	
+	// Si tu veux garder la valeur complète dans un champ caché
+	document.getElementById("dateHeureActuelle").value = dateTime;
+	document.getElementById("type").value = data.type;
+
 }
 
 function getNomCompletClient(client) {
