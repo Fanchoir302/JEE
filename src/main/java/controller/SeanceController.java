@@ -13,6 +13,7 @@ import entity.Seance;
 import entity.Client;
 import DAO.PhotographeDAO;
 import DAO.SeanceDAO;
+import DAO.SpecialiteDAO;
 import DAO.ClientDAO;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -42,7 +43,7 @@ public class SeanceController {
 	@GET
     @Path("/listerParPersonneEntreprise")
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<Seance> listerSeances() {
+    public ArrayList<Seance> listerSeancesParPersonneEntreprise() {
         return SeanceDAO.listerSeanceDAOParPersonneEntreprise();
     }
     
@@ -131,10 +132,10 @@ public class SeanceController {
         return PhotographeDAO.listerPhotographeParSpecialite(type);
     }
     
-
+	@GET
 	@Path("/lister")
 	@Produces(MediaType.APPLICATION_JSON)
-	public ArrayList<Seance> listerSeances(@Context HttpServletRequest request) {
+	public ArrayList<Seance> listerSeances() {
 		return SeanceDAO.listerSeanceDAO();
 	}
 
