@@ -151,15 +151,16 @@ public class SeanceDAO {
 		}
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
-			String sql = "INSERT INTO Seance (date, duree, lieu, type, photographe, client, status) VALUES (?, ?, ?, ?, ?, ?, ?)";
+			String sql = "INSERT INTO Seance (date, duree, lieu, status, prix, photographe, type, client) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
-			pstmt.setObject(1, date);
+			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
 			pstmt.setInt(2, duree);
 			pstmt.setString(3, lieu);
-			pstmt.setString(4, type);
-			pstmt.setInt(5, photographe.getId());
-			pstmt.setInt(6, client.getId());
-			pstmt.setString(7, "PLANIFIEE");
+			pstmt.setString(7, type);
+			pstmt.setInt(6, photographe.getId());
+			pstmt.setInt(8, client.getId());
+			pstmt.setString(4, "PLANIFIEE");
+			pstmt.setFloat(5, Math.min((duree/60)*40, 40));//en mode tu payes 40 euros l'heure, et si tu fais moins de 1h c'est 40 balles
 			pstmt.executeUpdate();
 		}
 		catch (SQLException e) {
@@ -180,7 +181,7 @@ public class SeanceDAO {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "DELETE FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
-			pstmt.setObject(1, date);
+			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
 			pstmt.setInt(2, photographe.getId());
 			pstmt.executeUpdate();
 		}
@@ -246,7 +247,7 @@ public class SeanceDAO {
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			int paramIndex = 1;
 			if (date != null) {
-				pstmt.setObject(paramIndex++, date);
+				pstmt.setTimestamp(paramIndex++, java.sql.Timestamp.valueOf(date));
 			}
 			if (duree != null) {
 				pstmt.setInt(paramIndex++, duree);
@@ -263,7 +264,7 @@ public class SeanceDAO {
 			if (client != null) {
 				pstmt.setInt(paramIndex++, client.getId());
 			}
-			pstmt.setObject(paramIndex++, dateActuelle);
+			pstmt.setTimestamp(paramIndex++, java.sql.Timestamp.valueOf(dateActuelle));
 			pstmt.setInt(paramIndex, photographeActuel.getId());
 			pstmt.executeUpdate();
 		}
@@ -283,7 +284,7 @@ public class SeanceDAO {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
-			pstmt.setObject(1, date);
+			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
 			pstmt.setInt(2, photographe.getId());
 			ResultSet rs = pstmt.executeQuery();
 			if (rs.next()) {
@@ -293,7 +294,7 @@ public class SeanceDAO {
 				}
 				String sql2 = "UPDATE Seance SET status = 'CONFIRMEE' WHERE date = ? AND photographe = ?";
 				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);
-				pstmt2.setObject(1, date);
+			pstmt2.setTimestamp(1, java.sql.Timestamp.valueOf(date));
 				pstmt2.setInt(2, photographe.getId());
 				pstmt2.executeUpdate();
 			}
@@ -314,7 +315,7 @@ public class SeanceDAO {
 			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
-			pstmt.setObject(1, date);
+			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
 			pstmt.setInt(2, photographe.getId());
 			ResultSet rs = pstmt.executeQuery();
 			if (rs.next()) {
@@ -324,7 +325,7 @@ public class SeanceDAO {
 				}
 				String sql2 = "UPDATE Seance SET status = 'ANNULEE' WHERE date = ? AND photographe = ?";
 				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);
-				pstmt2.setObject(1, date);
+			pstmt2.setTimestamp(1, java.sql.Timestamp.valueOf(date));
 				pstmt2.setInt(2, photographe.getId());
 				pstmt2.executeUpdate();
 			}
@@ -370,11 +371,11 @@ public class SeanceDAO {
 			
 			try (PreparedStatement pstmt = connexion.prepareStatement(sql)) {
 				pstmt.setInt(1, photographe.getId());
-				pstmt.setObject(2, date);
+				pstmt.setTimestamp(2, java.sql.Timestamp.valueOf(date));
 				
 				int paramIndex = 3;
 				if (dateActuelle != null && photographeActuel != null) {
-					pstmt.setObject(paramIndex++, dateActuelle);
+				pstmt.setTimestamp(paramIndex++, java.sql.Timestamp.valueOf(dateActuelle));
 					pstmt.setInt(paramIndex, photographeActuel.getId());
 				}
 
