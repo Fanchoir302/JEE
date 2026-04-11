@@ -21,6 +21,7 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 
 @Path("/seances")
 public class SeanceController {
@@ -37,7 +38,7 @@ public class SeanceController {
 	@Path("/edit")
 	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
 	@Produces(MediaType.TEXT_PLAIN)
-	public String modifierPhotographe(
+	public Response modifierPhotographe(
 	        @FormParam("idPhotographeActuel") int idPhotographeActuel,
 	        @FormParam("dateHeureActuelle") String dateHeureActuelleStr,
 	        @FormParam("date") String dateStr,
@@ -47,7 +48,9 @@ public class SeanceController {
 	        @FormParam("type") String type,
 	        @FormParam("idPhotographe") int idPhotographe,
 	        @FormParam("idClient") int idClient
-	) throws SQLException {
+	) {
+		try {
+	
 
 	    // DateTime actuel (avant modification)
 	    LocalDateTime dateHeureActuelle = LocalDateTime.parse(dateHeureActuelleStr);
@@ -90,7 +93,13 @@ public class SeanceController {
 	    // Mise à jour
 	    SeanceDAO.modifierSeanceDAO(dateHeureActuelle, photographeActuel, date_et_heure, duree, lieu, type, photographe, client);
 
-	    return "Séance modifiée avec succès";
+	    return Response.ok("{\"success\": true}").build();
+		}
+		catch (IllegalArgumentException e) {
+	        return Response.status(Response.Status.BAD_REQUEST)
+	                       .entity("{\"success\": false, \"message\": \"" + e.getMessage() + "\"}")
+	                       .build();
+	    }
 	}
 
     

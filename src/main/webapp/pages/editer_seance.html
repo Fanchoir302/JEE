@@ -290,14 +290,28 @@ function getNomCompletClient(client) {
     return client.nom + " " + client.prenom; // Personne
 }
 
-
-
-
-
 document.getElementById("editForm").addEventListener("submit", function (e) {
+    e.preventDefault(); // empêcher l’envoi classique
 
+    const formData = new FormData(this);
 
-    this.action = "/JEE/api/seances/edit/";
+    fetch("/JEE/api/seances/edit/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: new URLSearchParams(new FormData(this))
+    })
+
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert("Séance modifiée avec succès !");
+        } else {
+            alert("Erreur : " + data.message);
+        }
+    })
+    .catch(err => alert("Erreur réseau : " + err));
 });
 
 
