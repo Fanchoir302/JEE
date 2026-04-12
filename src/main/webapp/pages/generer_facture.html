@@ -78,7 +78,7 @@ function process(seances) {
 			
 			const date = this.dataset.date;
 		    const photographe = this.dataset.photographe;
-			const url = `/JEE/api/seances?date=${encodeURIComponent(date)}&photographe=${encodeURIComponent(photographe)}`;
+			const url = `/JEE/api/seances/facture?date=${encodeURIComponent(date)}&photographe=${encodeURIComponent(photographe)}`;
 			
 			window.open(url, "_blank");
 		};

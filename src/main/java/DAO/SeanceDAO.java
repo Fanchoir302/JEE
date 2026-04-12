@@ -104,7 +104,7 @@ public class SeanceDAO {
 			pstmt.setInt(2, photographeId);
 			ResultSet rs = pstmt.executeQuery();
 			if (rs.next()) {
-				return new Seance(
+				Seance seance = new Seance(
 						date,
 						rs.getInt("duree"),
 						rs.getString("lieu"),
@@ -113,6 +113,9 @@ public class SeanceDAO {
 						rs.getString("type"),
 						rs.getBigDecimal("prix")
 					);
+				seance.setStatut(Statuts.CONFIRMEE); // euh c'est pas très propre pardon, mais je sais pas trop comment faire sans tout casser
+				seance.setStatut(Statuts.TERMINEE);
+				return seance;
 			}
 			else {
 				return null; // Aucun photographe trouvé avec cet ID

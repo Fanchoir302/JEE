@@ -6,8 +6,8 @@ import java.util.Objects;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
 import java.io.ByteArrayOutputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.format.DateTimeFormatter;
 
 public class Seance {
@@ -245,7 +245,13 @@ public class Seance {
 	
 	public String toHtml() {
 		try {
-			String html = Files.readString(Path.of("src/main/webapp/pages/facture.html"));
+			InputStream is = getClass().getClassLoader().getResourceAsStream("pages/facture.html");
+			
+			if (is == null) {
+				throw new RuntimeException("Fichier HTML patron de facture introuvable");
+			}
+			
+			String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
 			String client = "";
 			if (clientAssigne instanceof Personne) {
 				client = ((Personne) clientAssigne).getPrenom() + " " + ((Personne) clientAssigne).getNom();
