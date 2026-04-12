@@ -4,7 +4,8 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
-import java.io.FileOutputStream;
+
+import java.io.ByteArrayOutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.format.DateTimeFormatter;
@@ -25,7 +26,7 @@ public class Seance {
 	private BigDecimal prix;
 	
 	
-	//quand on cree une seance, on ne choisit pas son statut, elle est d'offfice PLANIFIEE
+	//quand on cree une seance, on ne choisit pas son statut, elle est d'office PLANIFIEE
 	//(logique de pas creer une seance terminee ou annulee) et il est necessaire d'attendre une confirmation pour la rendre CONFIRMEE
 	
 	//prend tous les parametres
@@ -287,22 +288,23 @@ public class Seance {
 	}
 	
 	
-	public void generatePdf() {
+	public byte[] generatePdfBytes() {
 		if (!Statuts.TERMINEE.equals(this.statut)) {
-			System.err.println("Impossible de générer une facture pour une séance qui n'est pas terminée");
+			throw new RuntimeException("Impossible de générer une facture pour une séance qui n'est pas terminée");
 		}
 		
-		try (FileOutputStream os = new FileOutputStream("facture.pdf")) {
+		try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
 			String html = toHtml();
 			PdfRendererBuilder builder = new PdfRendererBuilder();
 	        builder.withHtmlContent(html, null);
 	        builder.toStream(os);
 	        builder.run();
 
-	        System.out.println("PDF généré !");
+	        return os.toByteArray();
 		}
 		catch (Exception e) {
 			e.printStackTrace();
+			throw new RuntimeException("Erreur avec la génération du PDF");
 		}
 	}
 }

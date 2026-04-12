@@ -1,4 +1,5 @@
 import java.util.List;
+import java.io.FileOutputStream;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
@@ -29,6 +30,17 @@ public class testFacture {
 		
 //		System.out.println(seance);
 		
-		seance.generatePdf();
+		try {
+			byte[] pdfBytes = seance.generatePdfBytes();
+			
+			try (FileOutputStream fos = new FileOutputStream("facture.pdf")) {
+				fos.write(pdfBytes);
+			}
+			
+			System.out.println("PDF généré avec succès !");
+		}
+		catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 }
