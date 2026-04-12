@@ -58,6 +58,31 @@ public class SeanceController {
 	public String hello() {
 		return "Hello World!";
 	}
+	
+	@GET
+	@Path("/facture")
+	@Produces("application/pdf")
+	public Response getFacture(
+			@QueryParam("date") String dateString,
+			@QueryParam("photographe") int photographeId
+	) {
+		
+		try {
+			LocalDateTime date = LocalDateTime.parse(dateString);
+			
+			Seance seance = SeanceDAO.obtenirSeanceParDateEtPhotographeIdDAO(date, photographeId);
+			
+			byte[] pdf = seance.generatePdfBytes();
+			
+			return Response.ok(pdf).build();
+		}
+		catch (Exception e) {
+            e.printStackTrace();
+            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)
+                    .entity("Erreur serveur : " + e.getMessage())
+                    .build();
+        }
+	}
 
 
 	@POST

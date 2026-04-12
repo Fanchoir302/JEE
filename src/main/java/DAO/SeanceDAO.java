@@ -87,6 +87,42 @@ public class SeanceDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+	
+	/**
+	 * Récupère une séance d'une date et d'un photographe donné
+	 * 
+	 * @param date
+	 * @param photographeId
+	 * 
+	 * */
+	public static Seance obtenirSeanceParDateEtPhotographeIdDAO(LocalDateTime date, int photographeId) {
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			String sql = "SELECT * FROM Seance WHERE status = 'TERMINEE' AND date = ? AND photographe = ?";
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
+			pstmt.setInt(2, photographeId);
+			ResultSet rs = pstmt.executeQuery();
+			if (rs.next()) {
+				return new Seance(
+						date,
+						rs.getInt("duree"),
+						rs.getString("lieu"),
+						PhotographeDAO.obtenirPhotographeParIdDAO(rs.getInt("photographe")),
+						ClientDAO.obtenirClientParIdDAO(rs.getInt("client")),
+						rs.getString("type"),
+						rs.getBigDecimal("prix")
+					);
+			}
+			else {
+				return null; // Aucun photographe trouvé avec cet ID
+			}
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
 
 	/**
 	 * Crée une nouvelle séance avec les paramètres donnés.
