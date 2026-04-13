@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../styles/style.css">
+    </head>
+<body>
+    <!--
+    private LocalDateTime dateSeance; //heure sans fuseau horaire
+	private int dureeEnMinutes;
+	private String lieu;
+	private Photographe photographeAssigne;
+	private Client clientAssigne;
+	private String type;
+	private Statuts statut; est au depart planifiee 
+	private int id; est auto-incremente dans la bdd
+    -->
+
+    <h1>Quelle séance souhaitez-vous créer ?</h1>
+
+    <form id="seanceCreerForm" action="" method="POST">
+
+        <label for="date">Date de la séance :</label>
+        <input type="date" id="date" name="date" required><br><br>
+
+        <label for="heure">Heure de la séance :</label>
+        <input type="time" id="heure" name="heure" required><br><br>
+
+        <label for="duree">Duree de la séance (en minutes):</label>
+        <input type="number" id="duree" name="duree" required><br><br>
+
+        <label for="lieu">Lieu de la séance :</label>
+        <input type="text" id="lieu" name="lieu" required><br><br>
+
+        <label for="photographe">Photographe que vous souhaitez pour la séance :</label>
+        <select id="photographe" name="photographe" onchange="chargerSpecialitesPhotographe()" required></select> <br><br>
+
+        <label for="specialite">Voici les spécialités du photographe, choisissez le type de séance que vous souhaitez :</label>
+        <select id="specialites" name="specialite" required></select> <br><br>
+        <!-- <input type="text" id="type" name="type" required><br><br>-->
+
+        <label for="client">Renseignez votre mail :</label>
+        <input type="email" id="client" name="client" required><br><br>
+
+        <input type="submit" value="Créer la séance">
+        <div id="formError" style="color: red; display: none; margin-top: 10px;"></div>
+    </form>
+
+    <script>
+        //pour avoir la liste des photographes existants
+        function listerPhotographe() {
+            fetch("/JEE/api/photographes/lister")
+                .then(response => response.json())
+                .then(photographes => {                    
+                    const selectAj = document.getElementById("photographe");
+                    // Vider les anciennes options meme si a priori yen aura pas
+                    selectAj.innerHTML = "";
+
+                    // par defaut ca sera ecrit ca
+                    const optionDefaut = document.createElement("option");
+                    optionDefaut.value = "";
+                    optionDefaut.textContent = "-- Sélectionner un photographe --";
+                    selectAj.appendChild(optionDefaut);
+
+                    // Ajouter les photographes dans la liste des trucs selectionnables
+                    photographes.forEach(pho => {
+                        if(pho.estActif){
+                            const opt = document.createElement("option");
+                            opt.value = pho.id;  // L'ID du photographe
+                            opt.textContent = pho.nom;  // Le nom du photographe a afficher
+                            selectAj.appendChild(opt);
+                        }
+                        
+                    });
+                })
+                .catch(error => console.error("Erreur lors du chargement des photographes :", error));
+        }
+
+        //pour avoir la liste des specialites du photographe choisi
+        function chargerSpecialitesPhotographe() {
+            //on peut pas mettre n'importe quoi comme type de seance
+
+            const idPho = document.getElementById("photographe").value;
+            const selectSpe = document.getElementById("specialites");
+            selectSpe.innerHTML = "";
+
+            if (!idPho) {
+                const optionDefaut = document.createElement("option");
+                optionDefaut.value = "";
+                optionDefaut.textContent = "-- Sélectionner une spécialité --";
+                selectSpe.appendChild(optionDefaut);
+                return;
+            }
+
+            fetch("/JEE/api/photographes/" + idPho)
+                .then(response => response.json())
+                .then(photographe => {
+                    // Vider les options
+                    selectSpe.innerHTML = "";
+
+                    // Option par défaut
+                    const optionDefaut = document.createElement("option");
+                    optionDefaut.value = "";
+                    optionDefaut.textContent = "-- Sélectionner une spécialité --";
+                    selectSpe.appendChild(optionDefaut);
+
+                    // Ajouter les spécialités du photographe
+                    if (photographe.specialites && Array.isArray(photographe.specialites)) {
+                        photographe.specialites.forEach(spe => {
+                            const opt = document.createElement("option");
+                            opt.value = spe;
+                            opt.textContent = spe;
+                            selectSpe.appendChild(opt);
+                        });
+                    }
+                })
+                .catch(error => console.error("Erreur lors du chargement des spécialités :", error));
+        }
+
+
+
+        // Appeler la fonction au chargement de la page
+        document.addEventListener("DOMContentLoaded", listerPhotographe);
+
+        //pour gerer un peu les erreurs (en mode si t'ecrit mal ton email c'est un peu overkill de faire crash le serveur)
+        document.getElementById("seanceCreerForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            envoyerFormulaireSeance();
+        });
+
+        function afficherErreur(message) {
+            const errorDiv = document.getElementById("formError");
+            errorDiv.textContent = message;
+            errorDiv.style.display = "block";
+        }
+
+        function resetErreur() {
+            const errorDiv = document.getElementById("formError");
+            errorDiv.textContent = "";
+            errorDiv.style.display = "none";
+        }
+
+        function envoyerFormulaireSeance() {
+            resetErreur();
+            const form = document.getElementById("seanceCreerForm");
+            const formData = new URLSearchParams(new FormData(form));
+
+            fetch("/JEE/api/seances/creer", {
+                method: "POST",
+                headers: {
+                    "Accept": "text/plain"
+                },
+                body: formData
+            })
+            .then(response => {
+                return response.text().then(text => {
+                    if (!response.ok) {
+                        throw new Error(text || `Erreur ${response.status}`);
+                    }
+                    return text;
+                });
+            })
+            .then(message => {
+                alert(message || "Séance créée avec succès.");
+                form.reset();
+                const selectSpe = document.getElementById("specialites");
+                selectSpe.innerHTML = "";
+            })
+            .catch(error => {
+                console.error("Erreur lors de l'envoi du formulaire :", error);
+                afficherErreur(error.message || "Une erreur est survenue.");
+            });
+        }
+    </script>
+</body>
+
+</html>
