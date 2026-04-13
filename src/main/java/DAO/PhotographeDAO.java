@@ -186,21 +186,45 @@ public class PhotographeDAO {
 	public static void changerStatutPhotographeDAO(int id) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			System.out.println("DEBUG: Tentative de changement de statut pour id=" + id);
+			
+			// Récupérer le statut actuel
 			String sql = "SELECT estActif FROM Photographe WHERE id = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setInt(1, id);
 			ResultSet rs = pstmt.executeQuery();
-			String activite = rs.getString("estActif");
-			if (activite.equals("actif")) {
-				String sql1 = "UPDATE Seance SET estActif = 'inactif'";
-				PreparedStatement pstmt1 = connexion.prepareStatement(sql1);
-				pstmt1.executeUpdate();
+			
+			boolean nouveauStatut = false;
+			if (rs.next()) {
+				boolean estActif = rs.getBoolean("estActif");
+				System.out.println("DEBUG: Statut actuel = " + estActif + ", nouveau statut = " + !estActif);
+				nouveauStatut = !estActif;
+			} else {
+				System.out.println("DEBUG: Photographe avec id=" + id + " non trouvé!");
 			}
-			else {
-				String sql2 = "UPDATE Seance SET estActif = 'actif'";
-				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);
-				pstmt2.executeUpdate();
+			
+			// Fermer les ressources de la première requête
+			rs.close();
+			pstmt.close();
+			
+			// Si le nouveau statut est inactif, supprimer toutes ses séances
+			if (!nouveauStatut) {
+				String sqlDeleteSeances = "DELETE FROM Seance WHERE Photographe = ?";
+				PreparedStatement pstmtDeleteSeances = connexion.prepareStatement(sqlDeleteSeances);
+				pstmtDeleteSeances.setInt(1, id);
+				int seancesDeleted = pstmtDeleteSeances.executeUpdate();
+				System.out.println("DEBUG: " + seancesDeleted + " séances supprimées pour le photographe id=" + id);
+				pstmtDeleteSeances.close();
 			}
+			
+			// Mettre à jour le statut du photographe
+			String sqlUpdate = "UPDATE Photographe SET estActif = ? WHERE id = ?";
+			PreparedStatement pstmtUpdate = connexion.prepareStatement(sqlUpdate);
+			pstmtUpdate.setBoolean(1, nouveauStatut);
+			pstmtUpdate.setInt(2, id);
+			int rowsAffected = pstmtUpdate.executeUpdate();
+			System.out.println("DEBUG: Lignes affectées par UPDATE = " + rowsAffected);
+			pstmtUpdate.close();
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
