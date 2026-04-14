@@ -38,7 +38,8 @@ public class SeanceDAO {
 					rs.getString("lieu"),
 					photographe,
 					client,
-					rs.getString("type")
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
 				);
 				seance.setStatut(Statuts.valueOf(rs.getString("status")));
 				seances.add(seance);
@@ -51,77 +52,82 @@ public class SeanceDAO {
 		}
 	}
 	
+	/**
+	 * Récupère la liste de toutes les séances terminées.
+	 * 
+	 * @return ArrayList de toutes les séances terminées
+	 */
+	public static ArrayList<Seance> listerSeanceTermineeDAO() {
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			String sql = "SELECT * FROM Seance WHERE status = 'TERMINEE'";
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			ArrayList<Seance> seances = new ArrayList<>();
+			while (rs.next()) {
+				int photographeId = rs.getInt("photographe");
+				int clientId = rs.getInt("client");
+				
+				Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+				Client client = ClientDAO.obtenirClientParIdDAO(clientId);
+				
+				Seance seance = new Seance(
+					rs.getObject("date", LocalDateTime.class),
+					rs.getInt("duree"),
+					rs.getString("lieu"),
+					photographe,
+					client,
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
+				);
+				seance.setStatut(Statuts.valueOf(rs.getString("status")));
+				seances.add(seance);
+			}
+			return seances;
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
 	
-	public static ArrayList<Seance> listerSeanceDAOParPersonneEntreprise() {
-	    ArrayList<Seance> seances = new ArrayList<>();
-
-	    try {
-	        Connection connexion = GestionnaireBDD.getConnection();
-
-	        String sql = 
-	            "SELECT s.date, s.duree, s.lieu, s.type, s.status, s.photographe, " +
-	            "c.id AS client_id, c.email, c.adresse, " +
-	            "p.nom AS p_nom, p.prenom AS p_prenom, " +
-	            "e.raisonSociale AS e_raison " +
-	            "FROM Seance s " +
-	            "INNER JOIN Client c ON s.client = c.id " +
-	            "LEFT JOIN Personne p ON c.id = p.id " +
-	            "LEFT JOIN Entreprise e ON c.id = e.id";
-
-	        PreparedStatement pstmt = connexion.prepareStatement(sql);
-	        ResultSet rs = pstmt.executeQuery();
-
-	        while (rs.next()) {
-
-	            Client client;
-
-	            // Cas Personne
-	            if (rs.getString("p_nom") != null) {
-	                Personne personne = new Personne(
-	                    rs.getString("adresse"),
-	                    rs.getString("email"),
-	                    rs.getString("p_nom"),
-	                    rs.getString("p_prenom")
-	                );
-	                personne.setId(rs.getInt("client_id"));
-	                client = personne;
-	            }
-	            // Cas Entreprise
-	            else {
-	                Entreprise entreprise = new Entreprise(
-	                    rs.getString("adresse"),
-	                    rs.getString("email"),
-	                    rs.getString("e_raison")
-	                );
-	                entreprise.setId(rs.getInt("client_id"));
-	                client = entreprise;
-	            }
-
-	            // Photographe
-	            int photographeId = rs.getInt("photographe");
-	            Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
-
-	            // Séance
-	            Seance seance = new Seance(
-	                rs.getObject("date", LocalDateTime.class),
-	                rs.getInt("duree"),
-	                rs.getString("lieu"),
-	                photographe,
-	                client,
-	                rs.getString("type")
-	            );
-
-	            seance.setStatut(Statuts.valueOf(rs.getString("status")));
-
-	            seances.add(seance);
-	        }
-
-	        return seances;
-
-	    } catch (SQLException e) {
-	        e.printStackTrace();
-	        throw new RuntimeException("Erreur BDD", e);
-	    }
+	/**
+	 * Récupère une séance d'une date et d'un photographe donné
+	 * 
+	 * @param date
+	 * @param photographeId
+	 * 
+	 * */
+	public static Seance obtenirSeanceParDateEtPhotographeIdDAO(LocalDateTime date, int photographeId) {
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			String sql = "SELECT * FROM Seance WHERE status = 'TERMINEE' AND date = ? AND photographe = ?";
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
+			pstmt.setInt(2, photographeId);
+			ResultSet rs = pstmt.executeQuery();
+			if (rs.next()) {
+				Seance seance = new Seance(
+						date,
+						rs.getInt("duree"),
+						rs.getString("lieu"),
+						PhotographeDAO.obtenirPhotographeParIdDAO(rs.getInt("photographe")),
+						ClientDAO.obtenirClientParIdDAO(rs.getInt("client")),
+						rs.getString("type"),
+						rs.getBigDecimal("prix")
+					);
+				seance.setStatut(Statuts.CONFIRMEE); // euh c'est pas très propre pardon, mais je sais pas trop comment faire sans tout casser
+				seance.setStatut(Statuts.TERMINEE);
+				return seance;
+			}
+			else {
+				return null; // Aucun photographe trouvé avec cet ID
+			}
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
 	}
 
 	/**
@@ -423,7 +429,8 @@ public class SeanceDAO {
 					rs.getString("lieu"),
 					photographe,
 					client,
-					rs.getString("type")
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
 				);
 				seance.setStatut(Statuts.valueOf(rs.getString("status")));
 				seances.add(seance);
@@ -460,7 +467,8 @@ public class SeanceDAO {
 					rs.getString("lieu"),
 					photographe,
 					client,
-					rs.getString("type")
+					rs.getString("type"),
+					rs.getBigDecimal("prix")
 				);
 				seance.setStatut(Statuts.valueOf(rs.getString("status")));
 				seances.add(seance);
