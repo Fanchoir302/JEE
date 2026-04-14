@@ -12,6 +12,22 @@ table {
 }
 div {
 margin-top: 10px;}
+
+.statut-actif {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-inactif {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
 </style>
 
 <script>
@@ -34,7 +50,7 @@ function process(photographes) {
     // Créer les en-têtes
     var thead = document.createElement("thead");
     var tr_header = document.createElement("tr");
-    var headers = ["ID", "Nom", "Email", "Spécialités"];
+    var headers = ["ID", "Nom", "Email", "Spécialités", "Statut"];
     for (var header of headers) {
         var th = document.createElement("th");
         th.append(header);
@@ -60,10 +76,16 @@ function process(photographes) {
         var td_specialites = document.createElement("td");
         td_specialites.append(photographe.specialites);
         
+        var td_statut = document.createElement("td");
+        var statut_text = photographe.estActif ? "Actif" : "Inactif";
+        var statut_class = photographe.estActif ? "statut-actif" : "statut-inactif";
+        td_statut.innerHTML = "<span class='" + statut_class + "'>" + statut_text + "</span>";
+        
         tr.appendChild(td_id);
         tr.appendChild(td_nom);
         tr.appendChild(td_email);
         tr.appendChild(td_specialites);
+        tr.appendChild(td_statut);
         
         table.appendChild(tr);
     }
