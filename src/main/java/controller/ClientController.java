@@ -93,7 +93,7 @@ public class ClientController {
             }
 
                
-            return Response.ok("Nouveau client créé avec succès."+adresse+" "+email).build();
+            return Response.ok("Nouveau client créé avec succès.").build();
            
             
         }

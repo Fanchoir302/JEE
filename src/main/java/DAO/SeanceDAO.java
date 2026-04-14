@@ -130,6 +130,9 @@ public class SeanceDAO {
 		}
 	}
 
+
+	
+
 	/**
 	 * Crée une nouvelle séance avec les paramètres donnés.
 	 * Vérifie que la date n'est pas dans le passé et que le photographe est disponible à cette date et heure.
@@ -481,8 +484,76 @@ public class SeanceDAO {
 		}
 	}
 
-	public static ArrayList<Seance> listerSeanceDAOParPersonneEntreprise(){
-		return new ArrayList<>(listerSeanceDAO());
+	public static ArrayList<Seance> listerSeanceDAOParPersonneEntreprise() {
+	    ArrayList<Seance> seances = new ArrayList<>();
+
+	    try {
+	        Connection connexion = GestionnaireBDD.getConnection();
+
+	        String sql = 
+	            "SELECT s.date, s.duree, s.lieu, s.type, s.status, s.photographe, " +
+	            "c.id AS client_id, c.email, c.adresse, " +
+	            "p.nom AS p_nom, p.prenom AS p_prenom, " +
+	            "e.raisonSociale AS e_raison " +
+	            "FROM Seance s " +
+	            "INNER JOIN Client c ON s.client = c.id " +
+	            "LEFT JOIN Personne p ON c.id = p.id " +
+	            "LEFT JOIN Entreprise e ON c.id = e.id";
+
+	        PreparedStatement pstmt = connexion.prepareStatement(sql);
+	        ResultSet rs = pstmt.executeQuery();
+
+	        while (rs.next()) {
+
+	            Client client;
+
+	            // Cas Personne
+	            if (rs.getString("p_nom") != null) {
+	                Personne personne = new Personne(
+	                    rs.getString("adresse"),
+	                    rs.getString("email"),
+	                    rs.getString("p_nom"),
+	                    rs.getString("p_prenom")
+	                );
+	                personne.setId(rs.getInt("client_id"));
+	                client = personne;
+	            }
+	            // Cas Entreprise
+	            else {
+	                Entreprise entreprise = new Entreprise(
+	                    rs.getString("adresse"),
+	                    rs.getString("email"),
+	                    rs.getString("e_raison")
+	                );
+	                entreprise.setId(rs.getInt("client_id"));
+	                client = entreprise;
+	            }
+
+	            // Photographe
+	            int photographeId = rs.getInt("photographe");
+	            Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+
+	            // Séance
+	            Seance seance = new Seance(
+	                rs.getObject("date", LocalDateTime.class),
+	                rs.getInt("duree"),
+	                rs.getString("lieu"),
+	                photographe,
+	                client,
+	                rs.getString("type"),null
+	            );
+
+	            seance.setStatut(Statuts.valueOf(rs.getString("status")));
+
+	            seances.add(seance);
+	        }
+
+	        return seances;
+
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        throw new RuntimeException("Erreur BDD", e);
+	    }
 	}
 	
 	
