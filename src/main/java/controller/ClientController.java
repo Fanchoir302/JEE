@@ -1,9 +1,15 @@
 package controller;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import entity.Client;
+import entity.Photographe;
 import DAO.ClientDAO;
+import DAO.PhotographeDAO;
+import DAO.SeanceDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
