@@ -193,7 +193,7 @@ public class ClientDAO {
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Erreur BDD", e);
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
 		}
 	}
 	
@@ -224,7 +224,7 @@ public class ClientDAO {
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Erreur BDD", e);
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
 		}
 	}
 	
