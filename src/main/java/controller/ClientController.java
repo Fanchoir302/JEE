@@ -67,7 +67,8 @@ public class ClientController {
 	@Path("/creer")
 	@Consumes(MediaType.APPLICATION_FORM_URLENCODED) 
     @Produces(MediaType.TEXT_PLAIN)
-    public Response creerClient(@FormParam("adresse") String adresse, 
+    public Response creerClient(@FormParam("type") String type,
+    							@FormParam("adresse") String adresse, 
                                @FormParam("email") String email,
 		                       @FormParam("raisonSociale") String raisonSociale,
                                @FormParam("nom") String nom,
@@ -77,18 +78,20 @@ public class ClientController {
         //si ce'st une personne, raisonSociale sera null, sinon nom et prenom seront null
         try {
             
-            if(raisonSociale == null){//cest une personne
+            if(type.equals("personne")){//cest une personne
   
                 ClientDAO.creerPersonneDAO(adresse, email, nom, prenom);
             } 
-            else{//c'est une entreprise
+            else if(type.equals("entreprise")){//c'est une entreprise
                 
                 ClientDAO.creerEntrepriseDAO(adresseEntreprise, emailEntreprise, raisonSociale);
             }
-
+            else {
+            	return Response.serverError().entity("Type de client invalide.").build();
+            }
 
                
-            return Response.ok("Nouveau client créé avec succès.").build();
+            return Response.ok("Nouveau client créé avec succès."+adresse+" "+email).build();
            
             
         }
