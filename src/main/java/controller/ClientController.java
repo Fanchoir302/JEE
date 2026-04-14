@@ -4,11 +4,14 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import entity.Client;
 import DAO.ClientDAO;
+import DAO.PhotographeDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.FormParam;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.POST;
@@ -54,4 +57,14 @@ public class ClientController {
 
         return "Client modifié avec succès";
     }
+    
+    @DELETE
+	public String supprimerClient(
+			@QueryParam("id") int id) {
+		System.out.println("Tentative de suppression détectée");		
+		
+		ClientDAO.supprimerClientDAO(id);
+
+		return "Client supprimé avec succès";
+	}
 }

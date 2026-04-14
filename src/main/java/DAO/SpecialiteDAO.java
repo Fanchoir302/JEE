@@ -70,6 +70,8 @@ public class SpecialiteDAO {
         }
     }
     
+    
+    
     public static ArrayList<String> listerToutesSpecialites() {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
