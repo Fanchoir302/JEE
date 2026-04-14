@@ -37,20 +37,6 @@ public class PhotographeController {
 		return PhotographeDAO.listerIdPhotographeDAO();
     }
     
-    @GET
-    @Path("/{id}")
-    @Produces(MediaType.APPLICATION_JSON)
-    public Photographe getPhotographeParId(@PathParam("id") int id) throws SQLException {
-    	return PhotographeDAO.obtenirPhotographeParIdDAO(id);
-    }
-    
-    @GET
-    @Path("/getSpecialites")
-    @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<String> getSpecialites() {
-        return SpecialiteDAO.listerToutesSpecialites();
-    }
-    
     @POST
     @Path("/edit/{id}")
     @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
@@ -67,6 +53,28 @@ public class PhotographeController {
         PhotographeDAO.modifierPhotographeDAO(id, nom, email, liste);
 
         return "Photographe modifié avec succès";
+    }
+
+    @POST
+    @Path("/toggle/{id}")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String togglePhotographe(@PathParam("id") int id) throws SQLException {
+        PhotographeDAO.changerStatutPhotographeDAO(id);
+        return "Statut du photographe modifié avec succès";
+    }
+
+    @GET
+    @Path("/getSpecialites")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<String> getSpecialites() {
+        return SpecialiteDAO.listerToutesSpecialites();
+    }
+
+    @GET
+    @Path("/{id}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public Photographe getPhotographeParId(@PathParam("id") int id) throws SQLException {
+    	return PhotographeDAO.obtenirPhotographeParIdDAO(id);
     }
 
 
