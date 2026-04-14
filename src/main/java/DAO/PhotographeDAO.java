@@ -33,6 +33,39 @@ public class PhotographeDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+	/**
+	 * Permet de renvoyer un photographe à partir de son nom
+	 * @param nom du photographe
+	 * @return photographe 
+	 */
+	
+	public static Photographe obtenirPhotographeParNomDAO(String nom) {
+		// Récupérer le Photographe par son ID
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			String sql = "SELECT * FROM Photographe WHERE nom = ?";
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			pstmt.setString(1, nom);
+			ResultSet rs = pstmt.executeQuery();
+			if (rs.next()) {
+				ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(rs.getInt("id"));
+				return new Photographe(
+					rs.getInt("id"),
+					rs.getString("nom"),
+					rs.getString("email"),
+					specialites,
+					rs.getBoolean("estActif")
+				);
+			}
+			else {
+				return null; // Aucun photographe trouvé avec cet ID
+			}
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
 
 	public static ArrayList<Photographe> listerPhotographeDAO() {
 		try {
@@ -207,4 +240,44 @@ public class PhotographeDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+	
+	public static ArrayList<Photographe> listerPhotographeParSpecialite(String specialite) {
+	    try {
+	        Connection connexion = GestionnaireBDD.getConnection();
+
+	        String sql = 
+	            "SELECT p.id, p.nom, p.email, p.estActif " +
+	            "FROM EstSpecialiste e " +
+	            "JOIN Photographe p ON e.photographe = p.id " +
+	            "WHERE e.specialite = ?";
+
+	        PreparedStatement pstmt = connexion.prepareStatement(sql);
+	        pstmt.setString(1, specialite);
+
+	        ResultSet rs = pstmt.executeQuery();
+	        ArrayList<Photographe> photographes = new ArrayList<>();
+
+	        while (rs.next()) {
+	            int id = rs.getInt("id");
+	            ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
+
+	            Photographe photographe = new Photographe(
+	                id,
+	                rs.getString("nom"),
+	                rs.getString("email"),
+	                specialites,
+	                rs.getBoolean("estActif")
+	            );
+
+	            photographes.add(photographe);
+	        }
+
+	        return photographes;
+
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        throw new RuntimeException("Erreur BDD", e);
+	    }
+	}
+
 }

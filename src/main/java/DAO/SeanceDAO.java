@@ -4,12 +4,15 @@ import java.sql.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import entity.Client;
+import entity.Entreprise;
+import entity.Personne;
 import entity.Photographe;
 import entity.Seance;
 import entity.Statuts;
 
 public class SeanceDAO {
 	
+		
 	/**
 	 * Récupère la liste de toutes les séances.
 	 * 
