@@ -146,12 +146,6 @@ public class SeanceController {
 		return SeanceDAO.listerSeanceTermineeDAO();
 	}
 
-	@GET
-	@Path("/hello")
-	@Produces(MediaType.TEXT_PLAIN)
-	public String hello() {
-		return "Hello World!";
-	}
 	
 	@GET
 	@Path("/facture")
