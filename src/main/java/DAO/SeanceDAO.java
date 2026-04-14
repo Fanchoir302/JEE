@@ -480,6 +480,10 @@ public class SeanceDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+
+	public static ArrayList<Seance> listerSeanceDAOParPersonneEntreprise(){
+		return new ArrayList<>(listerSeanceDAO());
+	}
 	
 	
 }
