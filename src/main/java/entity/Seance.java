@@ -1,9 +1,14 @@
 package entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
-
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
 
 public class Seance {
 /*
@@ -18,14 +23,15 @@ public class Seance {
 	private Client clientAssigne;
 	private String type;
 	private Statuts statut;
+	private BigDecimal prix;
 	
 	
-	//quand on cree une seance, on ne choisit pas son statut, elle est d'offfice PLANIFIEE
+	//quand on cree une seance, on ne choisit pas son statut, elle est d'office PLANIFIEE
 	//(logique de pas creer une seance terminee ou annulee) et il est necessaire d'attendre une confirmation pour la rendre CONFIRMEE
 	
 	//prend tous les parametres
 	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
-			Client clientAssigne, String type) {
+			Client clientAssigne, String type, BigDecimal prix) {
 		
 		if(dureeEnMinutes <=0) {//du bon sens
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
@@ -38,6 +44,7 @@ public class Seance {
 			this.clientAssigne = clientAssigne;
 			this.type = type;
 			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
@@ -45,7 +52,7 @@ public class Seance {
 	
 	//si on sait pas encore qui est le client de la seance mais on connait tout le reste
 	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
-			String type, Statuts statut) {
+			String type, BigDecimal prix) {
 		if(dureeEnMinutes <=0) {//du bon sens
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
@@ -55,14 +62,15 @@ public class Seance {
 			this.lieu = lieu;
 			this.photographeAssigne = photographeAssigne;
 			this.type = type;
-			this.statut = statut;
+			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
 
 
 	//pas de client ni de photographe assigne a la seance
-	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, String type) {
+	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, String type, BigDecimal prix) {
 		if(dureeEnMinutes <=0) {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
@@ -72,6 +80,7 @@ public class Seance {
 			this.lieu = lieu;
 			this.type = type;
 			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
@@ -85,7 +94,6 @@ public class Seance {
 	public void setDateSeance(LocalDateTime dateSeance) {
 		this.dateSeance=dateSeance;
 	}
-
 
 	public int getdureeEnMinutes() {
 		return dureeEnMinutes;
@@ -193,6 +201,10 @@ public class Seance {
 			
 		
 	}
+	
+	public BigDecimal getPrix() {
+		return this.prix;
+	}
 
 
 
@@ -201,7 +213,7 @@ public class Seance {
 	public String toString() {
 		return "Seance [dateSeance=" + dateSeance + ", dureeEnMinutes=" + dureeEnMinutes + ", lieu=" + lieu
 				+ ", photographeAssigne=" + photographeAssigne + ", clientAssigne=" + clientAssigne + ", type=" + type
-				+ ", statut=" + statut + "]";
+				+ ", statut=" + statut + ", prix=" + prix + "]";
 	}
 
 
@@ -231,8 +243,74 @@ public class Seance {
 	}
 	
 	
+	public String toHtml() {
+		try {
+			InputStream is = getClass().getClassLoader().getResourceAsStream("pages/facture.html");
+			
+			if (is == null) {
+				throw new RuntimeException("Fichier HTML patron de facture introuvable");
+			}
+			
+			String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+			String client = "";
+			if (clientAssigne instanceof Personne) {
+				client = ((Personne) clientAssigne).getPrenom() + " " + ((Personne) clientAssigne).getNom();
+			}
+			else if (clientAssigne instanceof Entreprise) {
+				client = ((Entreprise) clientAssigne).getRaisonSociale();
+			}
+			else {
+				System.err.println("Type de client non supporté");
+			}
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+			String dateFormatee = dateSeance.format(formatter);
+			
+			html = html.replace("{{photographe_nom}}", photographeAssigne.getNom());
+			html = html.replace("{{photographe_email}}", photographeAssigne.getEmail());
+
+			html = html.replace("{{client_nom}}", client);
+			html = html.replace("{{client_adresse}}", clientAssigne.getAdressePostale());
+			html = html.replace("{{client_email}}", clientAssigne.getEmail());
+
+			html = html.replace("{{date}}", dateFormatee);
+			html = html.replace("{{lieu}}", lieu);
+
+			html = html.replace("{{type}}", type);
+			html = html.replace("{{duree}}", String.valueOf(dureeEnMinutes));
+			html = html.replace("{{prix}}", prix.toString());
+
+			return html;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return """
+					<html>
+						<body>
+							<h1>Erreur lors de la génération de la facture</h1>
+							<p>Impossible de générer la facture pour cette séance.</p>
+						</body>
+					</html>
+					""";
+		}
+	}
 	
 	
-	
-	
+	public byte[] generatePdfBytes() {
+		if (!Statuts.TERMINEE.equals(this.statut)) {
+			throw new RuntimeException("Impossible de générer une facture pour une séance qui n'est pas terminée");
+		}
+		
+		try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+			String html = toHtml();
+			PdfRendererBuilder builder = new PdfRendererBuilder();
+	        builder.withHtmlContent(html, null);
+	        builder.toStream(os);
+	        builder.run();
+
+	        return os.toByteArray();
+		}
+		catch (Exception e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur avec la génération du PDF");
+		}
+	}
 }

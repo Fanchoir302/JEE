@@ -1,0 +1,110 @@
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+</style>
+
+<script>
+function loadPhotographes(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(photographes) {
+    var liste_photographe = document.getElementById("liste_photographe");
+    
+    if (liste_photographe.hasChildNodes()) {
+    	liste_photographe.removeChild(liste_photographe.firstChild);
+    }
+    
+    var table = document.createElement("table");
+    
+    // Créer les en-têtes
+    var thead = document.createElement("thead");
+    var tr_header = document.createElement("tr");
+    var headers = ["ID", "Nom", "Email", "Spécialités"];
+    for (var header of headers) {
+        var th = document.createElement("th");
+        th.append(header);
+        tr_header.appendChild(th);
+    }
+    thead.appendChild(tr_header);
+    table.appendChild(thead);
+    
+    console.log(photographes);
+    for (var photographe of photographes) {
+        console.log(photographe);
+        var tr = document.createElement("tr");
+        
+        var td_id = document.createElement("td");
+        td_id.append(photographe.id);
+        
+        var td_nom = document.createElement("td");
+        td_nom.append(photographe.nom);
+        
+        var td_email = document.createElement("td");
+        td_email.append(photographe.email);
+        
+        var td_specialites = document.createElement("td");
+        td_specialites.append(photographe.specialites);
+        
+        var td_action = document.createElement("td");
+		var btn_supprimer = document.createElement("button");
+		btn_supprimer.setAttribute("data-id", photographe.id);
+		btn_supprimer.textContent = "Supprimer";
+		btn_supprimer.onclick = function () {
+			const id = this.dataset.id;
+			
+			fetch(`/JEE/api/photographes?id=${encodeURIComponent(id)}`, {method: "DELETE"})
+			.then(response => {
+				if (!response.ok) {
+					throw new Error("Erreur lors de la suppression");
+				}
+				return response.text();
+			})
+			.then(data => {
+				loadPhotographes('/JEE/api/photographes/lister');
+			})
+			.catch(error => {
+				alert(error);
+			});
+		};
+		td_action.appendChild(btn_supprimer);
+		
+        
+        tr.appendChild(td_id);
+        tr.appendChild(td_nom);
+        tr.appendChild(td_email);
+        tr.appendChild(td_specialites);
+        tr.appendChild(td_action);
+        
+        table.appendChild(tr);
+    }
+    
+    liste_photographe.appendChild(table);
+}
+</script>
+
+</head>
+
+
+<body onload="loadPhotographes('/JEE/api/photographes/lister')">
+
+<h1>Liste des photographes</h1>
+
+<div id="liste_photographe"></div>
+
+</body>
+</html>
