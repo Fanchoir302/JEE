@@ -224,7 +224,7 @@ public class SeanceController {
     }
 	
 	@DELETE
-	public String supprimerSeance(
+	public Response supprimerSeance(
 			@QueryParam("date") String dateString,
 			@QueryParam("photographe") int photographeId
 			) {
@@ -238,6 +238,6 @@ public class SeanceController {
 
 		SeanceDAO.supprimerSeanceDAO(date, photographe);
 
-		return "Séance supprimée avec succès";
+		return Response.ok("Séance supprimée avec succès").build();
 	}
 }

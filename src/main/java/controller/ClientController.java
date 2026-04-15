@@ -101,12 +101,12 @@ public class ClientController {
     }
     
     @DELETE
-	public String supprimerClient(
+	public Response supprimerClient(
 			@QueryParam("id") int id) {
 		System.out.println("Tentative de suppression détectée");		
 		
 		ClientDAO.supprimerClientDAO(id);
 
-		return "Client supprimé avec succès";
+		return Response.ok("Client supprimé avec succès").build();
 	}
 }
