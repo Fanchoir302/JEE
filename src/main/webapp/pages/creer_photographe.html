@@ -2,6 +2,7 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../styles/style.css">
+    <script src="../scripts/navbar.js"></script>
     <title>Créer un photographe</title>
     
     <!-- CSS Select2 -->
@@ -75,6 +76,7 @@
 	</script>
 </head>
 <body onload="loadSpecialites('/JEE/api/photographes/getSpecialites')">
+	<div id="navbar"></div>
     <h1>Créer un photographe</h1>
     <form id="formPhotographe" action="/JEE/api/photographes" method="post">
         <label>Nom : </label>
