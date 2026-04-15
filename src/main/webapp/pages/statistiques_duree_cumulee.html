@@ -1,6 +1,8 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <style>
 table, th, td {
@@ -71,6 +73,7 @@ function process(statistiques) {
 
 </head>
 <body onload="loadStatistiques('/JEE/api/photographes/statistiques_duree_cumulee')">
+    <div id="navbar"></div>
     <h1>Statistiques de durée cumulée</h1>
     
     <div id="liste_statistiques">
