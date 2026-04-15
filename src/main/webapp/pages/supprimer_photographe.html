@@ -74,7 +74,8 @@ function process(photographes) {
 				}
 				return response.text();
 			})
-			.then(data => {
+			.then(message => {
+				alert(message);
 				loadPhotographes('/JEE/api/photographes/lister');
 			})
 			.catch(error => {
