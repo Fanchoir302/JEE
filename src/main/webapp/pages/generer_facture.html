@@ -1,0 +1,105 @@
+<html>
+<head>
+<meta charset="UTF-8">
+
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+</style>
+
+<script>
+function loadSeances(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(seances) {
+	var liste_seance = document.getElementById("liste_seance");
+	
+	if (liste_seance.hasChildNodes()) {
+		liste_seance.removeChild(liste_seance.firstChild);
+	}
+	
+	var table = document.createElement("table");
+	
+	// Créer les en-têtes
+	var thead = document.createElement("thead");
+	var tr_header = document.createElement("tr");
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut"];
+	for (var header of headers) {
+		var th = document.createElement("th");
+		th.append(header);
+		tr_header.appendChild(th);
+	}
+	thead.appendChild(tr_header);
+	table.appendChild(thead);
+	
+	console.log(seances);
+	for (var seance of seances) {
+		console.log(seance);
+		var tr = document.createElement("tr");
+		
+		var td_date = document.createElement("td");
+		td_date.append(seance.dateSeance);
+		tr.appendChild(td_date);
+		
+		var td_duree = document.createElement("td");
+		td_duree.append(seance.dureeEnMinutes);
+		tr.appendChild(td_duree);
+		
+		var td_lieu = document.createElement("td");
+		td_lieu.append(seance.lieu);
+		tr.appendChild(td_lieu);
+		
+		var td_type = document.createElement("td");
+		td_type.append(seance.type);
+		tr.appendChild(td_type);
+		
+		var td_statut = document.createElement("td");
+		td_statut.append(seance.statut);
+		tr.appendChild(td_statut);
+		
+		var td_action = document.createElement("td");
+		var btn_facture = document.createElement("button");
+		btn_facture.setAttribute("data-date", seance.dateSeance);
+		btn_facture.setAttribute("data-photographe", seance.photographeAssigne.id);
+		btn_facture.textContent = "Télécharger";
+		btn_facture.onclick = function () {
+			console.log("Facture demandée");
+			
+			const date = this.dataset.date;
+		    const photographe = this.dataset.photographe;
+			const url = `/JEE/api/seances/facture?date=${encodeURIComponent(date)}&photographe=${encodeURIComponent(photographe)}`;
+			
+			window.open(url, "_blank");
+		};
+		td_action.appendChild(btn_facture);
+		tr.appendChild(td_action);
+		
+		table.appendChild(tr);
+	}
+	
+	liste_seance.appendChild(table);
+}
+</script>
+
+</head>
+
+
+<body onload="loadSeances('/JEE/api/seances/listerTerminee')">
+
+<h1>Facture des séances</h1>
+
+<div id="liste_seance"></div>
+
+</body>
+</html>
