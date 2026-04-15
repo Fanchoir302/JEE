@@ -1,18 +1,8 @@
 <html>
 <head>
 <meta charset="UTF-8">
-
-<style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
-</style>
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <script>
 function loadSeances(url) {
@@ -84,7 +74,8 @@ function process(seances) {
 				}
 				return response.text();
 			})
-			.then(data => {
+			.then(message => {
+				alert(message);
 				loadSeances('/JEE/api/seances/lister'); //MAJ de la liste des séances
 			})
 			.catch(error => {
@@ -105,6 +96,7 @@ function process(seances) {
 
 
 <body onload="loadSeances('/JEE/api/seances/lister')">
+<div id="navbar"></div>
 
 <h1>Supprimer des séances</h1>
 

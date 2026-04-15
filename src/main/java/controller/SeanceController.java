@@ -26,10 +26,8 @@ import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
-import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
-import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.DELETE;
 
 
@@ -226,7 +224,7 @@ public class SeanceController {
     }
 	
 	@DELETE
-	public String supprimerSeance(
+	public Response supprimerSeance(
 			@QueryParam("date") String dateString,
 			@QueryParam("photographe") int photographeId
 			) {
@@ -240,6 +238,6 @@ public class SeanceController {
 
 		SeanceDAO.supprimerSeanceDAO(date, photographe);
 
-		return "Séance supprimée avec succès";
+		return Response.ok("Séance supprimée avec succès").build();
 	}
 }

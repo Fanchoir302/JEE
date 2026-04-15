@@ -1,17 +1,10 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
 
 button {
   padding: 6px 12px;
@@ -149,6 +142,7 @@ function togglePhotographe(id) {
 
 
 <body onload="loadPhotographes('/JEE/api/photographes/lister')">
+<div id="navbar"></div>
 
 <h1>Liste des photographes pour changer leur statut</h1>
 
