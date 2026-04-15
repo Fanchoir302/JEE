@@ -1,13 +1,11 @@
 package controller;
 
 import java.sql.SQLException;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import entity.Photographe;
 import DAO.PhotographeDAO;
-import DAO.SeanceDAO;
 import DAO.SpecialiteDAO;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
