@@ -1,6 +1,7 @@
 <html>
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" href="../styles/style.css">
     <title>Créer un photographe</title>
     
     <!-- CSS Select2 -->
@@ -32,18 +33,50 @@
             select.appendChild(option);
         }
     }
+
+    function handleFormSubmit(event) {
+        event.preventDefault();
+        
+        var form = document.getElementById("formPhotographe");
+        var formData = new FormData(form);
+        var params = new URLSearchParams(formData);
+        
+        fetch('/JEE/api/photographes', {
+            method: 'POST',
+            body: params,
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error("Erreur lors de la création");
+            }
+            return response.text();
+        })
+        .then(message => {
+            alert(message);
+            form.reset();
+            $('#specialite').val(null).trigger('change');
+        })
+        .catch(error => {
+            alert(error);
+        });
+    }
     
 	$(document).ready(function() {
 	    $('#specialite').select2({
 	        placeholder: "Choisir des spécialités",
 	        allowClear: true
 	    });
+	    
+	    document.getElementById("formPhotographe").addEventListener('submit', handleFormSubmit);
 	});
 	</script>
 </head>
 <body onload="loadSpecialites('/JEE/api/photographes/getSpecialites')">
     <h1>Créer un photographe</h1>
-    <form action="/JEE/api/photographes" method="post">
+    <form id="formPhotographe" action="/JEE/api/photographes" method="post">
         <label>Nom : </label>
         <input type="text" name="nom"> <br>
         <label>E-mail : </label>
