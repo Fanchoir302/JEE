@@ -68,7 +68,7 @@ button {
 }
 
 .statut-terminee {
-  background-color: #4A4AFF;
+  background-color: #8282FF;
   color: #20206B;
   padding: 4px 8px;
   border-radius: 4px;
@@ -85,20 +85,44 @@ button {
 </style>
 
 <script>
-function fct_planifier() {
+function fct_planifier(date, photographeId) {
 	console.log("On planifie");
 }
 
-function fct_confirmer() {
+function fct_confirmer(date, photographeId) {
 	console.log("On confirme");
+	fetch('/JEE/api/seances/changerStatutSeanceConfirmee/'
+		    + encodeURIComponent(date)
+		    + '/'
+		    + photographeId, {
+	    method: 'POST'
+	})
+    .then(response => response.text())
+    .then(message => {
+        alert(message);
+        loadSeances('/JEE/api/seances/lister');
+    })
+    .catch(error => alert("Erreur : " + error));
 }
 
-function fct_terminer() {
+function fct_terminer(date, photographeId) {
 	console.log("On termine");
 }
 
-function fct_annuler() {
+function fct_annuler(date, photographeId) {
 	console.log("On annule");
+	fetch('/JEE/api/seances/changerStatutSeanceAnnulee/'
+		    + encodeURIComponent(date)
+		    + '/'
+		    + photographeId, {
+	    method: 'POST'
+	})
+    .then(response => response.text())
+    .then(message => {
+        alert(message);
+        loadSeances('/JEE/api/seances/lister');
+    })
+    .catch(error => alert("Erreur : " + error));
 }
 
 const statuts = {
@@ -190,7 +214,8 @@ function process(seances) {
             button.append(statuts[action].texte_btn);
             button.classList.add(statuts[action].btn);
             button.onclick = function () {
-                statuts[action].fonction();
+            	const dateISO = seance.dateSeance.replace(" ", "T");
+                statuts[action].fonction(dateISO, seance.photographeAssigne.id);
             };
 
             td_actions.appendChild(button);

@@ -1,5 +1,6 @@
 package controller;
 
+import java.sql.SQLException;
 //import java.net.URI;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -113,6 +114,32 @@ public class SeanceController {
 	                       .build();
 	    }
 	}
+	
+	@POST
+    @Path("/changerStatutSeanceConfirmee/{date}/{photographeId}")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String changerStatutSeanceConfirmee(
+    		@PathParam("date") String date,
+            @PathParam("photographeId") int photographeId)
+    	throws SQLException {
+		LocalDateTime dateTime = LocalDateTime.parse(date);
+		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+        SeanceDAO.changerStatutSeanceConfirmeeDAO(dateTime, photographe);
+        return "Statut de la séance modifié avec succès";
+    }
+	
+	@POST
+    @Path("/changerStatutSeanceAnnulee/{date}/{photographeId}")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String changerStatutSeanceAnnulee(
+    		@PathParam("date") String date,
+            @PathParam("photographeId") int photographeId)
+    	throws SQLException {
+		LocalDateTime dateTime = LocalDateTime.parse(date);
+		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+        SeanceDAO.changerStatutSeanceAnnuleeDAO(dateTime, photographe);
+        return "Statut de la séance modifié avec succès";
+    }
 
     
     @GET
