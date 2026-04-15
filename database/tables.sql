@@ -42,7 +42,7 @@ CREATE TABLE `Seance` (
   KEY `Seance_Specialite_FK` (`type`),
   KEY `Seance_Client_FK` (`client`),
   CONSTRAINT `Seance_Client_FK` FOREIGN KEY (`client`) REFERENCES `Client` (`id`),
-  CONSTRAINT `Seance_Photographe_FK` FOREIGN KEY (`photographe`) REFERENCES `Photographe` (`id`),
+  CONSTRAINT `Seance_Photographe_FK` FOREIGN KEY (`photographe`) REFERENCES `Photographe` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `Seance_Specialite_FK` FOREIGN KEY (`type`) REFERENCES `Specialite` (`nom`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
@@ -54,7 +54,7 @@ CREATE TABLE `EstSpecialiste` (
   `photographe` int DEFAULT NULL,
   KEY `EstSpecialiste_Specialite_FK` (`specialite`),
   KEY `EstSpecialiste_Photographe_FK` (`photographe`),
-  CONSTRAINT `EstSpecialiste_Photographe_FK` FOREIGN KEY (`photographe`) REFERENCES `Photographe` (`id`),
+  CONSTRAINT `EstSpecialiste_Photographe_FK` FOREIGN KEY (`photographe`) REFERENCES `Photographe` (`id`) ON DELETE CASCADE ON UPDATE RESTRICT,
   CONSTRAINT `EstSpecialiste_Specialite_FK` FOREIGN KEY (`specialite`) REFERENCES `Specialite` (`nom`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
