@@ -1,18 +1,8 @@
 <html>
 <head>
 <meta charset="UTF-8">
-
-<style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
-</style>
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <script>
 function loadSeances(url) {
@@ -86,7 +76,8 @@ function process(seances) {
 </head>
 
 
-<body onload="loadSeances('/JEE/api/seances/listerParPersonneEntreprise')">
+<body onload="loadSeances('/JEE/api/seances/lister')">
+<div id="navbar"></div>
 
 <h1>Liste des séances</h1>
 
