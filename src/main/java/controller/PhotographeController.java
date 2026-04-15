@@ -101,6 +101,18 @@ public class PhotographeController {
 
 		return "Photographe supprimé avec succès";
 	}
-    
-    
+
+    @GET
+    @Path("/statistiques_nb_seances")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Object[]> getTop5PhotographesParNombreSeances() {
+        return PhotographeDAO.top5PhotographeParNombreSeances();
+    }
+
+    @GET
+    @Path("/statistiques_duree_cumulee")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Object[]> getTop5PhotographesParDureeCumuleeSeances() {
+        return PhotographeDAO.top5PhotographesParDureeCumuleeSeances();
+    }
 }

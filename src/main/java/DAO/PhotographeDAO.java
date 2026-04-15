@@ -304,4 +304,65 @@ public class PhotographeDAO {
 	    }
 	}
 
+	public static ArrayList<Object[]> top5PhotographeParNombreSeances() {
+	    try {
+	        Connection connexion = GestionnaireBDD.getConnection();
+
+	        String sql = 
+	            "SELECT p.id, p.nom, " +
+	            "(SELECT COUNT(*) FROM Seance WHERE Photographe = p.id) AS nbSeances " +
+	            "FROM Photographe p " +
+	            "ORDER BY nbSeances DESC " +
+	            "LIMIT 5";
+
+	        PreparedStatement pstmt = connexion.prepareStatement(sql);
+	        ResultSet rs = pstmt.executeQuery();
+	        ArrayList<Object[]> couples = new ArrayList<>();
+
+	        while (rs.next()) {
+	            int id = rs.getInt("id");
+	            String nom = rs.getString("nom");
+	            int nbSeances = rs.getInt("nbSeances");
+	            couples.add(new Object[]{id, nom, nbSeances});
+	        }
+
+	        return couples;
+
+	    } catch (SQLException e) {
+	        e.printStackTrace();
+	        throw new RuntimeException("Erreur BDD", e);
+	    }
+	}
+
+
+	public static ArrayList<Object[]> top5PhotographesParDureeCumuleeSeances() {
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+
+			String sql = 
+				"SELECT p.id, p.nom, " +
+				"(SELECT COALESCE(SUM(dureeEnMinutes), 0) FROM Seance WHERE Photographe = p.id) AS dureeCumulee " +
+				"FROM Photographe p " +
+				"ORDER BY dureeCumulee DESC " +
+				"LIMIT 5";
+
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			ResultSet rs = pstmt.executeQuery();
+			ArrayList<Object[]> couples = new ArrayList<>();
+
+			while (rs.next()) {
+				int id = rs.getInt("id");
+				String nom = rs.getString("nom");
+				int dureeCumulee = rs.getInt("dureeCumulee");
+				couples.add(new Object[]{id, nom, dureeCumulee});
+			}
+
+			return couples;
+
+		} catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
+
 }
