@@ -2,13 +2,13 @@
 <html>
 <head>
 <meta charset="UTF-8">
-
  <link rel="stylesheet" href="../styles/style.css">
+ <script src="../scripts/navbar.js"></script>
 </head>
 
 
 <body onload="loadSeances('/JEE/api/seances/listerParPersonneEntreprise'); chargerSpecialites(); chargerPhotographes(); chargerClients();">
-
+<div id="navbar"></div>
 
 <h1>Sélectionnez une séance à modifier : </h1>
 
@@ -50,6 +50,7 @@
         
     		<input type="submit"/>
     	</form>
+	</div>
 
 <script>
 function loadSeances(url) {

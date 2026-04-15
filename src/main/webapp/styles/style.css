@@ -1,13 +1,12 @@
 /* Navbar container */
 .navbar {
-  overflow: hidden;
+  display: flex;
   background-color: #333;
   font-family: Arial;
 }
 
 /* Links inside the navbar */
 .navbar a {
-  float: left;
   font-size: 16px;
   color: white;
   text-align: center;
@@ -17,8 +16,8 @@
 
 /* The dropdown container */
 .dropdown {
-  float: left;
-  overflow: hidden;
+  overflow: visible;
+  position: relative;
 }
 
 /* Dropdown button */
@@ -46,11 +45,14 @@
   min-width: 160px;
   box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
   z-index: 1;
+  top: 100%;
+  left: 0;
+  margin-top: -5px;
+  padding-top: 10px;
 }
 
 /* Links inside the dropdown */
 .dropdown-content a {
-  float: none;
   color: black;
   padding: 12px 16px;
   text-decoration: none;
@@ -120,3 +122,14 @@ form input[type="submit"] {
 form input[type="submit"]:hover {
   background-color: red; /* cohérent avec ta navbar */
 }
+
+/* Trucs jolis pour les tables */
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}

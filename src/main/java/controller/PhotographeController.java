@@ -1,17 +1,16 @@
 package controller;
 
 import java.sql.SQLException;
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
 import entity.Photographe;
 import DAO.PhotographeDAO;
-import DAO.SeanceDAO;
 import DAO.SpecialiteDAO;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.FormParam;
@@ -81,7 +80,7 @@ public class PhotographeController {
     
     @POST
 	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
-    public void creerPhotographe(
+    public Response creerPhotographe(
 		@FormParam("nom") String nom,
 		@FormParam("email") String email,
 		@FormParam("specialite") List<String> specialites,
@@ -90,16 +89,18 @@ public class PhotographeController {
 		ArrayList<String> liste = new ArrayList<>(specialites);
     	
     	PhotographeDAO.creerPhotographeDAO(nom, email, liste, estActif);
+    	
+    	return Response.ok("Photographe crée avec succès").build();
     }
     
     @DELETE
-	public String supprimerPhotographe(
+	public Response supprimerPhotographe(
 			@QueryParam("id") int id) {
 		System.out.println("Tentative de suppression détectée");		
 		
 		PhotographeDAO.supprimerPhotographeDAO(id);
 
-		return "Photographe supprimé avec succès";
+		return Response.ok("Photographe supprimé avec succès").build();
 	}
     
     
