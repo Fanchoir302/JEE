@@ -85,34 +85,54 @@ button {
 </style>
 
 <script>
+function fct_planifier() {
+	console.log("On planifie");
+}
+
+function fct_confirmer() {
+	console.log("On confirme");
+}
+
+function fct_terminer() {
+	console.log("On termine");
+}
+
+function fct_annuler() {
+	console.log("On annule");
+}
+
 const statuts = {
 	  PLANIFIEE: {
 		texte_btn: "Planifier",
 	    btn: "btn-planifier",
 	    texte_label: "Planifiée",
 	    label: "statut-planifiee",
-	    actions_possibles: ["CONFIRMEE", "ANNULEE"]
+	    actions_possibles: ["CONFIRMEE", "ANNULEE"],
+	    fonction: fct_planifier
 	  },
 	  CONFIRMEE: {
 		texte_btn: "Confirmer",
 	    btn: "btn-confirmer",
 	    texte_label: "Confirmée",
 	    label: "statut-confirmee",
-	    actions_possibles: ["TERMINEE", "ANNULEE"]
+	    actions_possibles: ["TERMINEE", "ANNULEE"],
+	    fonction: fct_confirmer
 	  },
 	  TERMINEE: {
 		texte_btn: "Terminer",
 	    btn: "btn-terminer",
 	    texte_label: "Terminée",
 	    label: "statut-terminee",
-	    actions_possibles: []
+	    actions_possibles: [],
+	    fonction: fct_terminer
 	  },
 	  ANNULEE: {
 		texte_btn: "Annuler",
 	    btn: "btn-annuler",
 	    texte_label: "Annulée",
 	    label: "statut-annulee",
-	    actions_possibles: []
+	    actions_possibles: [],
+	    fonction: fct_annuler
 	  }
 	};
 
@@ -166,16 +186,12 @@ function process(seances) {
         
         var td_actions = document.createElement("td");
         for (let action of statuts[statut].actions_possibles) {
-            console.log("action_possible : " + action);
-
             var button = document.createElement("button");
             button.append(statuts[action].texte_btn);
             button.classList.add(statuts[action].btn);
-            /*         button.onclick = (function(id) {
-	            return function() {
-	                togglePhotographe(id);
-	            };<<<<<<
-	        })(photographe.id); */
+            button.onclick = function () {
+                statuts[action].fonction();
+            };
 
             td_actions.appendChild(button);
         }
