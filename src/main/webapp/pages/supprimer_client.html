@@ -1,18 +1,8 @@
 <html>
 <head>
-<meta charset="UTF-8">
-
-<style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
-</style>
+	<meta charset="UTF-8">
+	<link rel="stylesheet" href="../styles/style.css">
+	<script src="../scripts/navbar.js"></script>
 
 <script>
 function loadClients(url) {
@@ -81,7 +71,8 @@ function process(clients) {
 				}
 				return response.text();
 			})
-			.then(data => {
+			.then(message => {
+				alert(message);
 				loadClients('/JEE/api/clients/lister');
 			})
 			.catch(error => {
@@ -110,6 +101,7 @@ function process(clients) {
 
 
 <body onload="loadClients('/JEE/api/clients/lister')">
+<div id="navbar"></div>
 
 <h1>Liste des clients</h1>
 

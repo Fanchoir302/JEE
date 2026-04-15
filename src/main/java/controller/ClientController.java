@@ -1,15 +1,9 @@
 package controller;
 
 import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import entity.Client;
-import entity.Photographe;
 import DAO.ClientDAO;
-import DAO.PhotographeDAO;
-import DAO.SeanceDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.QueryParam;
@@ -107,12 +101,12 @@ public class ClientController {
     }
     
     @DELETE
-	public String supprimerClient(
+	public Response supprimerClient(
 			@QueryParam("id") int id) {
 		System.out.println("Tentative de suppression détectée");		
 		
 		ClientDAO.supprimerClientDAO(id);
 
-		return "Client supprimé avec succès";
+		return Response.ok("Client supprimé avec succès").build();
 	}
 }

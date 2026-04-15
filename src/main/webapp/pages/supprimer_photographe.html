@@ -1,18 +1,8 @@
 <html>
 <head>
 <meta charset="UTF-8">
-
-<style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
-</style>
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <script>
 function loadPhotographes(url) {
@@ -74,7 +64,8 @@ function process(photographes) {
 				}
 				return response.text();
 			})
-			.then(data => {
+			.then(message => {
+				alert(message);
 				loadPhotographes('/JEE/api/photographes/lister');
 			})
 			.catch(error => {
@@ -101,6 +92,7 @@ function process(photographes) {
 
 
 <body onload="loadPhotographes('/JEE/api/photographes/lister')">
+<div id="navbar"></div>
 
 <h1>Liste des photographes</h1>
 

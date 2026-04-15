@@ -1,18 +1,10 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
-
 .statut-actif {
   background-color: #d4edda;
   color: #155724;
@@ -98,6 +90,7 @@ function process(photographes) {
 
 
 <body onload="loadPhotographes('/JEE/api/photographes/lister')">
+<div id="navbar"></div>
 
 <h1>Liste des photographes</h1>
 
