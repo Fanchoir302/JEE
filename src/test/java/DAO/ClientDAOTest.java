@@ -17,9 +17,6 @@ import static org.mockito.Mockito.when;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.sql.*;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 
 @ExtendWith(MockitoExtension.class)
 public class ClientDAOTest {
@@ -47,14 +44,7 @@ public class ClientDAOTest {
 
 
 
-    @Test
-    public void testSimpleMockConnection() throws SQLException {
-        // Test simple pour verifier que Mockito peut mocker Connection
-        assertNotNull(co);
-        when(co.prepareStatement("SELECT * FROM Client")).thenReturn(st);
-        assertNotNull(co.prepareStatement("SELECT * FROM Client"));
-    }
-
+  
     @Test
     public void obtenirClientParIdTest1() throws SQLException {
         // Injection de la connexion sans MockedStatic!
@@ -74,7 +64,7 @@ public class ClientDAOTest {
         when(rs.getString("nom")).thenReturn("picassiette");
         when(rs.getString("prenom")).thenReturn("pablo");
 
-        // Appel de la méthode avec injection de connexion
+        // on appelle la moethode en donnant la fausse connexion
         Client c = ClientDAO.obtenirClientParIdDAO(1, co);
 
         assertNotNull(c);
@@ -87,8 +77,22 @@ public class ClientDAOTest {
         assertEquals("pablo", ((Personne)c).getPrenom());
     }
 
+
+
+
     @Test 
     public void obtenirClientParIdTest2() throws SQLException {
+
+
+        //pour gerer le debut de la fonction qui cherche d'abord si c'est une personne mais je eveux une entreprise
+        when(co.prepareStatement(startsWith("SELECT c.email, c.adresse, p.nom, p.prenom "+
+                "FROM Client c " +
+                "INNER JOIN Personne"))).thenReturn(st);
+        when(st.executeQuery()).thenReturn(rs);
+        // je veux que la requete renvoie 0 ligne pour dire que en fait c'est pas une personne quon cherche
+        when(rs.next()).thenReturn(false);
+
+
         // le select pour savoir si c'est une entreprise
         when(co.prepareStatement(startsWith("SELECT c.email, c.adresse, e.raisonSociale " +
                 "FROM Client c " +
@@ -100,7 +104,7 @@ public class ClientDAOTest {
         when(rs2.getString("email")).thenReturn("entreprise@oui.fr");
         when(rs2.getString("raisonSociale")).thenReturn("pabloEntreprise");
 
-        // Appel de la méthode avec injection de connexion
+        //on appelle la methode avec une fausse connexion
         Client c = ClientDAO.obtenirClientParIdDAO(1, co);
 
         assertNotNull(c);
@@ -111,6 +115,38 @@ public class ClientDAOTest {
         assertEquals("entreprise@oui.fr", c.getEmail());
         assertEquals("pabloEntreprise", ((Entreprise)c).getRaisonSociale());
     }
+
+
+
+    @Test 
+    public void obtenirClientParIdTest3() throws SQLException {
+
+
+        //pour gerer le debut de la fonction qui cherche d'abord si c'est une personne 
+        when(co.prepareStatement(startsWith("SELECT c.email, c.adresse, p.nom, p.prenom "+
+                "FROM Client c " +
+                "INNER JOIN Personne"))).thenReturn(st);
+        when(st.executeQuery()).thenReturn(rs);
+        // je veux que la requete renvoie 0 ligne
+        when(rs.next()).thenReturn(false);
+
+        // le select pour savoir si c'est une entreprise
+        when(co.prepareStatement(startsWith("SELECT c.email, c.adresse, e.raisonSociale " +
+                "FROM Client c " +
+                "INNER JOIN Entreprise"))).thenReturn(st2);
+        when(st2.executeQuery()).thenReturn(rs2);
+        when(rs2.next()).thenReturn(false);
+
+        //cest ni une personne ni une entreprise alors la methode doit renvoyer null
+
+        //on appelle la methode avec une fausse connexion
+        Client c = ClientDAO.obtenirClientParIdDAO(1, co);
+
+        assertEquals(null, c);
+       
+    }
+
+
 
     @Test
     public void obtenirClientParEmailTest() throws SQLException {
