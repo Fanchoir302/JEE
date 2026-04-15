@@ -169,7 +169,7 @@ public class SeanceDAO {
 			pstmt.setInt(6, photographe.getId());
 			pstmt.setInt(8, client.getId());
 			pstmt.setString(4, "PLANIFIEE");
-			pstmt.setFloat(5, Math.min((duree/60)*40, 40));//en mode tu payes 40 euros l'heure, et si tu fais moins de 1h c'est 40 balles
+			pstmt.setFloat(5, Math.max((duree/60)*40, 40));//en mode tu payes 40 euros l'heure, et si tu fais moins de 1h c'est 40 balles
 			pstmt.executeUpdate();
 		}
 		catch (SQLException e) {
