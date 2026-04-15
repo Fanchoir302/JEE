@@ -13,6 +13,17 @@ public class ClientDAO {
 		// Retourner l'objet Personne ou Entreprise correspondant
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return obtenirClientParIdDAO(id, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
+
+	public static Client obtenirClientParIdDAO(int id, Connection connexion) {
+		// Version avec injection de connexion pour les tests
+		try {
 			
 			// Vérifier si c'est une Personne
 			String sqlPersonne = "SELECT c.email, c.adresse, p.nom, p.prenom " +
