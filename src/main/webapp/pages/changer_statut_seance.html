@@ -85,6 +85,37 @@ button {
 </style>
 
 <script>
+const statuts = {
+	  PLANIFIEE: {
+		texte_btn: "Planifier",
+	    btn: "btn-planifier",
+	    texte_label: "Planifiée",
+	    label: "statut-planifiee",
+	    actions_possibles: ["CONFIRMEE", "ANNULEE"]
+	  },
+	  CONFIRMEE: {
+		texte_btn: "Confirmer",
+	    btn: "btn-confirmer",
+	    texte_label: "Confirmée",
+	    label: "statut-confirmee",
+	    actions_possibles: ["TERMINEE", "ANNULEE"]
+	  },
+	  TERMINEE: {
+		texte_btn: "Terminer",
+	    btn: "btn-terminer",
+	    texte_label: "Terminée",
+	    label: "statut-terminee",
+	    actions_possibles: []
+	  },
+	  ANNULEE: {
+		texte_btn: "Annuler",
+	    btn: "btn-annuler",
+	    texte_label: "Annulée",
+	    label: "statut-annulee",
+	    actions_possibles: []
+	  }
+	};
+
 function loadSeances(url) {
 	fetch(url)
 	.then(response => response.json())
@@ -104,7 +135,7 @@ function process(seances) {
 	// Créer les en-têtes
 	var thead = document.createElement("thead");
 	var tr_header = document.createElement("tr");
-	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut"];
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut", "Action"];
 	for (var header of headers) {
 		var th = document.createElement("th");
 		th.append(header);
@@ -125,13 +156,36 @@ function process(seances) {
 		td_lieu.append(seance.lieu);
 		var td_type = document.createElement("td");
 		td_type.append(seance.type);
+		
+		statut = seance.statut
+		
 		var td_statut = document.createElement("td");
-		td_statut.append(seance.statut);
+        var statut_text = statuts[statut].texte_label;
+        var statut_class = statuts[statut].label;
+        td_statut.innerHTML = "<span class='" + statut_class + "'>" + statut_text + "</span>";
+        
+        var td_actions = document.createElement("td");
+        for (let action of statuts[statut].actions_possibles) {
+            console.log("action_possible : " + action);
+
+            var button = document.createElement("button");
+            button.append(statuts[action].texte_btn);
+            button.classList.add(statuts[action].btn);
+            /*         button.onclick = (function(id) {
+	            return function() {
+	                togglePhotographe(id);
+	            };<<<<<<
+	        })(photographe.id); */
+
+            td_actions.appendChild(button);
+        }
+		
 		tr.appendChild(td_date);
 		tr.appendChild(td_duree);
 		tr.appendChild(td_lieu);
 		tr.appendChild(td_type);
 		tr.appendChild(td_statut);
+		tr.appendChild(td_actions);
 		table.appendChild(tr);
 	}
 	
