@@ -256,15 +256,15 @@ public class ClientDAOTest {
         when(st2.executeUpdate()).thenReturn(1);
 
         // Appeler la méthode
-        ClientDAO.creerPersonneDAO("123 Rue Test", "test@test.fr", "Test", "User", co);
+        ClientDAO.creerPersonneDAO("0 rue du oui", "adresse@oui.fr", "Picassiette", "Pablo", co);
 
         // Vérifications
-        verify(st).setString(1, "123 Rue Test");
-        verify(st).setString(2, "test@test.fr");
+        verify(st).setString(1, "0 rue du oui");
+        verify(st).setString(2, "adresse@oui.fr");
         verify(st).executeUpdate();
         verify(st2).setInt(1, 10);
-        verify(st2).setString(2, "Test");
-        verify(st2).setString(3, "User");
+        verify(st2).setString(2, "Picassiette");
+        verify(st2).setString(3, "Pablo");
         verify(st2).executeUpdate();
     }
 
@@ -282,14 +282,14 @@ public class ClientDAOTest {
         when(st2.executeUpdate()).thenReturn(1);
 
         // Appeler la méthode
-        ClientDAO.creerEntrepriseDAO("456 Rue Entreprise", "entreprise@test.fr", "Test Corp", co);
+        ClientDAO.creerEntrepriseDAO("0 rue du oui", "entreprise@test.fr", "Pablo Entreprise", co);
 
         // Vérifications
-        verify(st).setString(1, "456 Rue Entreprise");
+        verify(st).setString(1, "0 rue du oui");
         verify(st).setString(2, "entreprise@test.fr");
         verify(st).executeUpdate();
         verify(st2).setInt(1, 11);
-        verify(st2).setString(2, "Test Corp");
+        verify(st2).setString(2, "Pablo Entreprise");
         verify(st2).executeUpdate();
     }
 
@@ -304,7 +304,7 @@ public class ClientDAOTest {
         when(st2.executeUpdate()).thenReturn(1);
 
         // Appeler la méthode
-        ClientDAO.modifierPersonneDAO(1, "Nouvelle Adresse", "nouveau@email.fr", "NouveauNom", "NouveauPrenom", co);
+        ClientDAO.modifierPersonneDAO(1, "Nouvelle Adresse", "nouveau@email.fr", "NouveauNom", "nouveauPablo", co);
 
         // Vérifications pour Client
         verify(st).setObject(1, "Nouvelle Adresse");
@@ -314,7 +314,7 @@ public class ClientDAOTest {
 
         // Vérifications pour Personne
         verify(st2).setObject(1, "NouveauNom");
-        verify(st2).setObject(2, "NouveauPrenom");
+        verify(st2).setObject(2, "nouveauPablo");
         verify(st2).setInt(3, 1);
         verify(st2).executeUpdate();
     }
@@ -330,16 +330,16 @@ public class ClientDAOTest {
         when(st2.executeUpdate()).thenReturn(1);
 
         // Appeler la méthode
-        ClientDAO.modifierEntrepriseDAO(2, "Nouvelle Adresse Entreprise", "nouveau@entreprise.fr", "Nouvelle Raison Sociale", co);
+        ClientDAO.modifierEntrepriseDAO(2, "0 rue du oui2", "nouveau@entreprise.fr", "Pablo Entreprise2", co);
 
         // Vérifications pour Client
-        verify(st).setObject(1, "Nouvelle Adresse Entreprise");
+        verify(st).setObject(1, "0 rue du oui2");
         verify(st).setObject(2, "nouveau@entreprise.fr");
         verify(st).setInt(3, 2);
         verify(st).executeUpdate();
 
         // Vérifications pour Entreprise
-        verify(st2).setString(1, "Nouvelle Raison Sociale");
+        verify(st2).setString(1, "Pablo Entreprise2");
         verify(st2).setInt(2, 2);
         verify(st2).executeUpdate();
     }
