@@ -451,6 +451,37 @@ public class SeanceDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+	
+	/**
+	 *
+	 * @param date
+	 * @param photographe
+	 */
+	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe) {
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
+			PreparedStatement pstmt = connexion.prepareStatement(sql);
+			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
+			pstmt.setInt(2, photographe.getId());
+			ResultSet rs = pstmt.executeQuery();
+			if (rs.next()) {
+				String statut = rs.getString("status");
+				if (!statut.equals("CONFIRMEE")) {
+					throw new IllegalArgumentException("La séance n'est pas CONFIRMEE");
+				}
+				String sql2 = "UPDATE Seance SET status = 'TERMINEE' WHERE date = ? AND photographe = ?";
+				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);
+			pstmt2.setTimestamp(1, java.sql.Timestamp.valueOf(date));
+				pstmt2.setInt(2, photographe.getId());
+				pstmt2.executeUpdate();
+			}
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD", e);
+		}
+	}
 
 	/**
 	 * Vérifie si un photographe est disponible à une date et heure données, en tenant compte de la durée de la séance.

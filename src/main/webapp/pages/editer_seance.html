@@ -6,6 +6,40 @@
  <script src="../scripts/navbar.js"></script>
 </head>
 
+<style>
+.statut-planifiee {
+  background-color: #C4C4C4;
+  color: #525252;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-confirmee {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-terminee {
+  background-color: #8282FF;
+  color: #20206B;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-annulee {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+</style>
+
 
 <body onload="loadSeances('/JEE/api/seances/listerParPersonneEntreprise'); chargerSpecialites(); chargerPhotographes(); chargerClients();">
 <div id="navbar"></div>
@@ -53,6 +87,25 @@
 	</div>
 
 <script>
+const statuts = {
+		  PLANIFIEE: {
+		    texte_label: "Planifiée",
+		    label: "statut-planifiee"
+		  },
+		  CONFIRMEE: {
+		    texte_label: "Confirmée",
+		    label: "statut-confirmee"
+		  },
+		  TERMINEE: {
+		    texte_label: "Terminée",
+		    label: "statut-terminee"
+		  },
+		  ANNULEE: {
+		    texte_label: "Annulée",
+		    label: "statut-annulee"
+		  }
+		};
+
 function loadSeances(url) {
 	fetch(url)
 	.then(response => response.json())
@@ -98,8 +151,12 @@ var liste_seance = document.getElementById("liste_seance");
 		var td_type = document.createElement("td");
 		td_type.append(seance.type);
 		
+		statut = seance.statut
+		
 		var td_statut = document.createElement("td");
-		td_statut.append(seance.statut);
+        var statut_text = statuts[statut].texte_label;
+        var statut_class = statuts[statut].label;
+        td_statut.innerHTML = "<span class='" + statut_class + "'>" + statut_text + "</span>";
 		
 		var td_nomphotographe = document.createElement("td");
 		td_nomphotographe.append(seance.photographeAssigne.nom);
@@ -255,7 +312,7 @@ function chargerSpecialitesPhotographe() {
 
 function preRemplirFormulaire(data) {
 	
-	 // Afficher le formulaire
+	// Pour afficher le formulaire uniquement après avoir appuyé sur le bouton Modifier
     document.querySelector(".form").style.display = "block";
 
 	document.getElementById("idPhotographeActuel").value = data.photographeId;
