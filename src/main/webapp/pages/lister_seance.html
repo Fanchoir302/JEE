@@ -4,7 +4,60 @@
 <link rel="stylesheet" href="../styles/style.css">
 <script src="../scripts/navbar.js"></script>
 
+<style>
+.statut-planifiee {
+  background-color: #C4C4C4;
+  color: #525252;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-confirmee {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-terminee {
+  background-color: #8282FF;
+  color: #20206B;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-annulee {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+</style>
+
 <script>
+const statuts = {
+		  PLANIFIEE: {
+		    texte_label: "Planifiée",
+		    label: "statut-planifiee"
+		  },
+		  CONFIRMEE: {
+		    texte_label: "Confirmée",
+		    label: "statut-confirmee"
+		  },
+		  TERMINEE: {
+		    texte_label: "Terminée",
+		    label: "statut-terminee"
+		  },
+		  ANNULEE: {
+		    texte_label: "Annulée",
+		    label: "statut-annulee"
+		  }
+		};
+
 function loadSeances(url) {
 	fetch(url)
 	.then(response => response.json())
@@ -65,8 +118,14 @@ function process(seances) {
 		} else {
 			td_client.append("-");
 		}
+
+		statut = seance.statut
+
 		var td_statut = document.createElement("td");
-		td_statut.append(seance.statut);
+        var statut_text = statuts[statut].texte_label;
+        var statut_class = statuts[statut].label;
+        td_statut.innerHTML = "<span class='" + statut_class + "'>" + statut_text + "</span>";
+
 		tr.appendChild(td_date);
 		tr.appendChild(td_duree);
 		tr.appendChild(td_lieu);
