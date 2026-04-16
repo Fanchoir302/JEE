@@ -13,6 +13,8 @@
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
  
   </properties>
+  
+  
     
   <dependencies>
     
@@ -110,6 +112,8 @@
         <version>5.5.0</version>
         <scope>test</scope>
     </dependency>
+    
+    
 
     <!-- Pour la facture PDF -->
     <dependency>
@@ -131,6 +135,33 @@
                 <failOnMissingWebXml>false</failOnMissingWebXml>
             </configuration>
         </plugin>
+        
+        <plugin><!-- pour generer un truc joli pour le code coverage des tests avec maven-->
+		    <groupId>org.apache.maven.plugins</groupId>
+		    <artifactId>maven-surefire-report-plugin</artifactId>
+		    <version>3.2.5</version> 
+		</plugin>
+		
+		<!-- pour le code coverage-->
+		<plugin>
+		    <groupId>org.jacoco</groupId>
+		    <artifactId>jacoco-maven-plugin</artifactId>
+		    <version>0.8.12</version>
+		    <executions>
+		        <execution>
+		            <goals>
+		                <goal>prepare-agent</goal>
+		            </goals>
+		        </execution>
+		        <execution>
+		            <id>report</id>
+		            <phase>test</phase>
+		            <goals>
+		                <goal>report</goal>
+		            </goals>
+		        </execution>
+		    </executions>
+		</plugin>
     </plugins>
 </build>
 
