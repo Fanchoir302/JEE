@@ -2,8 +2,11 @@
 <head>
 <meta charset="UTF-8">
 <link rel="stylesheet" href="../styles/style.css">
-<script src="../scripts/navbar.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="../scripts/notifications.js"></script>
+<script src="../scripts/navbar.js"></script>
 
 <style>
 
@@ -132,13 +135,7 @@ function togglePhotographe(id) {
     })
     .then(response => response.text())
     .then(message => {
-    	Toastify({
-    		  text: message,
-    		  duration: 3000,
-    		  gravity: "top",
-    		  position: "right",
-    		  backgroundColor: "#4CAF50"
-    		}).showToast();
+    	notify(message, "success");
         loadPhotographes('/JEE/api/photographes/lister');
     })
     .catch(error => alert("Erreur : " + error));
@@ -147,7 +144,6 @@ function togglePhotographe(id) {
 
 </head>
 
-<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
 <body onload="loadPhotographes('/JEE/api/photographes/lister')">
 <div id="navbar"></div>
 
