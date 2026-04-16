@@ -4,7 +4,6 @@
 		<link rel="stylesheet" href="../styles/style.css">
 		<script src="../scripts/navbar.js"></script>
 	</head>
-	
 	<body onload="loadClients('/JEE/api/clients/lister')">
 		<div id="navbar"></div>
 	
@@ -177,17 +176,43 @@
 			        });
 			}
 			document.getElementById("editForm").addEventListener("submit", function (e) {
+		        e.preventDefault();
 
 			    const id = document.getElementById("idClient").value;
 
 			    if (!id) {
-			        e.preventDefault();
 			        alert("Veuillez sélectionner un client.");
 			        return;
 			    }
 
 			    console.log("/JEE/api/clients/edit/" + encodeURIComponent(id));
-			    this.action = "/JEE/api/clients/edit/" + encodeURIComponent(id);
+			    //this.action = "/JEE/api/clients/edit/" + encodeURIComponent(id);
+		        
+		        var form = document.getElementById("editForm");
+		        var formData = new FormData(form);
+		        var params = new URLSearchParams(formData);
+		        
+		        fetch("/JEE/api/clients/edit/" + encodeURIComponent(id), {
+		            method: 'POST',
+		            body: params,
+		            headers: {
+		                'Content-Type': 'application/x-www-form-urlencoded'
+		            }
+		        })
+		        .then(response => {
+		            if (!response.ok) {
+		                throw new Error("Erreur lors de l'édition");
+		            }
+		            return response.text();
+		        })
+		        .then(message => {
+		            alert(message);
+		            form.reset();
+		            loadClients('/JEE/api/clients/lister');
+		        })
+		        .catch(error => {
+		            alert(error);
+		        });
 			});
 		</script>
 	
