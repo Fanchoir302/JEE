@@ -1,7 +1,16 @@
 # JEE
+LA BRANCHE MAIN EST LA PLUS A JOUR !
 
 - JDK 21
 - Tomcat 10
+  
+Equipe :
+- AUBRY Chloé
+- BIHET Lucie
+- BRULE Quentin
+- JOURDIN Clem
+- ROUCHOUZE Hélène
+
 
 
 ## Executable
