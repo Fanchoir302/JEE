@@ -3,26 +3,6 @@ package DAO;
 import java.sql.*;
 import java.util.ArrayList;
 
-
-/** 
- * @swagger
- * components:
- *   schemas:
- *     SpecialiteDAO:
- *       type: object
- *       description: Data Access Object pour la gestion des specialites en base de donnees
- *       operations:
- *         estSpecialiste:
- *           description: Verifie si un photographe a une specialite donnee
- *         ajouterSpecialite:
- *           description: Ajoute une specialite a un photographe
- *         supprimerSpecialite:
- *           description: Supprime une specialite d'un photographe
- *         listerSpecialites:
- *           description: Recupere les specialites d'un photographe
- *         listerToutesSpecialites:
- *           description: Recupere la liste de toutes les specialites disponibles
- */
 public class SpecialiteDAO {
     
     public static Boolean estSpecialiste(Integer idPhotographe, String specialite) {
@@ -41,7 +21,6 @@ public class SpecialiteDAO {
         }
     }
 
-
     public static void ajouterSpecialite(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
@@ -57,7 +36,6 @@ public class SpecialiteDAO {
         }
     }
 
-
     public static void supprimerSpecialite(Integer idPhotographe, String specialite) {
         try {
             Connection connexion = GestionnaireBDD.getConnection();
@@ -72,7 +50,6 @@ public class SpecialiteDAO {
             throw new RuntimeException("Erreur BDD", e);
         }
     }
-
 
     public static ArrayList<String> listerSpecialites(Integer idPhotographe) {
         try {
@@ -93,7 +70,8 @@ public class SpecialiteDAO {
         }
     }
     
-
+    
+    
     public static ArrayList<String> listerToutesSpecialites() {
         try {
             Connection connexion = GestionnaireBDD.getConnection();

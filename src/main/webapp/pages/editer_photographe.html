@@ -1,6 +1,8 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <!-- CSS Select2 -->
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
@@ -10,19 +12,6 @@
 
 <!-- JS Select2 -->
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-
-<style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
-table {
-  border-collapse: collapse;
-}
-div {
-margin-top: 10px;}
-</style>
-
 
 <script>
     $(document).ready(function() {
@@ -36,13 +25,16 @@ margin-top: 10px;}
 
 
 <body onload="loadPhotographes('/JEE/api/photographes/lister'); chargerSpecialites('/JEE/api/photographes/getSpecialites');">
-
+<div id="navbar"></div>
 
 <h1>Sélectionnez un photographe à modifier : </h1>
 
-<div id="liste_photographe"></div>
+<div id="liste_photographe"></div> 
 
 
+    
+    <div id="formulaire" style="display:none;">
+    
     <h1>Modifier les informations d'un photographe</h1>
  	<form id="editForm" action="" method="POST">
 
@@ -59,7 +51,7 @@ margin-top: 10px;}
 
     		<input type="submit"/>
     	</form>
-</div>
+
 <script>
 function loadPhotographes(url) {
 	fetch(url)
@@ -115,6 +107,10 @@ function process(photographes) {
             console.log("Je modifie " + this.id);
             document.getElementById("idPhotographe").value = this.id; // Nécessaire pour le post après
             chargerPhotographe(this.id);
+            
+         	// Pour afficher le formulaire uniquement après avoir appuyé sur le bouton Modifier
+            document.getElementById("formulaire").style.display = "block";
+
         };
 
         td_action.appendChild(btn_modifier);
@@ -169,16 +165,43 @@ function processSpecialites(specialites) {
 }
 
 document.getElementById("editForm").addEventListener("submit", function (e) {
+	e.preventDefault();
 
     const id = document.getElementById("idPhotographe").value;
 
     if (!id) {
-        e.preventDefault();
         alert("Veuillez sélectionner un photographe.");
         return;
     }
 
-    this.action = "/JEE/api/photographes/edit/" + encodeURIComponent(id);
+    //this.action = "/JEE/api/photographes/edit/" + encodeURIComponent(id);
+    
+    var form = document.getElementById("editForm");
+    var formData = new FormData(form);
+    var params = new URLSearchParams(formData);
+    
+    fetch("/JEE/api/photographes/edit/" + encodeURIComponent(id), {
+        method: 'POST',
+        body: params,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Erreur lors de l'édition");
+        }
+        return response.text();
+    })
+    .then(message => {
+        alert(message);
+        form.reset();
+        $('#specialite').val(null).trigger('change');
+        loadPhotographes('/JEE/api/photographes/lister');
+    })
+    .catch(error => {
+        alert(error);
+    });
 });
 
 

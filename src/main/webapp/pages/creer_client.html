@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+    <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="../styles/style.css">
+    <script src="../scripts/navbar.js"></script>
+    </head>
+<body>
+	<div id="navbar"></div>
+    <!--
+    private LocalDateTime dateSeance; //heure sans fuseau horaire
+	private int dureeEnMinutes;
+	private String lieu;
+	private Photographe photographeAssigne;
+	private Client clientAssigne;
+	private String type;
+	private Statuts statut; est au depart planifiee 
+	private int id; est auto-incremente dans la bdd
+    -->
+
+    <h1>Creation d'un client</h1>
+
+    <form id="clientCreerForm" action="" method="POST">
+
+        <label for="type">Quel type de client etes vous ?</label>
+        <select id="type" name="type"  onchange="info()"required>
+            <option value="">-- Sélectionner le type de client --</option>
+            <option value="personne">Personne</option>
+            <option value="entreprise">Entreprise</option>
+        </select> <br><br>
+
+
+        <div id="zonePersonne" style="display:none;">
+            <label>Votre adresse email</label>
+            <input type="email" id="emailPersonne" name="email"/><br>
+
+            <label>Votre adresse postale</label>
+            <input type="text" id="adressePersonne" name="adresse"/><br>
+
+            <label>Votre nom</label>
+            <input type="text" id="nom" name="nom"/><br>
+        
+            <label>Votre prénom</label>
+            <input type="text" id="prenom" name="prenom"/><br>
+        </div>
+        
+        <div id="zoneEntreprise" style="display:none;">
+            <label>L'adresse email de l'entreprise </label>
+            <input type="email" id="emailEntreprise" name="emailEntreprise"/><br>
+
+            <label>Votre adresse postale</label>
+            <input type="text" id="adresseEntreprise" name="adresseEntreprise"/><br>
+
+            <label>La raison sociale de l'entreprise</label>
+            <input type="text" id="raisonSociale" name="raisonSociale"/><br>
+        </div>
+
+
+        <input type="submit" value="Créer le compte">
+        <!-- pour pouvoir afficher une erreur sans faire crash le serveur-->
+        <div id="formError" style="color: red; display: none; margin-top: 10px;"></div>
+    </form>
+
+    <script>
+       
+            function info() {
+                const typeSelect = document.getElementById("type");
+                const selectedType = typeSelect.value;
+                const zonePersonne = document.getElementById("zonePersonne");
+                const zoneEntreprise = document.getElementById("zoneEntreprise");
+    
+                if (selectedType === "personne") {
+                    zonePersonne.style.display = "block";
+                    zoneEntreprise.style.display = "none";
+                } else if (selectedType === "entreprise") {
+                    zonePersonne.style.display = "none";
+                    zoneEntreprise.style.display = "block";
+                } else {
+                    zonePersonne.style.display = "none";
+                    zoneEntreprise.style.display = "none";
+                }
+            }
+
+
+        document.getElementById("type").addEventListener("change", info);
+
+        //pour gerer un peu les erreurs au cas ou yen ai mais actuellement je vois pas quelle erreur pourrait apparaitre
+        document.getElementById("clientCreerForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            envoyerFormulaireClient();
+        });
+
+        function afficherErreur(message) {
+            const errorDiv = document.getElementById("formError");
+            errorDiv.textContent = message;
+            errorDiv.style.display = "block";
+        }
+
+        function resetErreur() {
+            const errorDiv = document.getElementById("formError");
+            errorDiv.textContent = "";
+            errorDiv.style.display = "none";
+        }
+
+        function envoyerFormulaireClient() {
+            resetErreur();
+            const form = document.getElementById("clientCreerForm");
+            const formData = new URLSearchParams(new FormData(form));
+
+            fetch("/JEE/api/clients/creer", {
+                method: "POST",
+                headers: {
+                    "Accept": "text/plain"
+                },
+                body: formData
+            })
+            .then(response => {
+                return response.text().then(text => {
+                    if (!response.ok) {
+                        //le cas ou ya une erreur (mais le controller actuellemnt peut pas en renovyer ?)
+                        throw new Error(text || `Erreur ${response.status}`);
+                    }
+                    return text;
+                });
+            })
+            .then(message => {
+                
+                alert(message || "Votre identité a bien été prise en compte.");
+                form.reset();
+                document.getElementById("type").value = "";
+                info();
+                //const selectSpe = document.getElementById("type");
+                //selectSpe.innerHTML = "";
+            })
+            .catch(error => {
+                console.error("Erreur lors de l'envoi du formulaire :", error);
+                afficherErreur(error.message || "Une erreur est survenue.");
+            });
+        }
+    </script>
+</body>
+
+</html>

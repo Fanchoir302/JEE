@@ -1,75 +1,20 @@
 package entity;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
 
-/** 
- * @swagger
- * components:
- *   schemas:
- *     Seance:
- *       type: object
- *       description: Seance de photographie avec tous les details d'une reservation
- *       required:
- *         - dateSeance
- *         - dureeEnMinutes
- *         - lieu
- *         - type
- *       properties:
- *         id:
- *           type: integer
- *           description: Identifiant unique de la seance (auto-incremente)
- *           example: 1
- *         dateSeance:
- *           type: string
- *           format: date-time
- *           description: Date et heure de debut de la seance (sans fuseau horaire)
- *           example: "2025-12-15T14:30:00"
- *         dureeEnMinutes:
- *           type: integer
- *           description: Duree de la seance en minutes (doit etre positive)
- *           example: 120
- *         lieu:
- *           type: string
- *           description: Lieu ou se deroule la seance
- *           example: "Studio Paris 16"
- *         type:
- *           type: string
- *           description: Type de seance (reportage, mariage, fete, famille, etc.)
- *           example: "mariage"
- *         statut:
- *           type: string
- *           enum: ["PLANIFIEE", "CONFIRMEE", "TERMINEE", "ANNULEE"]
- *           description: Statut actuel de la seance (PLANIFIEE par defaut)
- *           example: "PLANIFIEE"
- *         photographeAssigne:
- *           type: object
- *           description: Photographe assigne a la seance avec tous ses details
- *           $ref: "#/components/schemas/Photographe"
- *         clientAssigne:
- *           type: object
- *           description: Client ayant reserve la seance (Personne ou Entreprise)
- *           $ref: "#/components/schemas/Client"
- *       example:
- *         id: 1
- *         dateSeance: "2025-12-15T14:30:00"
- *         dureeEnMinutes: 120
- *         lieu: "Studio Paris 16"
- *         type: "mariage"
- *         statut: "PLANIFIEE"
- *         photographeAssigne:
- *           id: 3
- *           nom: "Ratatouille"
- *           email: "remy@parisgourmet.photo"
- *           estActif: true
- *           specialites: ["culinaire"]
- *         clientAssigne:
- *           id: 5
- *           email: "stephanie2monaco@enssat.fr"
- *           adressePostale: "9 rue Enssat 22300 Lannion"
- */
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
+
 public class Seance {
-
+/*
+ * Une séance comporte une date, une heure de début, une durée, un lieu, un type de séance, un photographe, un client et a un statut (PLANIFIEE, CONFIRMEE, TERMINEE, ANNULEE)
+ * j'ai fusionne heure de debut et date en un type datetime qui donne la date et l'heure de debut, car le type datetime est beaucoup plus flexible que le type date notamment
+ */
 	
 	private LocalDateTime dateSeance; //heure sans fuseau horaire
 	private int dureeEnMinutes;
@@ -78,26 +23,15 @@ public class Seance {
 	private Client clientAssigne;
 	private String type;
 	private Statuts statut;
+	private BigDecimal prix;
 	
 	
-	//quand on cree une seance, on ne choisit pas son statut, elle est d'offfice PLANIFIEE
+	//quand on cree une seance, on ne choisit pas son statut, elle est d'office PLANIFIEE
 	//(logique de pas creer une seance terminee ou annulee) et il est necessaire d'attendre une confirmation pour la rendre CONFIRMEE
 	
 	//prend tous les parametres
-	/**
-	 * Constructeur complet de la classe Seance.
-	 * Crée une séance avec tous les paramètres. Le statut est automatiquement défini à PLANIFIEE.
-	 * Vérifie que la durée est positive et que la date n'est pas dans le passé.
-	 * 
-	 * @param dateSeance la date et heure de début de la séance
-	 * @param dureeEnMinutes la durée de la séance en minutes
-	 * @param lieu le lieu de la séance
-	 * @param photographeAssigne le photographe assigné à la séance
-	 * @param clientAssigne le client de la séance
-	 * @param type le type de la séance
-	 */
 	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
-			Client clientAssigne, String type) {
+			Client clientAssigne, String type, BigDecimal prix) {
 		
 		if(dureeEnMinutes <=0) {//du bon sens
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
@@ -110,26 +44,15 @@ public class Seance {
 			this.clientAssigne = clientAssigne;
 			this.type = type;
 			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
 	
 	
 	//si on sait pas encore qui est le client de la seance mais on connait tout le reste
-	/**
-	 * Constructeur de la classe Seance sans client assigné.
-	 * Crée une séance sans client. Le statut est automatiquement défini à PLANIFIEE.
-	 * Vérifie que la durée est positive et que la date n'est pas dans le passé.
-	 * 
-	 * @param dateSeance la date et heure de début de la séance
-	 * @param dureeEnMinutes la durée de la séance en minutes
-	 * @param lieu le lieu de la séance
-	 * @param photographeAssigne le photographe assigné à la séance
-	 * @param type le type de la séance
-	 * @param statut le statut de la séance (paramètre ignoré, toujours PLANIFIEE)
-	 */
 	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
-			String type, Statuts statut) {
+			String type, BigDecimal prix) {
 		if(dureeEnMinutes <=0) {//du bon sens
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
@@ -139,24 +62,15 @@ public class Seance {
 			this.lieu = lieu;
 			this.photographeAssigne = photographeAssigne;
 			this.type = type;
-			this.statut = statut;
+			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
 
 
 	//pas de client ni de photographe assigne a la seance
-	/**
-	 * Constructeur de base de la classe Seance.
-	 * Crée une séance minimale sans client ni photographe assignés. Le statut est automatiquement défini à PLANIFIEE.
-	 * Vérifie que la durée est positive et que la date n'est pas dans le passé.
-	 * 
-	 * @param dateSeance la date et heure de début de la séance
-	 * @param dureeEnMinutes la durée de la séance en minutes
-	 * @param lieu le lieu de la séance
-	 * @param type le type de la séance
-	 */
-	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, String type) {
+	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, String type, BigDecimal prix) {
 		if(dureeEnMinutes <=0) {
 			System.err.println("Impossible de créer un séance avec une durée négative ou nulle");
 		}
@@ -166,6 +80,7 @@ public class Seance {
 			this.lieu = lieu;
 			this.type = type;
 			this.statut = Statuts.PLANIFIEE;
+			this.prix = prix;
 		}
 	}
 
@@ -180,29 +95,6 @@ public class Seance {
 		this.dateSeance=dateSeance;
 	}
 
-	/**
-	 * Retourne l'ID de la séance.
-	 * 
-	 * @return l'ID de la séance
-	 */
-	public int getId() {
-		return id;
-	}
-
-	/**
-	 * Définit l'ID de la séance.
-	 * 
-	 * @param id l'ID de la séance
-	 */
-	public void setId(int id) {
-		this.id = id;
-	}
-
-	/**
-	 * Retourne la durée de la séance en minutes.
-	 * 
-	 * @return la durée de la séance en minutes
-	 */
 	public int getdureeEnMinutes() {
 		return dureeEnMinutes;
 	}
@@ -218,38 +110,18 @@ public class Seance {
 		
 	}
 
-	/**
-	 * Retourne le lieu de la séance.
-	 * 
-	 * @return le lieu de la séance
-	 */
 	public String getLieu() {
 		return lieu;
 	}
 
-	/**
-	 * Définit le lieu de la séance.
-	 * 
-	 * @param lieu le lieu de la séance
-	 */
 	public void setLieu(String lieu) {
 		this.lieu = lieu;
 	}
 
-	/**
-	 * Retourne le photographe assigné à la séance.
-	 * 
-	 * @return le photographe assigné à la séance
-	 */
 	public Photographe getPhotographeAssigne() {
 		return photographeAssigne;
 	}
 
-	/**
-	 * Définit le photographe assigné à la séance.
-	 * 
-	 * @param photographeAssigne le photographe assigné à la séance
-	 */
 	public void setPhotographeAssigne(Photographe photographeAssigne) {
 		this.photographeAssigne = photographeAssigne;
 
@@ -263,61 +135,26 @@ public class Seance {
 		}*/
 	}
 
-	/**
-	 * Retourne le client assigné à la séance.
-	 * 
-	 * @return le client assigné à la séance
-	 */
 	public Client getClientAssigne() {
 		return clientAssigne;
 	}
 
-	/**
-	 * Définit le client assigné à la séance.
-	 * 
-	 * @param clientAssigne le client assigné à la séance
-	 */
 	public void setClientAssigne(Client clientAssigne) {
 		this.clientAssigne = clientAssigne;
 	}
 
-	/**
-	 * Retourne le type de la séance.
-	 * 
-	 * @return le type de la séance
-	 */
 	public String getType() {
 		return type;
 	}
 
-	/**
-	 * Définit le type de la séance.
-	 * 
-	 * @param type le type de la séance
-	 */
 	public void setType(String type) {
 		this.type = type;
 	}
 
-	/**
-	 * Retourne le statut de la séance.
-	 * 
-	 * @return le statut de la séance
-	 */
 	public Statuts getStatut() {
 		return statut;
 	}
 
-	/**
-	 * Définit le statut de la séance.
-	 * Fonctionnalité de changement de statut, en tenant compte des règles suivantes : 
-	 * - Une séance PLANIFIEE peut être CONFIRMEE ou ANNULEE.  
-	 * - Une séance CONFIRMEE peut être TERMINEE ou ANNULEE.  
-	 * - Une séance TERMINEE ou ANNULEE ne peut plus être modifiée. 
-	 * - Une séance ne peut être terminée que si sa date est passée.
-	 * 
-	 * @param statut le nouveau statut de la séance
-	 */
 	public void setStatut(Statuts statut) {
 		/*
 		 * Fonctionnalité de changement de statut, en tenant compte des règles suivantes : 
@@ -364,30 +201,24 @@ public class Seance {
 			
 		
 	}
-
-
-
-
-	/**
-	 * Retourne une représentation sous forme de chaîne de caractères de la séance.
-	 * 
-	 * @return une chaîne décrivant la séance avec tous ses attributs
-	 */
-	@Override
-	public String toString() {
-		return "Seance [dateSeance=" + dateSeance + ", dureeEnMinutes=" + dureeEnMinutes + ", lieu=" + lieu
-				+ ", photographeAssigne=" + photographeAssigne + ", clientAssigne=" + clientAssigne + ", type=" + type
-				+ ", statut=" + statut + "]";
+	
+	public BigDecimal getPrix() {
+		return this.prix;
 	}
 
 
 
 
-	/**
-	 * Calcule le code de hachage de la séance basé sur tous ses attributs.
-	 * 
-	 * @return le code de hachage de la séance
-	 */
+	@Override
+	public String toString() {
+		return "Seance [dateSeance=" + dateSeance + ", dureeEnMinutes=" + dureeEnMinutes + ", lieu=" + lieu
+				+ ", photographeAssigne=" + photographeAssigne + ", clientAssigne=" + clientAssigne + ", type=" + type
+				+ ", statut=" + statut + ", prix=" + prix + "]";
+	}
+
+
+
+
 	@Override
 	public int hashCode() {
 		return Objects.hash(clientAssigne, dateSeance, dureeEnMinutes, lieu, photographeAssigne, statut, type);
@@ -396,13 +227,6 @@ public class Seance {
 
 
 
-	/**
-	 * Compare cette séance avec un autre objet pour l'égalité.
-	 * Deux séances sont égales si tous leurs attributs sont identiques.
-	 * 
-	 * @param obj l'objet à comparer avec cette séance
-	 * @return true si les objets sont égaux, false sinon
-	 */
 	@Override
 	public boolean equals(Object obj) {
 		if (this == obj)
@@ -419,8 +243,74 @@ public class Seance {
 	}
 	
 	
+	public String toHtml() {
+		try {
+			InputStream is = getClass().getClassLoader().getResourceAsStream("pages/facture.html");
+			
+			if (is == null) {
+				throw new RuntimeException("Fichier HTML patron de facture introuvable");
+			}
+			
+			String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+			String client = "";
+			if (clientAssigne instanceof Personne) {
+				client = ((Personne) clientAssigne).getPrenom() + " " + ((Personne) clientAssigne).getNom();
+			}
+			else if (clientAssigne instanceof Entreprise) {
+				client = ((Entreprise) clientAssigne).getRaisonSociale();
+			}
+			else {
+				System.err.println("Type de client non supporté");
+			}
+			DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm");
+			String dateFormatee = dateSeance.format(formatter);
+			
+			html = html.replace("{{photographe_nom}}", photographeAssigne.getNom());
+			html = html.replace("{{photographe_email}}", photographeAssigne.getEmail());
+
+			html = html.replace("{{client_nom}}", client);
+			html = html.replace("{{client_adresse}}", clientAssigne.getAdressePostale());
+			html = html.replace("{{client_email}}", clientAssigne.getEmail());
+
+			html = html.replace("{{date}}", dateFormatee);
+			html = html.replace("{{lieu}}", lieu);
+
+			html = html.replace("{{type}}", type);
+			html = html.replace("{{duree}}", String.valueOf(dureeEnMinutes));
+			html = html.replace("{{prix}}", prix.toString());
+
+			return html;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return """
+					<html>
+						<body>
+							<h1>Erreur lors de la génération de la facture</h1>
+							<p>Impossible de générer la facture pour cette séance.</p>
+						</body>
+					</html>
+					""";
+		}
+	}
 	
 	
-	
-	
+	public byte[] generatePdfBytes() {
+		if (!Statuts.TERMINEE.equals(this.statut)) {
+			throw new RuntimeException("Impossible de générer une facture pour une séance qui n'est pas terminée");
+		}
+		
+		try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+			String html = toHtml();
+			PdfRendererBuilder builder = new PdfRendererBuilder();
+	        builder.withHtmlContent(html, null);
+	        builder.toStream(os);
+	        builder.run();
+
+	        return os.toByteArray();
+		}
+		catch (Exception e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur avec la génération du PDF");
+		}
+	}
 }

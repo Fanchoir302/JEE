@@ -1,0 +1,257 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
+
+<style>
+
+button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+.btn-planifier {
+  background-color: #666666;
+  color: white;
+}
+
+.btn-planifier:hover {
+  background-color: #808080;
+}
+
+.btn-confirmer {
+  background-color: #4CAF50;
+  color: white;
+}
+
+.btn-confirmer:hover {
+  background-color: #45a049;
+}
+
+.btn-terminer {
+  background-color: #25257A;
+  color: white;
+}
+
+.btn-terminer:hover {
+  background-color: #3636B5;
+}
+
+.btn-annuler {
+  background-color: #f44336;
+  color: white;
+}
+
+.btn-annuler:hover {
+  background-color: #da190b;
+}
+
+.statut-planifiee {
+  background-color: #C4C4C4;
+  color: #525252;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-confirmee {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-terminee {
+  background-color: #8282FF;
+  color: #20206B;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-annulee {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+</style>
+
+<script>
+function fct_confirmer(date, photographeId) {
+	fetch('/JEE/api/seances/changerStatutSeanceConfirmee/'
+		    + encodeURIComponent(date)
+		    + '/'
+		    + photographeId, {
+	    method: 'POST'
+	})
+    .then(response => response.text())
+    .then(message => {
+        alert(message);
+        loadSeances('/JEE/api/seances/lister');
+    })
+    .catch(error => alert("Erreur : " + error));
+}
+
+function fct_terminer(date, photographeId) {
+	fetch('/JEE/api/seances/changerStatutSeanceTerminee/'
+		    + encodeURIComponent(date)
+		    + '/'
+		    + photographeId, {
+	    method: 'POST'
+	})
+    .then(response => response.text())
+    .then(message => {
+        alert(message);
+        loadSeances('/JEE/api/seances/lister');
+    })
+    .catch(error => alert("Erreur : " + error));
+}
+
+function fct_annuler(date, photographeId) {
+	fetch('/JEE/api/seances/changerStatutSeanceAnnulee/'
+		    + encodeURIComponent(date)
+		    + '/'
+		    + photographeId, {
+	    method: 'POST'
+	})
+    .then(response => response.text())
+    .then(message => {
+        alert(message);
+        loadSeances('/JEE/api/seances/lister');
+    })
+    .catch(error => alert("Erreur : " + error));
+}
+
+const statuts = {
+	  PLANIFIEE: {
+		texte_btn: "Planifier",
+	    btn: "btn-planifier",
+	    texte_label: "Planifiée",
+	    label: "statut-planifiee",
+	    actions_possibles: ["CONFIRMEE", "ANNULEE"]
+	  },
+	  CONFIRMEE: {
+		texte_btn: "Confirmer",
+	    btn: "btn-confirmer",
+	    texte_label: "Confirmée",
+	    label: "statut-confirmee",
+	    actions_possibles: ["TERMINEE", "ANNULEE"],
+	    fonction: fct_confirmer
+	  },
+	  TERMINEE: {
+		texte_btn: "Terminer",
+	    btn: "btn-terminer",
+	    texte_label: "Terminée",
+	    label: "statut-terminee",
+	    actions_possibles: [],
+	    fonction: fct_terminer
+	  },
+	  ANNULEE: {
+		texte_btn: "Annuler",
+	    btn: "btn-annuler",
+	    texte_label: "Annulée",
+	    label: "statut-annulee",
+	    actions_possibles: [],
+	    fonction: fct_annuler
+	  }
+	};
+
+function loadSeances(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(seances) {
+	var liste_seance = document.getElementById("liste_seance");
+	
+	if (liste_seance.hasChildNodes()) {
+		liste_seance.removeChild(liste_seance.firstChild);
+	}
+	
+	var table = document.createElement("table");
+	
+	// Créer les en-têtes
+	var thead = document.createElement("thead");
+	var tr_header = document.createElement("tr");
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut", "Action"];
+	for (var header of headers) {
+		var th = document.createElement("th");
+		th.append(header);
+		tr_header.appendChild(th);
+	}
+	thead.appendChild(tr_header);
+	table.appendChild(thead);
+	
+	console.log(seances);
+	for (var seance of seances) {
+		console.log(seance);
+		var tr = document.createElement("tr");
+		var td_date = document.createElement("td");
+		td_date.append(seance.dateSeance);
+		var td_duree = document.createElement("td");
+		td_duree.append(seance.dureeEnMinutes);
+		var td_lieu = document.createElement("td");
+		td_lieu.append(seance.lieu);
+		var td_type = document.createElement("td");
+		td_type.append(seance.type);
+		
+		statut = seance.statut
+		
+		var td_statut = document.createElement("td");
+        var statut_text = statuts[statut].texte_label;
+        var statut_class = statuts[statut].label;
+        td_statut.innerHTML = "<span class='" + statut_class + "'>" + statut_text + "</span>";
+        
+        var td_actions = document.createElement("td");
+        for (let action of statuts[statut].actions_possibles) {
+            var button = document.createElement("button");
+            button.append(statuts[action].texte_btn);
+            button.classList.add(statuts[action].btn);
+            button.setAttribute("date", seance.dateSeance)
+            button.setAttribute("photographeId", seance.photographeAssigne.id)
+            button.setAttribute("dateEtPhotographeId", seance.dateSeance + seance.photographeAssigne.id)
+            
+            button.onclick = function () {
+	            const date = this.getAttribute("date");
+	            const photographeId = this.getAttribute("photographeId");
+	            const dateISO = date.replace(" ", "T");
+                statuts[action].fonction(dateISO, photographeId);
+	        };
+	        td_actions.appendChild(button);
+        }
+		
+		tr.appendChild(td_date);
+		tr.appendChild(td_duree);
+		tr.appendChild(td_lieu);
+		tr.appendChild(td_type);
+		tr.appendChild(td_statut);
+		tr.appendChild(td_actions);
+		table.appendChild(tr);
+	}
+	
+	liste_seance.appendChild(table);
+}
+</script>
+
+</head>
+
+
+<body onload="loadSeances('/JEE/api/seances/lister')">
+<div id="navbar"></div>
+
+<h1>Liste des séances</h1>
+
+<div id="liste_seance"></div>
+
+</body>
+</html>

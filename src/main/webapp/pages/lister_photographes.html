@@ -1,17 +1,25 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
 
 <style>
-table, th, td {
-  border: 1px solid;
-  padding:5px;
+.statut-actif {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
 }
-table {
-  border-collapse: collapse;
+
+.statut-inactif {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
 }
-div {
-margin-top: 10px;}
 </style>
 
 <script>
@@ -34,7 +42,7 @@ function process(photographes) {
     // Créer les en-têtes
     var thead = document.createElement("thead");
     var tr_header = document.createElement("tr");
-    var headers = ["ID", "Nom", "Email", "Spécialités"];
+    var headers = ["ID", "Nom", "Email", "Spécialités", "Statut"];
     for (var header of headers) {
         var th = document.createElement("th");
         th.append(header);
@@ -60,10 +68,16 @@ function process(photographes) {
         var td_specialites = document.createElement("td");
         td_specialites.append(photographe.specialites);
         
+        var td_statut = document.createElement("td");
+        var statut_text = photographe.estActif ? "Actif" : "Inactif";
+        var statut_class = photographe.estActif ? "statut-actif" : "statut-inactif";
+        td_statut.innerHTML = "<span class='" + statut_class + "'>" + statut_text + "</span>";
+        
         tr.appendChild(td_id);
         tr.appendChild(td_nom);
         tr.appendChild(td_email);
         tr.appendChild(td_specialites);
+        tr.appendChild(td_statut);
         
         table.appendChild(tr);
     }
@@ -76,6 +90,7 @@ function process(photographes) {
 
 
 <body onload="loadPhotographes('/JEE/api/photographes/lister')">
+<div id="navbar"></div>
 
 <h1>Liste des photographes</h1>
 

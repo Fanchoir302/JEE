@@ -1,0 +1,153 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
+
+<style>
+.statut-planifiee {
+  background-color: #C4C4C4;
+  color: #525252;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-confirmee {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-terminee {
+  background-color: #8282FF;
+  color: #20206B;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-annulee {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+</style>
+
+<script>
+const statuts = {
+		  PLANIFIEE: {
+		    texte_label: "Planifiée",
+		    label: "statut-planifiee"
+		  },
+		  CONFIRMEE: {
+		    texte_label: "Confirmée",
+		    label: "statut-confirmee"
+		  },
+		  TERMINEE: {
+		    texte_label: "Terminée",
+		    label: "statut-terminee"
+		  },
+		  ANNULEE: {
+		    texte_label: "Annulée",
+		    label: "statut-annulee"
+		  }
+		};
+
+function loadSeances(url) {
+	fetch(url)
+	.then(response => response.json())
+	.then(response => process(response))
+	.catch(error => alert("Erreur : " + error));
+}
+
+function process(seances) {
+	var liste_seance = document.getElementById("liste_seance");
+	
+	if (liste_seance.hasChildNodes()) {
+		liste_seance.removeChild(liste_seance.firstChild);
+	}
+	
+	var table = document.createElement("table");
+	
+	// Créer les en-têtes
+	var thead = document.createElement("thead");
+	var tr_header = document.createElement("tr");
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut"];
+	for (var header of headers) {
+		var th = document.createElement("th");
+		th.append(header);
+		tr_header.appendChild(th);
+	}
+	thead.appendChild(tr_header);
+	table.appendChild(thead);
+	
+	console.log(seances);
+	for (var seance of seances) {
+		console.log(seance);
+		var tr = document.createElement("tr");
+		
+		var td_date = document.createElement("td");
+		td_date.append(seance.dateSeance);
+		tr.appendChild(td_date);
+		
+		var td_duree = document.createElement("td");
+		td_duree.append(seance.dureeEnMinutes);
+		tr.appendChild(td_duree);
+		
+		var td_lieu = document.createElement("td");
+		td_lieu.append(seance.lieu);
+		tr.appendChild(td_lieu);
+		
+		var td_type = document.createElement("td");
+		td_type.append(seance.type);
+		tr.appendChild(td_type);
+		
+		statut = seance.statut
+		
+		var td_statut = document.createElement("td");
+        var statut_text = statuts[statut].texte_label;
+        var statut_class = statuts[statut].label;
+        td_statut.innerHTML = "<span class='" + statut_class + "'>" + statut_text + "</span>";
+        tr.appendChild(td_statut);
+		
+		var td_action = document.createElement("td");
+		var btn_facture = document.createElement("button");
+		btn_facture.setAttribute("data-date", seance.dateSeance);
+		btn_facture.setAttribute("data-photographe", seance.photographeAssigne.id);
+		btn_facture.textContent = "Télécharger";
+		btn_facture.onclick = function () {
+			console.log("Facture demandée");
+			
+			const date = this.dataset.date;
+		    const photographe = this.dataset.photographe;
+			const url = `/JEE/api/seances/facture?date=${encodeURIComponent(date)}&photographe=${encodeURIComponent(photographe)}`;
+			
+			window.open(url, "_blank");
+		};
+		td_action.appendChild(btn_facture);
+		tr.appendChild(td_action);
+		
+		table.appendChild(tr);
+	}
+	
+	liste_seance.appendChild(table);
+}
+</script>
+
+</head>
+
+
+<body onload="loadSeances('/JEE/api/seances/listerTerminee')">
+<div id="navbar"></div>
+
+<h1>Facture des séances</h1>
+
+<div id="liste_seance"></div>
+
+</body>
+</html>
