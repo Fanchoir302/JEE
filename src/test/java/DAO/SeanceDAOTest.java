@@ -127,7 +127,14 @@ public class SeanceDAOTest {
     }
 
     @Test
-    public void changerStatutSeanceAnnuleeDAO_updatesStatusToAnnulee() throws SQLException {
+    public void changerStatutSeanceTermineeDAO() throws SQLException {
+        
+    }
+
+
+
+    @Test
+    public void changerStatutSeanceTermineeDAO_updatesStatusToTerminee() throws SQLException {
         PreparedStatement select = mock(PreparedStatement.class);
         PreparedStatement update = mock(PreparedStatement.class);
         ResultSet result = mock(ResultSet.class);
@@ -136,18 +143,39 @@ public class SeanceDAOTest {
         when(select.executeQuery()).thenReturn(result);
         when(result.next()).thenReturn(true);
         when(result.getString("status")).thenReturn("CONFIRMEE");
-        when(co.prepareStatement("UPDATE Seance SET status = 'ANNULEE' WHERE date = ? AND photographe = ?")).thenReturn(update);
+        when(co.prepareStatement("UPDATE Seance SET status = 'TERMINEE' WHERE date = ? AND photographe = ?")).thenReturn(update);
         when(update.executeUpdate()).thenReturn(1);
 
-        Photographe photographe = new Photographe(8, "pablophoto", "pablophoto@test.fr", new ArrayList<>(), true);
-        LocalDateTime date = LocalDateTime.now().plusDays(5);
+        Photographe photographe = new Photographe(9, "pablophoto", "pablophoto@test.fr", new ArrayList<>(), true);
+        LocalDateTime date = LocalDateTime.now().plusDays(6);
 
-        SeanceDAO.changerStatutSeanceAnnuleeDAO(date, photographe, co);
+        SeanceDAO.changerStatutSeanceTermineeDAO(date, photographe, co);
 
         verify(update).setTimestamp(1, Timestamp.valueOf(date));
-        verify(update).setInt(2, 8);
+        verify(update).setInt(2, 9);
         verify(update).executeUpdate();
     }
+
+    @Test
+    public void changerStatutSeanceTermineeDAO_throwsExceptionWhenNotConfirmee() throws SQLException {
+        PreparedStatement select = mock(PreparedStatement.class);
+        ResultSet result = mock(ResultSet.class);
+
+        when(co.prepareStatement("SELECT status FROM Seance WHERE date = ? AND photographe = ?")).thenReturn(select);
+        when(select.executeQuery()).thenReturn(result);
+        when(result.next()).thenReturn(true);
+        when(result.getString("status")).thenReturn("PLANIFIEE"); // Statut incorrect
+
+        Photographe photographe = new Photographe(10, "mariephoto", "mariephoto@test.fr", new ArrayList<>(), true);
+        LocalDateTime date = LocalDateTime.now().plusDays(7);
+
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
+            SeanceDAO.changerStatutSeanceTermineeDAO(date, photographe, co);
+        });
+
+        assertEquals("La séance n'est pas CONFIRMEE", exception.getMessage());
+    }
+
 
     @Test
     public void photographeDisponibleDAO_returnsFalseWhenOverlapExists() throws SQLException {

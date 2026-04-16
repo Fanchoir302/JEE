@@ -422,7 +422,7 @@ public class PhotographeDAO {
 	}
 
 
-	public static  ArrayList<Object[]> top5PhotographeParNombreSeances(){
+	public static ArrayList<Object[]> top5PhotographeParNombreSeances(){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			return top5PhotographeParNombreSeances(connexion);
@@ -466,7 +466,7 @@ public class PhotographeDAO {
 	}
 
 
-	public static  ArrayList<Object[]> top5PhotographesParDureeCumuleeSeances(){
+	public static ArrayList<Object[]> top5PhotographesParDureeCumuleeSeances(){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
 			return top5PhotographesParDureeCumuleeSeances(connexion);

@@ -460,6 +460,17 @@ public class SeanceDAO {
 	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			changerStatutSeanceTermineeDAO(date, photographe, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
 			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
