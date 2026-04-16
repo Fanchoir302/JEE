@@ -41,7 +41,7 @@
 </style>
 
 
-<body onload="loadSeances('/JEE/api/seances/listerParPersonneEntreprise'); chargerSpecialites(); chargerPhotographes(); chargerClients();">
+<body onload="loadSeances('/JEE/api/seances/listerParPersonneEntreprise'); chargerSpecialites(); chargerPhotographesActifs(); chargerClients();">
 <div id="navbar"></div>
 
 <h1>Sélectionnez une séance à modifier : </h1>
@@ -237,9 +237,9 @@ function chargerSpecialites() {
         });
 }
 
-function chargerPhotographes() {
+function chargerPhotographesActifs() {
 
-    fetch("/JEE/api/photographes/lister" )
+    fetch("/JEE/api/photographes/listerActifs" )
         .then(response => response.json())
         .then(photographes => {                    
 
@@ -294,7 +294,7 @@ function chargerSpecialitesPhotographe() {
 
 
     // Appel API : photographes par spécialité
-    fetch("/JEE/api/seances/getPhotographesParSpecialite/" + specialite)
+    fetch("/JEE/api/seances/getPhotographesActifsParSpecialite/" + specialite)
         .then(response => response.json())
         .then(photographes => {
 
@@ -372,6 +372,8 @@ document.getElementById("editForm").addEventListener("submit", function (e) {
     .then(data => {
         if (data.success) {
             alert("Séance modifiée avec succès !");
+            loadSeances('/JEE/api/seances/lister');
+            document.getElementById("editForm").reset();
         } else {
             alert("Erreur : " + data.message);
         }

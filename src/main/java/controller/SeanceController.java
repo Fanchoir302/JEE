@@ -170,6 +170,13 @@ public class SeanceController {
         return PhotographeDAO.listerPhotographeParSpecialite(type);
     }
     
+    @GET
+    @Path("/getPhotographesActifsParSpecialite/{type}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Photographe> getPhotographesActifsParSpecialite(@PathParam("type") String type) {
+        return PhotographeDAO.listerPhotographesActifsParSpecialite(type);
+    }
+    
 	@GET
 	@Path("/lister")
 	@Produces(MediaType.APPLICATION_JSON)
