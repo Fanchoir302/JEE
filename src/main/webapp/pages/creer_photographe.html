@@ -23,13 +23,11 @@
         fetch(url)
         .then(response => response.json())
         .then(response => process(response))
-        .catch(error => alert("Erreur : " + error));
+        .catch(error => notify("Erreur : " + error, "error"));
     }
 
     function process(specialites) {
         var select = document.getElementById("specialite");
-
-        console.log(specialites);
         
         for (var specialite of specialites) {
             var option = document.createElement("option");
@@ -60,12 +58,12 @@
             return response.text();
         })
         .then(message => {
-            alert(message);
+        	notify(message, "success");
             form.reset();
             $('#specialite').val(null).trigger('change');
         })
         .catch(error => {
-            alert(error);
+        	notify("Erreur : " + error, "error");
         });
     }
     

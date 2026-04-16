@@ -13,7 +13,7 @@ function loadClients(url) {
 	fetch(url)
 	.then(response => response.json())
 	.then(response => process(response))
-	.catch(error => alert("Erreur : " + error));
+	.catch(error => notify("Erreur : " + error, "error"));
 }
 
 function process(clients) {
@@ -37,9 +37,7 @@ function process(clients) {
     thead.appendChild(tr_header);
     table.appendChild(thead);
     
-    console.log(clients);
     for (var client of clients) {
-        console.log(client);
         var tr = document.createElement("tr");
         
         var td_id = document.createElement("td");

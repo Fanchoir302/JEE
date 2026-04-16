@@ -98,10 +98,10 @@ function fct_confirmer(date, photographeId) {
 	})
     .then(response => response.text())
     .then(message => {
-        alert(message);
+    	notify(message, "success");
         loadSeances('/JEE/api/seances/lister');
     })
-    .catch(error => alert("Erreur : " + error));
+    .catch(error => notify("Erreur : " + error, "error"));
 }
 
 function fct_terminer(date, photographeId) {
@@ -113,10 +113,10 @@ function fct_terminer(date, photographeId) {
 	})
     .then(response => response.text())
     .then(message => {
-        alert(message);
+    	notify(message, "success");
         loadSeances('/JEE/api/seances/lister');
     })
-    .catch(error => alert("Erreur : " + error));
+    .catch(error => notify("Erreur : " + error, "error"));
 }
 
 function fct_annuler(date, photographeId) {
@@ -128,10 +128,10 @@ function fct_annuler(date, photographeId) {
 	})
     .then(response => response.text())
     .then(message => {
-        alert(message);
+    	notify(message, "success");
         loadSeances('/JEE/api/seances/lister');
     })
-    .catch(error => alert("Erreur : " + error));
+    .catch(error => notify("Erreur : " + error, "error"));
 }
 
 const statuts = {
@@ -172,7 +172,7 @@ function loadSeances(url) {
 	fetch(url)
 	.then(response => response.json())
 	.then(response => process(response))
-	.catch(error => alert("Erreur : " + error));
+	.catch(error => notify("Erreur : " + error, "error"));
 }
 
 function process(seances) {
@@ -196,9 +196,7 @@ function process(seances) {
 	thead.appendChild(tr_header);
 	table.appendChild(thead);
 	
-	console.log(seances);
 	for (var seance of seances) {
-		console.log(seance);
 		var tr = document.createElement("tr");
 		var td_date = document.createElement("td");
 		td_date.append(seance.dateSeance);

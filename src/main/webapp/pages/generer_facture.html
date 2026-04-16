@@ -66,7 +66,7 @@ function loadSeances(url) {
 	fetch(url)
 	.then(response => response.json())
 	.then(response => process(response))
-	.catch(error => alert("Erreur : " + error));
+	.catch(error => notify("Erreur : " + error, "error"));
 }
 
 function process(seances) {
@@ -90,9 +90,7 @@ function process(seances) {
 	thead.appendChild(tr_header);
 	table.appendChild(thead);
 	
-	console.log(seances);
 	for (var seance of seances) {
-		console.log(seance);
 		var tr = document.createElement("tr");
 		
 		var td_date = document.createElement("td");
@@ -124,9 +122,7 @@ function process(seances) {
 		btn_facture.setAttribute("data-date", seance.dateSeance);
 		btn_facture.setAttribute("data-photographe", seance.photographeAssigne.id);
 		btn_facture.textContent = "Télécharger";
-		btn_facture.onclick = function () {
-			console.log("Facture demandée");
-			
+		btn_facture.onclick = function () {			
 			const date = this.dataset.date;
 		    const photographe = this.dataset.photographe;
 			const url = `/JEE/api/seances/facture?date=${encodeURIComponent(date)}&photographe=${encodeURIComponent(photographe)}`;

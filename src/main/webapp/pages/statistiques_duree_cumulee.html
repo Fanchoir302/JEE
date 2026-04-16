@@ -41,7 +41,7 @@ function loadStatistiques(url) {
         fetch(url)
         .then(response => response.json())
         .then(response => process(response))
-        .catch(error => alert("Erreur : " + error));
+        .catch(error => notify("Erreur : " + error, "error"));
     }
 
 function process(statistiques) {

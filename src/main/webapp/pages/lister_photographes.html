@@ -31,7 +31,7 @@ function loadPhotographes(url) {
 	fetch(url)
 	.then(response => response.json())
 	.then(response => process(response))
-	.catch(error => alert("Erreur : " + error));
+	.catch(error => notify("Erreur : " + error, "error"));
 }
 
 function process(photographes) {
@@ -55,9 +55,7 @@ function process(photographes) {
     thead.appendChild(tr_header);
     table.appendChild(thead);
     
-    console.log(photographes);
     for (var photographe of photographes) {
-        console.log(photographe);
         var tr = document.createElement("tr");
         
         var td_id = document.createElement("td");

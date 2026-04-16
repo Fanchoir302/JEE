@@ -79,7 +79,7 @@
                         
                     });
                 })
-                .catch(error => console.error("Erreur lors du chargement des photographes :", error));
+                .catch(error => notify("Erreur lors du chargement des photographes : " + error, "error"));
         }
 
         //pour avoir la liste des specialites du photographe choisi
@@ -120,7 +120,7 @@
                         });
                     }
                 })
-                .catch(error => console.error("Erreur lors du chargement des spécialités :", error));
+                .catch(error => notify("Erreur lors du chargement des specialités : " + error, "error"));
         }
 
 
@@ -167,13 +167,13 @@
                 });
             })
             .then(message => {
-                alert(message || "Séance créée avec succès.");
+            	notify("Séance créée avec succès" || message, "success");
                 form.reset();
                 const selectSpe = document.getElementById("specialites");
                 selectSpe.innerHTML = "";
             })
             .catch(error => {
-                console.error("Erreur lors de l'envoi du formulaire :", error);
+                notify("Erreur lors de l'envoi du formulaire : " + error, "error")
                 afficherErreur(error.message || "Une erreur est survenue.");
             });
         }

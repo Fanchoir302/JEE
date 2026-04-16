@@ -114,7 +114,7 @@ function loadSeances(url) {
 	fetch(url)
 	.then(response => response.json())
 	.then(response => process(response))
-	.catch(error => alert("Erreur : " + error));
+	.catch(error => notify("Erreur : " + error, "error"));
 }
 
 function process(seances) {
@@ -138,9 +138,7 @@ var liste_seance = document.getElementById("liste_seance");
 	thead.appendChild(tr_header);
 	table.appendChild(thead);
 	
-	console.log(seances);
 	for (var seance of seances) {
-		console.log(seance);
 		var tr = document.createElement("tr");
 		
 		var td_date = document.createElement("td");
@@ -309,7 +307,7 @@ function chargerSpecialitesPhotographe() {
                 selectPhotographe.appendChild(option);
             });
         })
-        .catch(error => console.error("Erreur chargement photographes :", error));
+        .catch(error => notify("Erreur de chargement des photographes : " + error, "error"));
 }
 
 
@@ -368,12 +366,12 @@ document.getElementById("editForm").addEventListener("submit", function (e) {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            alert("Séance modifiée avec succès !");
+        	notify("Séance modifiée avec succès", "success");
         } else {
-            alert("Erreur : " + data.message);
+        	notify("Erreur : " + data.message, "error");
         }
     })
-    .catch(err => alert("Erreur réseau : " + err));
+    .catch(err => notify("Erreur réseau : " + err, "error"));
 });
 
 
