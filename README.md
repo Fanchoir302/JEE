@@ -11,7 +11,8 @@ Equipe :
 - JOURDIN Clem
 - ROUCHOUZE Hélène
 
-
+## Inclure le .env
+Il faut placer le .env fournit dans le dossier "src/main/resources" pour pouvoir se connecter à la base de données.
 
 ## Executable
 
