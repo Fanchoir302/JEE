@@ -11,6 +11,7 @@
 		
 		<div id="liste_client"></div>
 		
+		<div id="formulaire" style="display:none;">
 		<h1>Modifier les informations d'un client</h1>
 	 	<form id="editForm" action="" method="POST">
 	 	
@@ -25,7 +26,7 @@
 	         <label>Type : </label>
 	         <div>
 	         	<input type="radio" id="client" name="type" value="client"/>
-	         	<label for="client">Client</label>
+	         	<label for="client">Particulier</label>
 	         </div>
 	         <div>
 	         	<input type="radio" id="entreprise" name="type" value="entreprise"/>
@@ -111,6 +112,9 @@
 			        btn_modifier.onclick = function () {
 			            document.getElementById("idClient").value = this.id; // Nécessaire pour le post après
 			            chargerClient(this.id);
+			            
+			         // Pour afficher le formulaire uniquement après avoir appuyé sur le bouton Modifier
+			            document.getElementById("formulaire").style.display = "block";
 			        };
 			
 			        td_action.appendChild(btn_modifier);
