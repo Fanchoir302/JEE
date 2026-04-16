@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeanceController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">SeanceController.java</span></div><h1>SeanceController.java</h1><pre class="source lang-java linenums">package controller;
+
+import java.sql.SQLException;
+//import java.net.URI;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+//import java.util.List;
+
+import java.util.ArrayList;
+
+import entity.Photographe;
+import entity.Seance;
+import entity.Client;
+import DAO.PhotographeDAO;
+import DAO.SeanceDAO;
+import DAO.SpecialiteDAO;
+import DAO.ClientDAO;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.DELETE;
+
+
+
+
+
+
+@Path(&quot;/seances&quot;)
+<span class="nc" id="L40">public class SeanceController {</span>
+
+	@GET
+    @Path(&quot;/listerParPersonneEntreprise&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;Seance&gt; listerSeancesParPersonneEntreprise() {
+<span class="nc" id="L46">        return SeanceDAO.listerSeanceDAOParPersonneEntreprise();</span>
+    }
+    
+    
+	@POST
+	@Path(&quot;/edit&quot;)
+	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+	@Produces(MediaType.TEXT_PLAIN)
+	public Response modifierPhotographe(
+	        @FormParam(&quot;idPhotographeActuel&quot;) int idPhotographeActuel,
+	        @FormParam(&quot;dateHeureActuelle&quot;) String dateHeureActuelleStr,
+	        @FormParam(&quot;date&quot;) String dateStr,
+	        @FormParam(&quot;heure&quot;) String heureStr,
+	        @FormParam(&quot;duree&quot;) int duree,
+	        @FormParam(&quot;lieu&quot;) String lieu,
+	        @FormParam(&quot;type&quot;) String type,
+	        @FormParam(&quot;idPhotographe&quot;) int idPhotographe,
+	        @FormParam(&quot;idClient&quot;) int idClient
+	) {
+		try {
+	
+
+	    // DateTime actuel (avant modification)
+<span class="nc" id="L69">	    LocalDateTime dateHeureActuelle = LocalDateTime.parse(dateHeureActuelleStr);</span>
+
+<span class="nc" id="L71">	    LocalDate date = null;</span>
+<span class="nc" id="L72">	    LocalTime heure = null;</span>
+
+	    // Si une nouvelle date est fournie
+<span class="nc bnc" id="L75" title="All 4 branches missed.">	    if (dateStr != null &amp;&amp; !dateStr.isBlank()) {</span>
+<span class="nc" id="L76">	        date = LocalDate.parse(dateStr);</span>
+	    }
+
+	    // Si une nouvelle heure est fournie
+<span class="nc bnc" id="L80" title="All 4 branches missed.">	    if (heureStr != null &amp;&amp; !heureStr.isBlank()) {</span>
+<span class="nc" id="L81">	        heure = LocalTime.parse(heureStr);</span>
+	    }
+
+	    // Reconstruction de la nouvelle date+heure
+	    LocalDateTime date_et_heure;
+
+<span class="nc bnc" id="L87" title="All 4 branches missed.">	    if (date != null &amp;&amp; heure != null) {</span>
+<span class="nc" id="L88">	        date_et_heure = LocalDateTime.of(date, heure);</span>
+	    }
+<span class="nc bnc" id="L90" title="All 4 branches missed.">	    else if (date == null &amp;&amp; heure != null) {</span>
+<span class="nc" id="L91">	        date_et_heure = LocalDateTime.of(dateHeureActuelle.toLocalDate(), heure);</span>
+	    }
+<span class="nc bnc" id="L93" title="All 4 branches missed.">	    else if (date != null &amp;&amp; heure == null) {</span>
+<span class="nc" id="L94">	        date_et_heure = LocalDateTime.of(date, dateHeureActuelle.toLocalTime());</span>
+	    }
+	    else {
+	        // Aucun changement → garder l’ancienne valeur
+<span class="nc" id="L98">	        date_et_heure = null;</span>
+	    }
+
+	    // Récupération des entités
+<span class="nc" id="L102">	    Photographe photographeActuel = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographeActuel);</span>
+<span class="nc" id="L103">	    Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographe);</span>
+<span class="nc" id="L104">	    Client client = ClientDAO.obtenirClientParIdDAO(idClient);</span>
+
+	    // Mise à jour
+<span class="nc" id="L107">	    SeanceDAO.modifierSeanceDAO(dateHeureActuelle, photographeActuel, date_et_heure, duree, lieu, type, photographe, client);</span>
+
+<span class="nc" id="L109">	    return Response.ok(&quot;{\&quot;success\&quot;: true}&quot;).build();</span>
+		}
+<span class="nc" id="L111">		catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L112">	        return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L113">	                       .entity(&quot;{\&quot;success\&quot;: false, \&quot;message\&quot;: \&quot;&quot; + e.getMessage() + &quot;\&quot;}&quot;)</span>
+<span class="nc" id="L114">	                       .build();</span>
+	    }
+	}
+	
+	@POST
+    @Path(&quot;/changerStatutSeanceConfirmee/{date}/{photographeId}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String changerStatutSeanceConfirmee(
+    		@PathParam(&quot;date&quot;) String date,
+            @PathParam(&quot;photographeId&quot;) int photographeId)
+    	throws SQLException {
+<span class="nc" id="L125">		LocalDateTime dateTime = LocalDateTime.parse(date);</span>
+<span class="nc" id="L126">		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L127">        SeanceDAO.changerStatutSeanceConfirmeeDAO(dateTime, photographe);</span>
+<span class="nc" id="L128">        return &quot;Séance confirmée avec succès&quot;;</span>
+    }
+	
+	@POST
+    @Path(&quot;/changerStatutSeanceAnnulee/{date}/{photographeId}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String changerStatutSeanceAnnulee(
+    		@PathParam(&quot;date&quot;) String date,
+            @PathParam(&quot;photographeId&quot;) int photographeId)
+    	throws SQLException {
+<span class="nc" id="L138">		LocalDateTime dateTime = LocalDateTime.parse(date);</span>
+<span class="nc" id="L139">		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L140">        SeanceDAO.changerStatutSeanceAnnuleeDAO(dateTime, photographe);</span>
+<span class="nc" id="L141">        return &quot;Séance annulée avec succès&quot;;</span>
+    }
+	
+	@POST
+    @Path(&quot;/changerStatutSeanceTerminee/{date}/{photographeId}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String changerStatutSeanceTerminee(
+    		@PathParam(&quot;date&quot;) String date,
+            @PathParam(&quot;photographeId&quot;) int photographeId)
+    	throws SQLException {
+<span class="nc" id="L151">		LocalDateTime dateTime = LocalDateTime.parse(date);</span>
+<span class="nc" id="L152">		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L153">        SeanceDAO.changerStatutSeanceTermineeDAO(dateTime, photographe);</span>
+<span class="nc" id="L154">        return &quot;Séance terminée avec succès&quot;;</span>
+    }
+
+    
+    @GET
+    @Path(&quot;/getSpecialites&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;String&gt; getSpecialites() {
+<span class="nc" id="L162">        return SpecialiteDAO.listerToutesSpecialites();</span>
+    }
+       
+    
+    @GET
+    @Path(&quot;/getPhotographesParSpecialite/{type}&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;Photographe&gt; getPhotographesParSpecialite(@PathParam(&quot;type&quot;) String type) {
+<span class="nc" id="L170">        return PhotographeDAO.listerPhotographeParSpecialite(type);</span>
+    }
+    
+	@GET
+	@Path(&quot;/lister&quot;)
+	@Produces(MediaType.APPLICATION_JSON)
+	public ArrayList&lt;Seance&gt; listerSeances() {
+<span class="nc" id="L177">		return SeanceDAO.listerSeanceDAO();</span>
+	}
+	
+	@GET
+	@Path(&quot;/listerTerminee&quot;)
+	@Produces(MediaType.APPLICATION_JSON)
+	public ArrayList&lt;Seance&gt; listerSeancesTerminees(@Context HttpServletRequest request) {
+<span class="nc" id="L184">		return SeanceDAO.listerSeanceTermineeDAO();</span>
+	}
+
+	@GET
+	@Path(&quot;/hello&quot;)
+	@Produces(MediaType.TEXT_PLAIN)
+	public String hello() {
+<span class="nc" id="L191">		return &quot;Hello World!&quot;;</span>
+	}
+	
+	@GET
+	@Path(&quot;/facture&quot;)
+	@Produces(&quot;application/pdf&quot;)
+	public Response getFacture(
+			@QueryParam(&quot;date&quot;) String dateString,
+			@QueryParam(&quot;photographe&quot;) int photographeId
+	) {
+		
+		try {
+<span class="nc" id="L203">			LocalDateTime date = LocalDateTime.parse(dateString);</span>
+			
+<span class="nc" id="L205">			Seance seance = SeanceDAO.obtenirSeanceParDateEtPhotographeIdDAO(date, photographeId);</span>
+			
+<span class="nc" id="L207">			byte[] pdf = seance.generatePdfBytes();</span>
+			
+<span class="nc" id="L209">			return Response.ok(pdf).build();</span>
+		}
+<span class="nc" id="L211">		catch (Exception e) {</span>
+<span class="nc" id="L212">            e.printStackTrace();</span>
+<span class="nc" id="L213">            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L214">                    .entity(&quot;Erreur serveur : &quot; + e.getMessage())</span>
+<span class="nc" id="L215">                    .build();</span>
+        }
+	}
+
+
+	@POST
+	@Path(&quot;/creer&quot;)
+	@Consumes(MediaType.APPLICATION_FORM_URLENCODED) // Important pour les formulaires standards
+    @Produces(MediaType.TEXT_PLAIN)
+    public Response creerSeance(@FormParam(&quot;date&quot;) String date, 
+                               @FormParam(&quot;heure&quot;) String heure,
+		                       @FormParam(&quot;duree&quot;) int duree,
+                               @FormParam(&quot;lieu&quot;) String lieu,
+                               @FormParam(&quot;photographe&quot;) int photographeId,
+                               @FormParam(&quot;specialite&quot;) String type,
+                               @FormParam(&quot;client&quot;) String email_client) {
+        try {
+<span class="nc" id="L232">            LocalDate dateParsed = LocalDate.parse(date);</span>
+<span class="nc" id="L233">            LocalTime heureParsed = LocalTime.parse(heure);</span>
+
+<span class="nc" id="L235">            Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc bnc" id="L236" title="All 2 branches missed.">            if (photographe == null) {</span>
+<span class="nc" id="L237">                return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L238">                        .entity(&quot;Photographe avec l'ID &quot; + photographeId + &quot; n'existe pas.&quot;)</span>
+<span class="nc" id="L239">                        .build();</span>
+            }
+
+<span class="nc" id="L242">            Client client = ClientDAO.obtenirClientParEmailDAO(email_client);</span>
+<span class="nc bnc" id="L243" title="All 2 branches missed.">            if (client == null) {</span>
+<span class="nc" id="L244">                return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L245">                        .entity(&quot;Client avec l'email &quot; + email_client + &quot; n'existe pas.&quot;)</span>
+<span class="nc" id="L246">                        .build();</span>
+            }
+
+<span class="nc" id="L249">            LocalDateTime date_et_heure = LocalDateTime.of(dateParsed, heureParsed);</span>
+<span class="nc" id="L250">            SeanceDAO.creerSeanceDAO(date_et_heure, duree, lieu, type, photographe, client);</span>
+<span class="nc" id="L251">            return Response.ok(&quot;Nouvelle séance créée avec succès.&quot;).build();</span>
+        }
+<span class="nc" id="L253">        catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L254">            return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L255">                    .entity(e.getMessage())</span>
+<span class="nc" id="L256">                    .build();</span>
+        }
+<span class="nc" id="L258">        catch (Exception e) {</span>
+<span class="nc" id="L259">            e.printStackTrace();</span>
+<span class="nc" id="L260">            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L261">                    .entity(&quot;Erreur serveur : &quot; + e.getMessage())</span>
+<span class="nc" id="L262">                    .build();</span>
+        }
+    }
+	
+	@DELETE
+	public Response supprimerSeance(
+			@QueryParam(&quot;date&quot;) String dateString,
+			@QueryParam(&quot;photographe&quot;) int photographeId
+			) {
+<span class="nc" id="L271">		System.out.println(&quot;Tentative de suppression détectée&quot;);</span>
+		
+<span class="nc" id="L273">		LocalDateTime date = LocalDateTime.parse(dateString);</span>
+<span class="nc" id="L274">		System.out.println(&quot;Date: &quot; + date);</span>
+		
+<span class="nc" id="L276">		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L277">		System.out.println(&quot;Photographe: &quot; + photographe);</span>
+
+<span class="nc" id="L279">		SeanceDAO.supprimerSeanceDAO(date, photographe);</span>
+
+<span class="nc" id="L281">		return Response.ok(&quot;Séance supprimée avec succès&quot;).build();</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

@@ -8,4 +8,6 @@ target/
 .classpath
 .idea
 /bin/
+/bin/
+.vscode/
 facture.pdf
