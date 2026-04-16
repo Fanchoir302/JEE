@@ -421,9 +421,23 @@ public class PhotographeDAO {
 	    }
 	}
 
-	public static ArrayList<Object[]> top5PhotographeParNombreSeances() {
+
+	public static  ArrayList<Object[]> top5PhotographeParNombreSeances(){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			return top5PhotographeParNombreSeances(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static ArrayList<Object[]> top5PhotographeParNombreSeances(Connection connexion) {
 	    try {
-	        Connection connexion = GestionnaireBDD.getConnection();
+	        
 
 	        String sql = 
 	            "SELECT p.id, p.nom, " +
@@ -452,9 +466,22 @@ public class PhotographeDAO {
 	}
 
 
-	public static ArrayList<Object[]> top5PhotographesParDureeCumuleeSeances() {
+	public static  ArrayList<Object[]> top5PhotographesParDureeCumuleeSeances(){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return top5PhotographesParDureeCumuleeSeances(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static ArrayList<Object[]> top5PhotographesParDureeCumuleeSeances(Connection connexion) {
+		try {
+			
 
 			String sql = 
 				"SELECT p.id, p.nom, " +
