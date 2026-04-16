@@ -29,9 +29,12 @@
 
 <h1>Sélectionnez un photographe à modifier : </h1>
 
-<div id="liste_photographe">
+<div id="liste_photographe"></div> 
 
 
+    
+    <div id="formulaire" style="display:none;">
+    
     <h1>Modifier les informations d'un photographe</h1>
  	<form id="editForm" action="" method="POST">
 
@@ -105,6 +108,10 @@ function process(photographes) {
             console.log("Je modifie " + this.id);
             document.getElementById("idPhotographe").value = this.id; // Nécessaire pour le post après
             chargerPhotographe(this.id);
+            
+         	// Pour afficher le formulaire uniquement après avoir appuyé sur le bouton Modifier
+            document.getElementById("formulaire").style.display = "block";
+
         };
 
         td_action.appendChild(btn_modifier);
