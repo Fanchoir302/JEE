@@ -6,31 +6,21 @@ import entity.Client;
 import entity.Personne;
 import entity.Entreprise;
 
-/** 
- * @swagger
- * components:
- *   schemas:
- *     ClientDAO:
- *       type: object
- *       description: Data Access Object pour la gestion des clients en base de données
- *       operations:
- *         obtenirClientParIdDAO:
- *           description: Récupère un client par son ID (Personne ou Entreprise)
- *         listerClientDAO:
- *           description: Récupère la liste de tous les clients
- *         creerPersonneDAO:
- *           description: Crée une nouvelle personne client
- *         creerEntrepriseDAO:
- *           description: Crée une nouvelle entreprise client
- *         modifierPersonneDAO:
- *           description: Modifie les données d'une personne client
- *         modifierEntrepriseDAO:
- *           description: Modifie les données d'une entreprise client
- *         supprimerClientDAO:
- *           description: Supprime un client et ses données associées
+/**
+ * Data Access Object pour la gestion des clients en base de données.
+ * Cette classe fournit des méthodes pour récupérer, créer, modifier et supprimer des clients
+ * (Personnes ou Entreprises) dans la base de données.
  */
 public class ClientDAO {
 
+	/**
+	 * Récupère un client (Personne ou Entreprise) à partir de son identifiant.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param id l'identifiant unique du client
+	 * @return l'objet Client correspondant (Personne ou Entreprise), ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Client obtenirClientParIdDAO(int id) {
 		// JOIN sur Personne et Entreprise pour découvrir le type
 		// Retourner l'objet Personne ou Entreprise correspondant
@@ -44,6 +34,15 @@ public class ClientDAO {
 		}
 	}
 
+	/**
+	 * Récupère un client (Personne ou Entreprise) à partir de son identifiant.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param id l'identifiant unique du client
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @return l'objet Client correspondant (Personne ou Entreprise), ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Client obtenirClientParIdDAO(int id, Connection connexion) {
 		// Version avec injection de connexion pour les tests
 		try {
@@ -95,6 +94,14 @@ public class ClientDAO {
 
 
 
+	/**
+	 * Récupère un client (Personne ou Entreprise) à partir de son adresse email.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param email l'adresse email du client
+	 * @return l'objet Client correspondant (Personne ou Entreprise), ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Client obtenirClientParEmailDAO(String email) {
 		// JOIN sur Personne et Entreprise pour découvrir le type
 		// Retourner l'objet Personne ou Entreprise correspondant
@@ -109,6 +116,15 @@ public class ClientDAO {
 	}
 
 
+	/**
+	 * Récupère un client (Personne ou Entreprise) à partir de son adresse email.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param email l'adresse email du client
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @return l'objet Client correspondant (Personne ou Entreprise), ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Client obtenirClientParEmailDAO(String email, Connection connexion) {
 		// JOIN sur Personne et Entreprise pour découvrir le type
 		// Retourner l'objet Personne ou Entreprise correspondant
@@ -162,6 +178,13 @@ public class ClientDAO {
 	}
 
 
+	/**
+	 * Récupère la liste complète de tous les clients (Personnes et Entreprises).
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @return une ArrayList contenant tous les clients
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Client> listerClientDAO() {
 		// JOIN sur Personne et Entreprise pour découvrir le type
 		// Retourner l'objet Personne ou Entreprise correspondant
@@ -177,6 +200,14 @@ public class ClientDAO {
 
 
 
+	/**
+	 * Récupère la liste complète de tous les clients (Personnes et Entreprises).
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @return une ArrayList contenant tous les clients
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Client> listerClientDAO(Connection connexion) {
 		try {
 			
@@ -225,6 +256,16 @@ public class ClientDAO {
 	
 
 
+	/**
+	 * Crée une nouvelle personne cliente dans la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param adresse l'adresse postale de la personne
+	 * @param email l'adresse email de la personne
+	 * @param nom le nom de famille de la personne
+	 * @param prenom le prénom de la personne
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerPersonneDAO(String adresse, String email, String nom, String prenom) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -236,6 +277,17 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Crée une nouvelle personne cliente dans la base de données.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param adresse l'adresse postale de la personne
+	 * @param email l'adresse email de la personne
+	 * @param nom le nom de famille de la personne
+	 * @param prenom le prénom de la personne
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerPersonneDAO(String adresse, String email, String nom, String prenom, Connection connexion) {
 		try {
 			
@@ -267,6 +319,15 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Crée une nouvelle entreprise cliente dans la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param adresse l'adresse postale de l'entreprise
+	 * @param email l'adresse email de l'entreprise
+	 * @param raisonSociale la raison sociale de l'entreprise
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerEntrepriseDAO(String adresse, String email, String raisonSociale) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -278,6 +339,16 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Crée une nouvelle entreprise cliente dans la base de données.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param adresse l'adresse postale de l'entreprise
+	 * @param email l'adresse email de l'entreprise
+	 * @param raisonSociale la raison sociale de l'entreprise
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerEntrepriseDAO(String adresse, String email, String raisonSociale, Connection connexion) {
 		try {
 			
@@ -308,6 +379,18 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Modifie les données d'une personne cliente existante.
+	 * Effectue une connexion automatique à la base de données.
+	 * Les paramètres null ne sont pas modifiés.
+	 *
+	 * @param id l'identifiant de la personne à modifier
+	 * @param adresse la nouvelle adresse postale (null pour ne pas modifier)
+	 * @param email la nouvelle adresse email (null pour ne pas modifier)
+	 * @param nom le nouveau nom de famille (null pour ne pas modifier)
+	 * @param prenom le nouveau prénom (null pour ne pas modifier)
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierPersonneDAO(int id, String adresse, String email, String nom, String prenom) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -319,6 +402,19 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Modifie les données d'une personne cliente existante.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 * Les paramètres null ne sont pas modifiés.
+	 *
+	 * @param id l'identifiant de la personne à modifier
+	 * @param adresse la nouvelle adresse postale (null pour ne pas modifier)
+	 * @param email la nouvelle adresse email (null pour ne pas modifier)
+	 * @param nom le nouveau nom de famille (null pour ne pas modifier)
+	 * @param prenom le nouveau prénom (null pour ne pas modifier)
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierPersonneDAO(int id, String adresse, String email, String nom, String prenom, Connection connexion) {
 		try {
 			
@@ -380,6 +476,17 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Modifie les données d'une entreprise cliente existante.
+	 * Effectue une connexion automatique à la base de données.
+	 * Les paramètres null ne sont pas modifiés.
+	 *
+	 * @param id l'identifiant de l'entreprise à modifier
+	 * @param adresse la nouvelle adresse postale (null pour ne pas modifier)
+	 * @param email la nouvelle adresse email (null pour ne pas modifier)
+	 * @param raisonSociale la nouvelle raison sociale (null pour ne pas modifier)
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierEntrepriseDAO(int id, String adresse, String email, String raisonSociale) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -391,6 +498,18 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Modifie les données d'une entreprise cliente existante.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 * Les paramètres null ne sont pas modifiés.
+	 *
+	 * @param id l'identifiant de l'entreprise à modifier
+	 * @param adresse la nouvelle adresse postale (null pour ne pas modifier)
+	 * @param email la nouvelle adresse email (null pour ne pas modifier)
+	 * @param raisonSociale la nouvelle raison sociale (null pour ne pas modifier)
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierEntrepriseDAO(int id, String adresse, String email, String raisonSociale, Connection connexion) {
 		try {
 			
@@ -435,6 +554,14 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Supprime un client et toutes ses données associées de la base de données.
+	 * Supprime également toutes les séances associées au client.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param id l'identifiant du client à supprimer
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void supprimerClientDAO(int id) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -446,6 +573,15 @@ public class ClientDAO {
 		}
 	}
 	
+	/**
+	 * Supprime un client et toutes ses données associées de la base de données.
+	 * Supprime également toutes les séances associées au client.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param id l'identifiant du client à supprimer
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void supprimerClientDAO(int id, Connection connexion) {
 		try {
 			

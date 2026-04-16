@@ -33,6 +33,14 @@ public class SeanceDAO {
 
 
 
+	/**
+	 * Récupère la liste de toutes les séances.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @return ArrayList de toutes les séances
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Seance> listerSeanceDAO(Connection connexion) {
 		try {
 			
@@ -126,6 +134,15 @@ public class SeanceDAO {
 	 * @param photographeId
 	 * 
 	 * */
+	/**
+	 * Récupère une séance d'une date et d'un photographe donné.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param date la date et heure de la séance
+	 * @param photographeId l'identifiant du photographe
+	 * @return la séance correspondante, ou null si non trouvée
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Seance obtenirSeanceParDateEtPhotographeIdDAO(LocalDateTime date, int photographeId) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -187,6 +204,20 @@ public class SeanceDAO {
 	 * @param client
 	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
 	 */
+	/**
+	 * Crée une nouvelle séance dans la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 * Vérifie que la date n'est pas dans le passé et que le photographe est disponible.
+	 *
+	 * @param date la date et heure de la séance
+	 * @param duree la durée de la séance en minutes
+	 * @param lieu le lieu de la séance
+	 * @param type le type de séance
+	 * @param photographe le photographe de la séance
+	 * @param client le client de la séance
+	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerSeanceDAO(LocalDateTime date, int duree, String lieu, String type, Photographe photographe, Client client) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -238,6 +269,14 @@ public class SeanceDAO {
 	 * 
 	 * @param date
 	 * @param photographe
+	 */
+	/**
+	 * Supprime la séance avec le LocalDateTime et le photographe donnés.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param date la date et heure de la séance à supprimer
+	 * @param photographe le photographe de la séance à supprimer
+	 * @throws RuntimeException en cas d'erreur de base de données
 	 */
 	public static void supprimerSeanceDAO(LocalDateTime date, Photographe photographe) {
 		try {

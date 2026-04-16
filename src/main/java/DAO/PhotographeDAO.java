@@ -5,32 +5,22 @@ import java.util.ArrayList;
 
 import entity.Photographe;
 
-/** 
- * @swagger
- * components:
- *   schemas:
- *     PhotographeDAO:
- *       type: object
- *       description: Data Access Object pour la gestion des photographes en base de données
- *       operations:
- *         obtenirPhotographeParIdDAO:
- *           description: Récupère un photographe par son ID avec ses spécialités
- *         listerPhotographeDAO:
- *           description: Récupère la liste de tous les photographes avec leurs spécialités
- *         listerIdPhotographeDAO:
- *           description: Récupère la liste des IDs de tous les photographes
- *         creerPhotographeDAO:
- *           description: Crée un nouveau photographe avec ses spécialités
- *         modifierPhotographeDAO:
- *           description: Modifie les données d'un photographe et ses spécialités
- *         supprimerPhotographeDAO:
- *           description: Supprime un photographe et ses spécialités
- *         changerStatutPhotographeDAO:
- *           description: Change le statut actif/inactif d'un photographe
+/**
+ * Data Access Object pour la gestion des photographes en base de données.
+ * Cette classe fournit des méthodes pour récupérer, créer, modifier et supprimer des photographes
+ * ainsi que gérer leurs spécialités et leur statut actif/inactif.
  */
 
 public class PhotographeDAO {
 
+	/**
+	 * Récupère un photographe à partir de son identifiant, incluant ses spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param id l'identifiant unique du photographe
+	 * @return l'objet Photographe correspondant, ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Photographe obtenirPhotographeParIdDAO(int id) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -43,6 +33,15 @@ public class PhotographeDAO {
 	}
 
 	
+	/**
+	 * Récupère un photographe à partir de son identifiant, incluant ses spécialités.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param id l'identifiant unique du photographe
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @return l'objet Photographe correspondant, ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Photographe obtenirPhotographeParIdDAO(int id, Connection connexion) {
 		// Récupérer le Photographe par son ID
 		try {
@@ -76,6 +75,14 @@ public class PhotographeDAO {
 	 * @return photographe 
 	 */
 
+	/**
+	 * Récupère un photographe à partir de son nom, incluant ses spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param nom le nom du photographe
+	 * @return l'objet Photographe correspondant, ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static Photographe obtenirPhotographeParNomDAO(String nom) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -116,6 +123,13 @@ public class PhotographeDAO {
 		}
 	}
 
+	/**
+	 * Récupère la liste complète de tous les photographes, incluant leurs spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @return une ArrayList contenant tous les photographes
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Photographe> listerPhotographeDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -184,6 +198,13 @@ public class PhotographeDAO {
         }
 	}
 
+	/**
+	 * Récupère la liste des identifiants de tous les photographes.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @return une ArrayList contenant les identifiants de tous les photographes
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Integer> listerIdPhotographeDAO(){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -217,6 +238,16 @@ public class PhotographeDAO {
 	}
 
 
+	/**
+	 * Crée un nouveau photographe avec ses spécialités dans la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param nom le nom du photographe
+	 * @param email l'adresse email du photographe
+	 * @param specialites la liste des spécialités du photographe
+	 * @param estActif le statut d'activité du photographe
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -265,6 +296,17 @@ public class PhotographeDAO {
 	
 
 
+	/**
+	 * Modifie les données d'un photographe existant, incluant ses spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 * Les paramètres null ne sont pas modifiés.
+	 *
+	 * @param id l'identifiant du photographe à modifier
+	 * @param nom le nouveau nom (null pour ne pas modifier)
+	 * @param email la nouvelle adresse email (null pour ne pas modifier)
+	 * @param specialites la nouvelle liste de spécialités (null pour ne pas modifier)
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -321,6 +363,13 @@ public class PhotographeDAO {
 	}
 
 
+	/**
+	 * Supprime un photographe et toutes ses spécialités de la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param id l'identifiant du photographe à supprimer
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static void supprimerPhotographeDAO(int id){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -474,6 +523,14 @@ public class PhotographeDAO {
 	    }
 	}
 	
+	/**
+	 * Récupère la liste des photographes actifs ayant une spécialité donnée.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param specialite la spécialité recherchée
+	 * @return une ArrayList des photographes actifs ayant cette spécialité
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
 	public static ArrayList<Photographe> listerPhotographesActifsParSpecialite(String specialite) {
 	    try {
 	        Connection connexion = GestionnaireBDD.getConnection();
