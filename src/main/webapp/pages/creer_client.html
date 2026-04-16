@@ -3,7 +3,11 @@
     <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../styles/style.css">
-    <script src="../scripts/navbar.js"></script>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+	
+	<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+	<script src="../scripts/notifications.js"></script>
+	<script src="../scripts/navbar.js"></script>
     </head>
 <body>
 	<div id="navbar"></div>
@@ -124,16 +128,13 @@
                 });
             })
             .then(message => {
-                
-                alert(message || "Votre identité a bien été prise en compte.");
+            	notify("Votre idendité a bien été prise en compte" || message, "info");
                 form.reset();
                 document.getElementById("type").value = "";
                 info();
-                //const selectSpe = document.getElementById("type");
-                //selectSpe.innerHTML = "";
             })
             .catch(error => {
-                console.error("Erreur lors de l'envoi du formulaire :", error);
+            	notify("Erreur lors de l'envoir du formulaire : " + error, "error");
                 afficherErreur(error.message || "Une erreur est survenue.");
             });
         }
