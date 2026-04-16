@@ -29,7 +29,7 @@
 
 <h1>Sélectionnez un photographe à modifier : </h1>
 
-<div id="liste_photographe">
+<div id="liste_photographe"></div>
 
 
     <h1>Modifier les informations d'un photographe</h1>
@@ -48,7 +48,6 @@
 
     		<input type="submit"/>
     	</form>
-</div>
 
 <script>
 function loadPhotographes(url) {
@@ -159,16 +158,43 @@ function processSpecialites(specialites) {
 }
 
 document.getElementById("editForm").addEventListener("submit", function (e) {
+	e.preventDefault();
 
     const id = document.getElementById("idPhotographe").value;
 
     if (!id) {
-        e.preventDefault();
         alert("Veuillez sélectionner un photographe.");
         return;
     }
 
-    this.action = "/JEE/api/photographes/edit/" + encodeURIComponent(id);
+    //this.action = "/JEE/api/photographes/edit/" + encodeURIComponent(id);
+    
+    var form = document.getElementById("editForm");
+    var formData = new FormData(form);
+    var params = new URLSearchParams(formData);
+    
+    fetch("/JEE/api/photographes/edit/" + encodeURIComponent(id), {
+        method: 'POST',
+        body: params,
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        }
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error("Erreur lors de l'édition");
+        }
+        return response.text();
+    })
+    .then(message => {
+        alert(message);
+        form.reset();
+        $('#specialite').val(null).trigger('change');
+        loadPhotographes('/JEE/api/photographes/lister');
+    })
+    .catch(error => {
+        alert(error);
+    });
 });
 
 
