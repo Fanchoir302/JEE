@@ -2,6 +2,10 @@
 <head>
 	<meta charset="UTF-8">
 	<link rel="stylesheet" href="../styles/style.css">
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+	
+	<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+	<script src="../scripts/notifications.js"></script>
 	<script src="../scripts/navbar.js"></script>
 
 <script>
@@ -9,7 +13,7 @@ function loadClients(url) {
 	fetch(url)
 	.then(response => response.json())
 	.then(response => process(response))
-	.catch(error => alert("Erreur : " + error));
+	.catch(error => notify("Erreur : " + error, "error"));
 }
 
 function process(clients) {
@@ -33,9 +37,7 @@ function process(clients) {
     thead.appendChild(tr_header);
     table.appendChild(thead);
     
-    console.log(clients);
     for (var client of clients) {
-        console.log(client);
         var tr = document.createElement("tr");
         
         var td_id = document.createElement("td");
@@ -72,11 +74,11 @@ function process(clients) {
 				return response.text();
 			})
 			.then(message => {
-				alert(message);
+				notify(message, "success");
 				loadClients('/JEE/api/clients/lister');
 			})
 			.catch(error => {
-				alert(error);
+				notify("Erreur : " + error, "error");
 			});
 		};
 		
