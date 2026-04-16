@@ -7,12 +7,12 @@ LA BRANCHE MAIN EST LA PLUS A JOUR !
 Equipe :
 - AUBRY Chloé
 - BIHET Lucie
-- BRULE Quentin
+- BRULÉ Quentin
 - JOURDIN Clem
 - ROUCHOUZE Hélène
 
 ## Inclure le .env
-Il faut placer le .env fournit dans le dossier "src/main/resources" pour pouvoir se connecter à la base de données.
+Il faut placer le .env fourni dans le dossier "src/main/resources" pour pouvoir se connecter à la base de données.
 
 ## Executable
 
@@ -33,7 +33,7 @@ arrête le serveur tomcat (n’oubliez pas de faire ça si vous voulez tester av
 
 La commande 
 `make clean`
-supprime les fichiers qui ont été créer pour faire tourner le serveur
+supprime les fichiers qui ont été créés pour faire tourner le serveur
 
 ### Avec Eclipse
 

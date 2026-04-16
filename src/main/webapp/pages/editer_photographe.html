@@ -2,6 +2,10 @@
 <head>
 <meta charset="UTF-8">
 <link rel="stylesheet" href="../styles/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+<script src="../scripts/notifications.js"></script>
 <script src="../scripts/navbar.js"></script>
 
 <!-- CSS Select2 -->
@@ -57,7 +61,7 @@ function loadPhotographes(url) {
 	fetch(url)
 	.then(response => response.json())
 	.then(response => process(response))
-	.catch(error => alert("Erreur : " + error));
+	.catch(error => notify("Erreur : " + error, "error"));
 }
 
 function process(photographes) {
@@ -81,9 +85,7 @@ function process(photographes) {
     thead.appendChild(tr_header);
     table.appendChild(thead);
     
-    console.log(photographes);
     for (var photographe of photographes) {
-        console.log(photographe);
         var tr = document.createElement("tr");
         
         var td_id = document.createElement("td");
@@ -104,7 +106,6 @@ function process(photographes) {
         btn_modifier.textContent = "Modifier";
         
         btn_modifier.onclick = function () {
-            console.log("Je modifie " + this.id);
             document.getElementById("idPhotographe").value = this.id; // Nécessaire pour le post après
             chargerPhotographe(this.id);
             
@@ -148,13 +149,11 @@ function chargerSpecialites(url) {
     fetch(url)
     .then(response => response.json())
     .then(response => processSpecialites(response))
-    .catch(error => alert("Erreur : " + error));
+    .catch(error => notify("Erreur : " + error, "error"));
 }
 
 function processSpecialites(specialites) {
     const select = document.getElementById("specialite");
-
-    console.log(specialites);
 
     for (var specialite of specialites) {
         var option = document.createElement("option");
@@ -170,7 +169,7 @@ document.getElementById("editForm").addEventListener("submit", function (e) {
     const id = document.getElementById("idPhotographe").value;
 
     if (!id) {
-        alert("Veuillez sélectionner un photographe.");
+    	notify("Veuillez sélectionner un photographe", "warning");
         return;
     }
 
@@ -194,13 +193,13 @@ document.getElementById("editForm").addEventListener("submit", function (e) {
         return response.text();
     })
     .then(message => {
-        alert(message);
+    	notify(message, "success")
         form.reset();
         $('#specialite').val(null).trigger('change');
         loadPhotographes('/JEE/api/photographes/lister');
     })
     .catch(error => {
-        alert(error);
+    	notify("Erreur : " + error, "error")
     });
 });
 
