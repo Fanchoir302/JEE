@@ -45,7 +45,7 @@
 </style>
 
 
-<body onload="loadSeances('/JEE/api/seances/listerParPersonneEntreprise'); chargerSpecialites(); chargerPhotographes(); chargerClients();">
+<body onload="loadSeances('/JEE/api/seances/listerParPersonneEntreprise'); chargerSpecialites(); chargerPhotographesActifs(); chargerClients();">
 <div id="navbar"></div>
 
 <h1>Sélectionnez une séance à modifier : </h1>
@@ -137,7 +137,7 @@ var liste_seance = document.getElementById("liste_seance");
 	}
 	thead.appendChild(tr_header);
 	table.appendChild(thead);
-	
+
 	for (var seance of seances) {
 		var tr = document.createElement("tr");
 		
@@ -184,8 +184,15 @@ var liste_seance = document.getElementById("liste_seance");
 		btn_modifier.dataset.duree = seance.dureeEnMinutes;
 		btn_modifier.dataset.type = seance.type;
 
+		btn_modifier.dataset.statut = statut
+
 		btn_modifier.onclick = function () {
-		    preRemplirFormulaire(this.dataset);
+			if (this.dataset.statut == "TERMINEE") {
+				notify("Impossible de modifier une séance terminée", "warning");
+			}
+			else {
+				preRemplirFormulaire(this.dataset);
+			}
 		};
 
 
@@ -232,9 +239,9 @@ function chargerSpecialites() {
         });
 }
 
-function chargerPhotographes() {
+function chargerPhotographesActifs() {
 
-    fetch("/JEE/api/photographes/lister" )
+    fetch("/JEE/api/photographes/listerActifs" )
         .then(response => response.json())
         .then(photographes => {                    
 
@@ -289,7 +296,7 @@ function chargerSpecialitesPhotographe() {
 
 
     // Appel API : photographes par spécialité
-    fetch("/JEE/api/seances/getPhotographesParSpecialite/" + specialite)
+    fetch("/JEE/api/seances/getPhotographesActifsParSpecialite/" + specialite)
         .then(response => response.json())
         .then(photographes => {
 
@@ -367,6 +374,8 @@ document.getElementById("editForm").addEventListener("submit", function (e) {
     .then(data => {
         if (data.success) {
         	notify("Séance modifiée avec succès", "success");
+            loadSeances('/JEE/api/seances/lister');
+            document.getElementById("editForm").reset();
         } else {
         	notify("Erreur : " + data.message, "error");
         }

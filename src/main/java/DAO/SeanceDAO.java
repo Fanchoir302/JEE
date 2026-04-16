@@ -2,6 +2,7 @@ package DAO;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import entity.Client;
 import entity.Entreprise;
@@ -471,6 +472,11 @@ public class SeanceDAO {
 
 	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
 		try {
+			// Vérifier que la séance n'est pas dans le futur (comparer juste les dates)
+			if (date.toLocalDate().isAfter(LocalDate.now())) {
+				throw new IllegalArgumentException("Impossible de terminer une séance future");
+			}
+			
 			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
