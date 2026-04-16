@@ -125,7 +125,7 @@ public class SeanceController {
 		LocalDateTime dateTime = LocalDateTime.parse(date);
 		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
         SeanceDAO.changerStatutSeanceConfirmeeDAO(dateTime, photographe);
-        return "Statut de la séance modifié avec succès";
+        return "Séance confirmée avec succès";
     }
 	
 	@POST
@@ -138,7 +138,20 @@ public class SeanceController {
 		LocalDateTime dateTime = LocalDateTime.parse(date);
 		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
         SeanceDAO.changerStatutSeanceAnnuleeDAO(dateTime, photographe);
-        return "Statut de la séance modifié avec succès";
+        return "Séance annulée avec succès";
+    }
+	
+	@POST
+    @Path("/changerStatutSeanceTerminee/{date}/{photographeId}")
+    @Produces(MediaType.TEXT_PLAIN)
+    public String changerStatutSeanceTerminee(
+    		@PathParam("date") String date,
+            @PathParam("photographeId") int photographeId)
+    	throws SQLException {
+		LocalDateTime dateTime = LocalDateTime.parse(date);
+		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+        SeanceDAO.changerStatutSeanceTermineeDAO(dateTime, photographe);
+        return "Séance terminée avec succès";
     }
 
     

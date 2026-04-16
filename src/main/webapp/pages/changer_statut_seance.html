@@ -107,6 +107,18 @@ function fct_confirmer(date, photographeId) {
 
 function fct_terminer(date, photographeId) {
 	console.log("On termine la séance du " + date + " avec " + photographeId);
+	fetch('/JEE/api/seances/changerStatutSeanceTerminee/'
+		    + encodeURIComponent(date)
+		    + '/'
+		    + photographeId, {
+	    method: 'POST'
+	})
+    .then(response => response.text())
+    .then(message => {
+        alert(message);
+        loadSeances('/JEE/api/seances/lister');
+    })
+    .catch(error => alert("Erreur : " + error));
 }
 
 function fct_annuler(date, photographeId) {
