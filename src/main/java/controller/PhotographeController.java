@@ -30,6 +30,13 @@ public class PhotographeController {
     }
     
     @GET
+    @Path("/listerActifs")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Photographe> listerPhotographesActifs() {
+        return PhotographeDAO.listerPhotographesActifsDAO();
+    }
+    
+    @GET
     @Path("/getIds")
     @Produces(MediaType.APPLICATION_JSON)
     public ArrayList<Integer> getIds() {

@@ -2,6 +2,7 @@ package DAO;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import entity.Client;
 import entity.Entreprise;
@@ -21,6 +22,20 @@ public class SeanceDAO {
 	public static ArrayList<Seance> listerSeanceDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSeanceDAO(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+
+	public static ArrayList<Seance> listerSeanceDAO(Connection connexion) {
+		try {
+			
 			String sql = "SELECT * FROM Seance";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			ResultSet rs = pstmt.executeQuery();
@@ -57,9 +72,22 @@ public class SeanceDAO {
 	 * 
 	 * @return ArrayList de toutes les séances terminées
 	 */
+
 	public static ArrayList<Seance> listerSeanceTermineeDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSeanceTermineeDAO(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+	public static ArrayList<Seance> listerSeanceTermineeDAO(Connection connexion) {
+		try {
+			
 			String sql = "SELECT * FROM Seance WHERE status = 'TERMINEE'";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			ResultSet rs = pstmt.executeQuery();
@@ -101,6 +129,20 @@ public class SeanceDAO {
 	public static Seance obtenirSeanceParDateEtPhotographeIdDAO(LocalDateTime date, int photographeId) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return obtenirSeanceParDateEtPhotographeIdDAO(date, photographeId, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+
+
+	public static Seance obtenirSeanceParDateEtPhotographeIdDAO(LocalDateTime date, int photographeId, Connection connexion) {
+		try {
 			String sql = "SELECT * FROM Seance WHERE status = 'TERMINEE' AND date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
@@ -146,6 +188,19 @@ public class SeanceDAO {
 	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
 	 */
 	public static void creerSeanceDAO(LocalDateTime date, int duree, String lieu, String type, Photographe photographe, Client client) {
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			creerSeanceDAO(date, duree, lieu, type, photographe, client, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static void creerSeanceDAO(LocalDateTime date, int duree, String lieu, String type, Photographe photographe, Client client, Connection connexion) {
 		// Vérifier que la date n'est pas dans le passé
 		if (date.isBefore(LocalDateTime.now())) {
 			throw new IllegalArgumentException("La date de la séance ne peut pas être dans le passé.");
@@ -159,7 +214,6 @@ public class SeanceDAO {
 			throw new IllegalArgumentException("Le photographe est inactif.");
 		}
 		try {
-			Connection connexion = GestionnaireBDD.getConnection();
 			String sql = "INSERT INTO Seance (date, duree, lieu, status, prix, photographe, type, client) VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
@@ -188,6 +242,20 @@ public class SeanceDAO {
 	public static void supprimerSeanceDAO(LocalDateTime date, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			supprimerSeanceDAO(date, photographe, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+
+	public static void supprimerSeanceDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
+			
 			String sql = "DELETE FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
@@ -218,6 +286,20 @@ public class SeanceDAO {
 	public static void modifierSeanceDAO(LocalDateTime dateActuelle, Photographe photographeActuel, LocalDateTime date, Integer duree, String lieu, String type, Photographe photographe, Client client) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			modifierSeanceDAO(dateActuelle, photographeActuel, date, duree, lieu, type, photographe, client, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+
+
+	public static void modifierSeanceDAO(LocalDateTime dateActuelle, Photographe photographeActuel, LocalDateTime date, Integer duree, String lieu, String type, Photographe photographe, Client client, Connection connexion) {
+		try {
 			String sql = "UPDATE Seance SET";
 			if (date != null) {
 				// Vérifier que la date n'est pas dans le passé
@@ -291,6 +373,20 @@ public class SeanceDAO {
 	public static void changerStatutSeanceConfirmeeDAO(LocalDateTime date, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			changerStatutSeanceConfirmeeDAO(date, photographe, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+
+	public static void changerStatutSeanceConfirmeeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
+			
 			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
@@ -322,6 +418,18 @@ public class SeanceDAO {
 	public static void changerStatutSeanceAnnuleeDAO(LocalDateTime date, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			changerStatutSeanceAnnuleeDAO(date, photographe, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static void changerStatutSeanceAnnuleeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
 			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
@@ -353,6 +461,22 @@ public class SeanceDAO {
 	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			changerStatutSeanceTermineeDAO(date, photographe, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
+			// Vérifier que la séance n'est pas dans le futur (comparer juste les dates)
+			if (date.toLocalDate().isAfter(LocalDate.now())) {
+				throw new IllegalArgumentException("Impossible de terminer une séance future");
+			}
+			
 			String sql = "SELECT status FROM Seance WHERE date = ? AND photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));
@@ -387,7 +511,7 @@ public class SeanceDAO {
 	 */
 	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime date, int duree) {
 		return photographeDisponibleDAO(photographe, date, duree, null, null);
-	}
+	}//elle je la teste pas hein
 	
 	/**
 	 * Vérifie si un photographe est disponible à une date et heure données, en tenant compte de la durée de la séance.
@@ -404,6 +528,19 @@ public class SeanceDAO {
 	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime date, int duree, LocalDateTime dateActuelle, Photographe photographeActuel) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return photographeDisponibleDAO(photographe, date, duree, dateActuelle, photographeActuel, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+
+	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime date, int duree, LocalDateTime dateActuelle, Photographe photographeActuel, Connection connexion) {
+		try {
 			String sql = "SELECT date, duree FROM Seance WHERE photographe = ? AND DATE(date) = DATE(?) ";
 			if (dateActuelle != null && photographeActuel != null) {
 				sql += "AND NOT (date = ? AND photographe = ?)";
@@ -445,9 +582,22 @@ public class SeanceDAO {
 	 * @param client le client dont on souhaite récupérer les séances
 	 * @return ArrayList des séances du client
 	 */
-	public static ArrayList<Seance> listerSeancesParClientDAO(Client client) {
+	public static ArrayList<Seance> listerSeancesParClientDAO(Client client){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSeancesParClientDAO(client, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static ArrayList<Seance> listerSeancesParClientDAO(Client client, Connection connexion) {
+		try {
+			
 			String sql = "SELECT * FROM Seance WHERE client = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setInt(1, client.getId());
@@ -483,9 +633,21 @@ public class SeanceDAO {
 	 * @param photographe le photographe dont on souhaite récupérer les séances
 	 * @return ArrayList des séances du photographe
 	 */
-	public static ArrayList<Seance> listerSeancesParPhotographeDAO(Photographe photographe) {
+	public static ArrayList<Seance> listerSeancesParPhotographeDAO(Photographe photographe){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSeancesParPhotographeDAO(photographe, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static ArrayList<Seance> listerSeancesParPhotographeDAO(Photographe photographe, Connection connexion) {
+		try {
 			String sql = "SELECT * FROM Seance WHERE photographe = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setInt(1, photographe.getId());
@@ -515,11 +677,24 @@ public class SeanceDAO {
 		}
 	}
 
-	public static ArrayList<Seance> listerSeanceDAOParPersonneEntreprise() {
+
+	public static ArrayList<Seance> listerSeanceDAOParPersonneEntreprise(){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSeanceDAOParPersonneEntreprise(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+	public static ArrayList<Seance> listerSeanceDAOParPersonneEntreprise(Connection connexion) {
 	    ArrayList<Seance> seances = new ArrayList<>();
 
 	    try {
-	        Connection connexion = GestionnaireBDD.getConnection();
+	        
 
 	        String sql = 
 	            "SELECT s.date, s.duree, s.lieu, s.type, s.status, s.photographe, " +

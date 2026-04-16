@@ -2,7 +2,11 @@
 <head>
     <meta charset="UTF-8">
     <link rel="stylesheet" href="../styles/style.css">
-    <script src="../scripts/navbar.js"></script>
+	<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+	
+	<script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+	<script src="../scripts/notifications.js"></script>
+	<script src="../scripts/navbar.js"></script>
     <title>Créer un photographe</title>
     
     <!-- CSS Select2 -->
@@ -19,13 +23,11 @@
         fetch(url)
         .then(response => response.json())
         .then(response => process(response))
-        .catch(error => alert("Erreur : " + error));
+        .catch(error => notify("Erreur : " + error, "error"));
     }
 
     function process(specialites) {
         var select = document.getElementById("specialite");
-
-        console.log(specialites);
         
         for (var specialite of specialites) {
             var option = document.createElement("option");
@@ -56,12 +58,12 @@
             return response.text();
         })
         .then(message => {
-            alert(message);
+        	notify(message, "success");
             form.reset();
             $('#specialite').val(null).trigger('change');
         })
         .catch(error => {
-            alert(error);
+        	notify("Erreur : " + error, "error");
         });
     }
     

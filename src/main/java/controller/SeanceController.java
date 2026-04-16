@@ -122,10 +122,14 @@ public class SeanceController {
     		@PathParam("date") String date,
             @PathParam("photographeId") int photographeId)
     	throws SQLException {
-		LocalDateTime dateTime = LocalDateTime.parse(date);
-		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
-        SeanceDAO.changerStatutSeanceConfirmeeDAO(dateTime, photographe);
-        return "Séance confirmée avec succès";
+		try {
+			LocalDateTime dateTime = LocalDateTime.parse(date);
+			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+        	SeanceDAO.changerStatutSeanceConfirmeeDAO(dateTime, photographe);
+        	return "Séance confirmée avec succès";
+		} catch (IllegalArgumentException e) {
+			return "Erreur : " + e.getMessage();
+		}
     }
 	
 	@POST
@@ -135,10 +139,14 @@ public class SeanceController {
     		@PathParam("date") String date,
             @PathParam("photographeId") int photographeId)
     	throws SQLException {
-		LocalDateTime dateTime = LocalDateTime.parse(date);
-		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
-        SeanceDAO.changerStatutSeanceAnnuleeDAO(dateTime, photographe);
-        return "Séance annulée avec succès";
+		try {
+			LocalDateTime dateTime = LocalDateTime.parse(date);
+			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+        	SeanceDAO.changerStatutSeanceAnnuleeDAO(dateTime, photographe);
+        	return "Séance annulée avec succès";
+		} catch (IllegalArgumentException e) {
+			return "Erreur : " + e.getMessage();
+		}
     }
 	
 	@POST
@@ -148,10 +156,14 @@ public class SeanceController {
     		@PathParam("date") String date,
             @PathParam("photographeId") int photographeId)
     	throws SQLException {
-		LocalDateTime dateTime = LocalDateTime.parse(date);
-		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
-        SeanceDAO.changerStatutSeanceTermineeDAO(dateTime, photographe);
-        return "Séance terminée avec succès";
+		try {
+			LocalDateTime dateTime = LocalDateTime.parse(date);
+			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
+        	SeanceDAO.changerStatutSeanceTermineeDAO(dateTime, photographe);
+        	return "Séance terminée avec succès";
+		} catch (IllegalArgumentException e) {
+			return "Erreur : " + e.getMessage();
+		}
     }
 
     
@@ -168,6 +180,13 @@ public class SeanceController {
     @Produces(MediaType.APPLICATION_JSON)
     public ArrayList<Photographe> getPhotographesParSpecialite(@PathParam("type") String type) {
         return PhotographeDAO.listerPhotographeParSpecialite(type);
+    }
+    
+    @GET
+    @Path("/getPhotographesActifsParSpecialite/{type}")
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList<Photographe> getPhotographesActifsParSpecialite(@PathParam("type") String type) {
+        return PhotographeDAO.listerPhotographesActifsParSpecialite(type);
     }
     
 	@GET
