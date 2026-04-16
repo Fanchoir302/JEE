@@ -21,6 +21,20 @@ public class SeanceDAO {
 	public static ArrayList<Seance> listerSeanceDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSeanceDAO(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+
+	public static ArrayList<Seance> listerSeanceDAO(Connection connexion) {
+		try {
+			
 			String sql = "SELECT * FROM Seance";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			ResultSet rs = pstmt.executeQuery();
@@ -60,6 +74,19 @@ public class SeanceDAO {
 	public static ArrayList<Seance> listerSeanceTermineeDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSeanceTermineeDAO(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static ArrayList<Seance> listerSeanceTermineeDAO(Connection connexion) {
+		try {
+			
 			String sql = "SELECT * FROM Seance WHERE status = 'TERMINEE'";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			ResultSet rs = pstmt.executeQuery();

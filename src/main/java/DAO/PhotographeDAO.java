@@ -5,11 +5,23 @@ import java.util.ArrayList;
 import entity.Photographe;
 
 public class PhotographeDAO {
-	
+
 	public static Photographe obtenirPhotographeParIdDAO(int id) {
-		// Récupérer le Photographe par son ID
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return obtenirPhotographeParIdDAO(id, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+
+	
+	public static Photographe obtenirPhotographeParIdDAO(int id, Connection connexion) {
+		// Récupérer le Photographe par son ID
+		try {
+			
 			String sql = "SELECT * FROM Photographe WHERE id = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setInt(1, id);
@@ -38,11 +50,23 @@ public class PhotographeDAO {
 	 * @param nom du photographe
 	 * @return photographe 
 	 */
-	
+
 	public static Photographe obtenirPhotographeParNomDAO(String nom) {
-		// Récupérer le Photographe par son ID
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return obtenirPhotographeParNomDAO(nom, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+
+	
+	public static Photographe obtenirPhotographeParNomDAO(String nom, Connection connexion) {
+		// Récupérer le Photographe par son ID
+		try {
+			
 			String sql = "SELECT * FROM Photographe WHERE nom = ?";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setString(1, nom);
@@ -70,6 +94,18 @@ public class PhotographeDAO {
 	public static ArrayList<Photographe> listerPhotographeDAO() {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return listerPhotographeDAO(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+
+
+	public static ArrayList<Photographe> listerPhotographeDAO(Connection connexion) {
+		try {
+			
 			String sql = "SELECT * FROM Photographe";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			ResultSet rs = pstmt.executeQuery();
@@ -95,11 +131,23 @@ public class PhotographeDAO {
         }
 	}
 
-	public static ArrayList<Integer> listerIdPhotographeDAO() {
-		String sql = "SELECT id FROM Photographe";
-		Connection connexion;
+	public static ArrayList<Integer> listerIdPhotographeDAO(){
 		try {
-			connexion = GestionnaireBDD.getConnection();
+			Connection connexion = GestionnaireBDD.getConnection();
+			return listerIdPhotographeDAO(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static ArrayList<Integer> listerIdPhotographeDAO(Connection connexion) {
+		String sql = "SELECT id FROM Photographe";
+		try {
+			
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			ResultSet rs = pstmt.executeQuery();
 			ArrayList<Integer> listeId = new ArrayList<>();
@@ -114,10 +162,24 @@ public class PhotographeDAO {
             throw new RuntimeException("Erreur BDD", e);
         }
 	}
-	
-	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif) {
+
+
+	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			creerPhotographeDAO(nom, email, specialites, estActif, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+	
+	public static void creerPhotographeDAO(String nom, String email, ArrayList<String> specialites, boolean estActif, Connection connexion) {
+		try {
+			
 			String sql = "INSERT INTO Photographe (nom, email, estActif) VALUES (?, ?, ?)";
 			PreparedStatement pstmt = connexion.prepareStatement(sql);
 			pstmt.setString(1, nom);
@@ -148,9 +210,23 @@ public class PhotographeDAO {
 		}
 	}
 	
-	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites) {
+
+
+	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			modifierPhotographeDAO(id, nom, email, specialites, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList<String> specialites,Connection connexion) {
+		try {
+			
 			String sql = "UPDATE Photographe SET";
 			if (nom != null) {
 				sql += " nom = ?,";
@@ -190,8 +266,21 @@ public class PhotographeDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
+
+
+	public static void supprimerPhotographeDAO(int id){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			supprimerPhotographeDAO(id, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
 	
-	public static void supprimerPhotographeDAO(int id) {
+	public static void supprimerPhotographeDAO(int id, Connection connexion) {
 		try {
 			// Supprimer les spécialités du photographe
 			ArrayList<String> specialites = SpecialiteDAO.listerSpecialites(id);
@@ -199,7 +288,6 @@ public class PhotographeDAO {
 				SpecialiteDAO.supprimerSpecialite(id, specialite);
 			}
 			
-			Connection connexion = GestionnaireBDD.getConnection();
 			String sql1 = "DELETE FROM Photographe WHERE id = ?";
 			PreparedStatement pstmt1 = connexion.prepareStatement(sql1);
 			pstmt1.setInt(1, id);
@@ -216,9 +304,23 @@ public class PhotographeDAO {
 		}
 	}
 	
-	public static void changerStatutPhotographeDAO(int id) {
+
+
+	public static void changerStatutPhotographeDAO(int id){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			changerStatutPhotographeDAO(id, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+	public static void changerStatutPhotographeDAO(int id, Connection connexion) {
+		try {
 			System.out.println("DEBUG: Tentative de changement de statut pour id=" + id);
 			
 			// Récupérer le statut actuel
@@ -264,11 +366,24 @@ public class PhotographeDAO {
 			throw new RuntimeException("Erreur BDD", e);
 		}
 	}
-	
-	public static ArrayList<Photographe> listerPhotographeParSpecialite(String specialite) {
-	    try {
-	        Connection connexion = GestionnaireBDD.getConnection();
 
+
+
+
+	public static ArrayList<Photographe> listerPhotographeParSpecialite(String specialite){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			return listerPhotographeParSpecialite(specialite, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+	
+	public static ArrayList<Photographe> listerPhotographeParSpecialite(String specialite, Connection connexion) {
+	    try {
 	        String sql = 
 	            "SELECT p.id, p.nom, p.email, p.estActif " +
 	            "FROM EstSpecialiste e " +
