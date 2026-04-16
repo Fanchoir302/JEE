@@ -1,1 +1,47 @@
 # JEE
+LA BRANCHE MAIN EST LA PLUS A JOUR !
+
+- JDK 21
+- Tomcat 10
+  
+Equipe :
+- AUBRY Chloé
+- BIHET Lucie
+- BRULE Quentin
+- JOURDIN Clem
+- ROUCHOUZE Hélène
+
+
+
+## Executable
+
+### Makefile (Linux)
+Pour qu’il fonctionne correctement de votre côté il faut que vous changiez la toute première ligne du makefile pour qu’elle contienne le dossier d’installation de votre serveur tomcat.
+
+La commande 
+`make`
+crée l’archive target/JEE.war
+
+La commande 
+`make run`
+vous permet de déployer l’archive sur votre serveur tomcat, et vous pouvez vérifier qu’il fonctionne en allant sur http://localhost:8080/JEE
+
+La commande 
+`make stop`
+arrête le serveur tomcat (n’oubliez pas de faire ça si vous voulez tester avec eclipse)
+
+La commande 
+`make clean`
+supprime les fichiers qui ont été créer pour faire tourner le serveur
+
+### Avec Eclipse
+
+Faire clique droit sur le projet -> Export -> Web -> WAR
+
+Déposer le fichier WAR dans le dossier webapps de son serveur Tomcat
+
+Aller dans Tomcat -> bin et lancer startup.bat
+
+Aller sur http://localhost:8080/JEE
+
+Fermer le terminal de Tomcat pour fermer le serveur

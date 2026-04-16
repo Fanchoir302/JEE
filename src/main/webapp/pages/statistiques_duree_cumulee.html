@@ -1,0 +1,81 @@
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="../styles/style.css">
+<script src="../scripts/navbar.js"></script>
+
+<style>
+table, th, td {
+  border: 1px solid;
+  padding:5px;
+}
+table {
+  border-collapse: collapse;
+}
+div {
+margin-top: 10px;}
+
+.statut-actif {
+  background-color: #d4edda;
+  color: #155724;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.statut-inactif {
+  background-color: #f8d7da;
+  color: #721c24;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+</style>
+
+<script>
+function loadStatistiques(url) {
+        fetch(url)
+        .then(response => response.json())
+        .then(response => process(response))
+        .catch(error => alert("Erreur : " + error));
+    }
+
+function process(statistiques) {
+    var liste_statistiques = document.getElementById("liste_statistiques");
+    if (liste_statistiques.hasChildNodes()) {
+        liste_statistiques.removeChild(liste_statistiques.firstChild);
+    }
+    var table = document.createElement("table");
+    // Créer les en-têtes
+    var thead = document.createElement("thead");
+    var tr_header = document.createElement("tr");
+    var headers = ["Photographe", "Durée cumulée (min)"];
+    for (var header of headers) {
+        var th = document.createElement("th");
+        th.append(header);
+        tr_header.appendChild(th);
+    }
+    thead.appendChild(tr_header);
+    table.appendChild(thead);
+    for (var stat of statistiques) {
+        var tr = document.createElement("tr");
+        var td_photographe = document.createElement("td");
+        td_photographe.append(stat[1]);
+        var td_duree = document.createElement("td");
+        td_duree.append(stat[2]);
+        tr.appendChild(td_photographe);
+        tr.appendChild(td_duree);
+        table.appendChild(tr);
+    }
+    liste_statistiques.appendChild(table);
+}
+</script>
+
+</head>
+<body onload="loadStatistiques('/JEE/api/photographes/statistiques_duree_cumulee')">
+    <div id="navbar"></div>
+    <h1>Statistiques de durée cumulée</h1>
+    
+    <div id="liste_statistiques">
+        <!-- Les statistiques seront affichées ici -->
+    </div>

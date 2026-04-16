@@ -24,7 +24,7 @@ function process(seances) {
 	// Créer les en-têtes
 	var thead = document.createElement("thead");
 	var tr_header = document.createElement("tr");
-	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Statut"];
+	var headers = ["Date/Heure", "Durée (min)", "Lieu", "Type", "Photographe", "Client/Entreprise", "Statut"];
 	for (var header of headers) {
 		var th = document.createElement("th");
 		th.append(header);
@@ -45,12 +45,34 @@ function process(seances) {
 		td_lieu.append(seance.lieu);
 		var td_type = document.createElement("td");
 		td_type.append(seance.type);
+		var td_photographe = document.createElement("td");
+		// Afficher le nom du photographe
+		if (seance.photographeAssigne) {
+			td_photographe.append(seance.photographeAssigne.nom);
+		} else {
+			td_photographe.append("-");
+		}
+		var td_client = document.createElement("td");
+		// Vérifier si c'est une Personne (nom + prenom) ou une Entreprise (raisonSociale)
+		if (seance.clientAssigne) {
+			if (seance.clientAssigne.nom) {
+				td_client.append(seance.clientAssigne.nom + " " + seance.clientAssigne.prenom);
+			} else if (seance.clientAssigne.raisonSociale) {
+				td_client.append(seance.clientAssigne.raisonSociale);
+			} else {
+				td_client.append("-");
+			}
+		} else {
+			td_client.append("-");
+		}
 		var td_statut = document.createElement("td");
 		td_statut.append(seance.statut);
 		tr.appendChild(td_date);
 		tr.appendChild(td_duree);
 		tr.appendChild(td_lieu);
 		tr.appendChild(td_type);
+		tr.appendChild(td_photographe);
+		tr.appendChild(td_client);
 		tr.appendChild(td_statut);
 		table.appendChild(tr);
 	}

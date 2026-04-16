@@ -1,135 +1,350 @@
-/* Navbar container */
-.navbar {
-  display: flex;
-  background-color: #333;
-  font-family: Arial;
-}
+/* ============================================
+   VARIABLES & RESET GLOBAL
+   ============================================ */
 
-/* Links inside the navbar */
-.navbar a {
-  font-size: 16px;
-  color: white;
-  text-align: center;
-  padding: 14px 16px;
-  text-decoration: none;
-}
-
-/* The dropdown container */
-.dropdown {
-  overflow: visible;
-  position: relative;
-}
-
-/* Dropdown button */
-.dropdown .dropbtn {
-  font-size: 16px;
-  border: none;
-  outline: none;
-  color: white;
-  padding: 14px 16px;
-  background-color: inherit;
-  font-family: inherit; /* Important for vertical align on mobile phones */
-  margin: 0; /* Important for vertical align on mobile phones */
-}
-
-/* Add a red background color to navbar links on hover */
-.navbar a:hover, .dropdown:hover .dropbtn {
-  background-color: red;
-}
-
-/* Dropdown content (hidden by default) */
-.dropdown-content {
-  display: none;
-  position: absolute;
-  background-color: #f9f9f9;
-  min-width: 160px;
-  box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
-  z-index: 1;
-  top: 100%;
-  left: 0;
-  margin-top: -5px;
-  padding-top: 10px;
-}
-
-/* Links inside the dropdown */
-.dropdown-content a {
-  color: black;
-  padding: 12px 16px;
-  text-decoration: none;
-  display: block;
-  text-align: left;
-}
-
-/* Add a grey background color to dropdown links on hover */
-.dropdown-content a:hover {
-  background-color: #ddd;
-}
-
-/* Show the dropdown menu on hover */
-.dropdown:hover .dropdown-content {
-  display: block;
-}
-/* formulaire- */
-form {
-  background: #f4f4f4;
-  padding: 25px;
-  margin: 30px auto;
-  width: 450px;
-  border-radius: 8px;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
-  font-family: Arial;
-}
-
-/* label */
-form label {
-  display: block;
-  margin-top: 15px;
-  font-weight: bold;
-  color: #333;
-}
-
-/*champ de texte + select */
-form input[type="text"],
-form select {
-  width: 100%;
-  padding: 10px;
-  margin-top: 5px;
-  border: 1px solid #ccc;
-  border-radius: 5px;
-  font-size: 15px;
+* {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
-/*select multiple */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f5f5f5;
+  color: #2c3e50;
+  line-height: 1.6;
+  letter-spacing: 0.3px;
+}
+
+/* ============================================
+   NAVBAR - NAVIGATION PRINCIPALE
+   ============================================ */
+
+.navbar {
+  display: flex;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  gap: 0;
+}
+
+.dropdown {
+  overflow: visible;
+  position: relative;
+  flex: 1;
+}
+
+.dropdown .dropbtn {
+  width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  outline: none;
+  color: #ecf0f1;
+  padding: 16px 20px;
+  background-color: transparent;
+  font-family: inherit;
+  margin: 0;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dropdown .dropbtn:hover {
+  background-color: rgba(184, 134, 11, 0.2);
+  color: #d4af37;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  background-color: #fff;
+  min-width: 200px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  z-index: 1001;
+  top: 100%;
+  left: 0;
+  padding: 8px 0;
+  border-radius: 4px;
+  margin-top: 2px;
+}
+
+.dropdown-content a {
+  color: #2c3e50;
+  padding: 12px 20px;
+  text-decoration: none;
+  display: block;
+  text-align: left;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.dropdown-content a:hover {
+  background-color: #f0f0f0;
+  border-left: 4px solid #d4af37;
+  padding-left: 16px;
+  color: #d4af37;
+}
+
+.dropdown:hover .dropdown-content {
+  display: block;
+}
+
+/* ============================================
+   FORMULAIRES
+   ============================================ */
+
+form {
+  background: #fff;
+  padding: 40px;
+  margin: 40px auto;
+  max-width: 500px;
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e8e8e8;
+}
+
+form h2 {
+  text-align: center;
+  color: #1a1a1a;
+  margin-bottom: 30px;
+  font-size: 24px;
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+
+form label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+form input[type="text"],
+form input[type="email"],
+form input[type="password"],
+form input[type="date"],
+form input[type="number"],
+form select,
+form textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin-top: 6px;
+  margin-bottom: 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.3s ease;
+  background-color: #fafafa;
+}
+
+form input[type="text"]:focus,
+form input[type="email"]:focus,
+form input[type="password"]:focus,
+form input[type="date"]:focus,
+form input[type="number"]:focus,
+form select:focus,
+form textarea:focus {
+  border-color: #d4af37;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.1);
+  outline: none;
+}
+
 form select[multiple] {
   height: 120px;
+  padding: 10px;
 }
 
-/* bouton submit */
-form input[type="submit"] {
-  margin-top: 20px;
+form textarea {
+  resize: vertical;
+  min-height: 100px;
+}
+
+form input[type="submit"],
+form button[type="submit"] {
+  margin-top: 30px;
   width: 100%;
-  padding: 12px;
-  background-color: #333;
-  color: white;
+  padding: 13px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  color: #ecf0f1;
   border: none;
-  border-radius: 5px;
-  font-size: 16px;
+  border-radius: 4px;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
 }
 
-form input[type="submit"]:hover {
-  background-color: red; /* cohérent avec ta navbar */
+form input[type="submit"]:hover,
+form button[type="submit"]:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(29, 29, 29, 0.3);
+  background: linear-gradient(135deg, #d4af37 0%, #c49f2f 100%);
+  color: #1a1a1a;
 }
 
-/* Trucs jolis pour les tables */
-table, th, td {
-  border: 1px solid;
-  padding:5px;
-}
+/* ============================================
+   TABLEAUX
+   ============================================ */
+
 table {
+  width: 100%;
   border-collapse: collapse;
+  background-color: #fff;
+  margin: 20px auto;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  max-width: 1200px;
 }
+
+table thead {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  color: #ecf0f1;
+}
+
+table th {
+  padding: 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  border: none;
+}
+
+table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #e8e8e8;
+  font-size: 14px;
+}
+
+table tbody tr {
+  transition: all 0.2s ease;
+}
+
+table tbody tr:hover {
+  background-color: #f8f8f8;
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.1);
+}
+
+table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ============================================
+   CONTENEURS & ESPACEMENTS
+   ============================================ */
+
 div {
-margin-top: 10px;}
+  margin-top: 10px;
+}
+
+.container,
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+/* ============================================
+   TEXTE & TYPO
+   ============================================ */
+
+h1 {
+  font-size: 32px;
+  color: #1a1a1a;
+  margin-bottom: 20px;
+  font-weight: 300;
+  letter-spacing: 1px;
+}
+
+h2 {
+  font-size: 24px;
+  color: #2c3e50;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+h3 {
+  font-size: 18px;
+  color: #2c3e50;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+p {
+  color: #555;
+  margin-bottom: 12px;
+}
+
+/* ============================================
+   LIENS
+   ============================================ */
+
+a {
+  color: #d4af37;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  font-weight: 500;
+}
+
+a:hover {
+  color: #c49f2f;
+  text-decoration: underline;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+  .navbar {
+    flex-direction: column;
+  }
+
+  .dropdown {
+    width: 100%;
+  }
+
+  .dropdown .dropbtn {
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+
+  form {
+    padding: 30px 20px;
+    margin: 30px 15px;
+  }
+
+  table {
+    font-size: 12px;
+  }
+
+  table th,
+  table td {
+    padding: 10px 8px;
+  }
+
+  h1 {
+    font-size: 24px;
+  }
+}
