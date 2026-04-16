@@ -30,6 +30,14 @@ import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.QueryParam;
 import jakarta.ws.rs.core.Context;
 import jakarta.ws.rs.DELETE;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
 
 
@@ -37,31 +45,72 @@ import jakarta.ws.rs.DELETE;
 
 
 @Path("/seances")
+@Tag(name = "Gestion des Séances", description = "API permettant de gérer le cycle de vie des séances")
 public class SeanceController {
 
-	@GET
+    @GET
     @Path("/listerParPersonneEntreprise")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = "Lister les séances par clients personnes ou entreprises",
+        description = "Retourne toutes les séances associées à des clients personnes ou entreprises."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Liste des séances récupérée avec succès",
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Seance.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
     public ArrayList<Seance> listerSeancesParPersonneEntreprise() {
         return SeanceDAO.listerSeanceDAOParPersonneEntreprise();
     }
     
     
-	@POST
-	@Path("/edit")
-	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
-	@Produces(MediaType.TEXT_PLAIN)
-	public Response modifierPhotographe(
-	        @FormParam("idPhotographeActuel") int idPhotographeActuel,
-	        @FormParam("dateHeureActuelle") String dateHeureActuelleStr,
-	        @FormParam("date") String dateStr,
-	        @FormParam("heure") String heureStr,
-	        @FormParam("duree") int duree,
-	        @FormParam("lieu") String lieu,
-	        @FormParam("type") String type,
-	        @FormParam("idPhotographe") int idPhotographe,
-	        @FormParam("idClient") int idClient
-	) {
+    @POST
+    @Path("/edit")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = "Modifier une séance",
+        description = "Met à jour une séance existante en modifiant le photographe, la date, l'heure, la durée, le lieu ou le type."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Séance modifiée avec succès",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Données invalides ou format de date incorrect",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public Response modifierPhotographe(
+            @FormParam("idPhotographeActuel") @Parameter(description = "Identifiant du photographe actuel") int idPhotographeActuel,
+            @FormParam("dateHeureActuelle") @Parameter(description = "Date et heure actuelles de la séance au format ISO") String dateHeureActuelleStr,
+            @FormParam("date") @Parameter(description = "Nouvelle date de la séance au format ISO") String dateStr,
+            @FormParam("heure") @Parameter(description = "Nouvelle heure de la séance au format HH:mm") String heureStr,
+            @FormParam("duree") @Parameter(description = "Durée de la séance en minutes") int duree,
+            @FormParam("lieu") @Parameter(description = "Lieu de la séance") String lieu,
+            @FormParam("type") @Parameter(description = "Type de séance") String type,
+            @FormParam("idPhotographe") @Parameter(description = "Identifiant du photographe") int idPhotographe,
+            @FormParam("idClient") @Parameter(description = "Identifiant du client") int idClient
+    ) {
 		try {
 	
 
@@ -115,13 +164,34 @@ public class SeanceController {
 	    }
 	}
 	
-	@POST
+    @POST
     @Path("/changerStatutSeanceConfirmee/{date}/{photographeId}")
     @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = "Confirmer une séance",
+        description = "Change le statut d'une séance pour le marquer comme confirmée."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Séance confirmée avec succès",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Données invalides ou format de date incorrect",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
     public String changerStatutSeanceConfirmee(
-    		@PathParam("date") String date,
-            @PathParam("photographeId") int photographeId)
-    	throws SQLException {
+            @PathParam("date") @Parameter(description = "Date et heure de la séance au format ISO", required = true) String date,
+            @PathParam("photographeId") @Parameter(description = "Identifiant du photographe", required = true) int photographeId)
+        throws SQLException {
 		try {
 			LocalDateTime dateTime = LocalDateTime.parse(date);
 			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
@@ -132,13 +202,34 @@ public class SeanceController {
 		}
     }
 	
-	@POST
+    @POST
     @Path("/changerStatutSeanceAnnulee/{date}/{photographeId}")
     @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = "Annuler une séance",
+        description = "Change le statut d'une séance pour le marquer comme annulée."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Séance annulée avec succès",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Données invalides ou format de date incorrect",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
     public String changerStatutSeanceAnnulee(
-    		@PathParam("date") String date,
-            @PathParam("photographeId") int photographeId)
-    	throws SQLException {
+            @PathParam("date") @Parameter(description = "Date et heure de la séance au format ISO", required = true) String date,
+            @PathParam("photographeId") @Parameter(description = "Identifiant du photographe", required = true) int photographeId)
+        throws SQLException {
 		try {
 			LocalDateTime dateTime = LocalDateTime.parse(date);
 			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
@@ -149,13 +240,34 @@ public class SeanceController {
 		}
     }
 	
-	@POST
+    @POST
     @Path("/changerStatutSeanceTerminee/{date}/{photographeId}")
     @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = "Terminer une séance",
+        description = "Change le statut d'une séance pour le marquer comme terminée."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Séance terminée avec succès",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Données invalides ou format de date incorrect",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
     public String changerStatutSeanceTerminee(
-    		@PathParam("date") String date,
-            @PathParam("photographeId") int photographeId)
-    	throws SQLException {
+            @PathParam("date") @Parameter(description = "Date et heure de la séance au format ISO", required = true) String date,
+            @PathParam("photographeId") @Parameter(description = "Identifiant du photographe", required = true) int photographeId)
+        throws SQLException {
 		try {
 			LocalDateTime dateTime = LocalDateTime.parse(date);
 			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);
@@ -170,6 +282,25 @@ public class SeanceController {
     @GET
     @Path("/getSpecialites")
     @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = "Lister toutes les spécialités",
+        description = "Retourne la liste de toutes les spécialités de séances disponibles."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Liste des spécialités récupérée avec succès",
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = String.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
     public ArrayList<String> getSpecialites() {
         return SpecialiteDAO.listerToutesSpecialites();
     }
@@ -178,45 +309,152 @@ public class SeanceController {
     @GET
     @Path("/getPhotographesParSpecialite/{type}")
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<Photographe> getPhotographesParSpecialite(@PathParam("type") String type) {
+    @Operation(
+        summary = "Lister les photographes par spécialité",
+        description = "Retourne la liste des photographes correspondant à une spécialité donnée."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Liste des photographes récupérée avec succès",
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Photographe.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public ArrayList<Photographe> getPhotographesParSpecialite(@PathParam("type") @Parameter(description = "Type de spécialité", required = true) String type) {
         return PhotographeDAO.listerPhotographeParSpecialite(type);
     }
     
     @GET
     @Path("/getPhotographesActifsParSpecialite/{type}")
     @Produces(MediaType.APPLICATION_JSON)
-    public ArrayList<Photographe> getPhotographesActifsParSpecialite(@PathParam("type") String type) {
+    @Operation(
+        summary = "Lister les photographes actifs par spécialité",
+        description = "Retourne la liste des photographes actifs pour une spécialité donnée."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Liste des photographes actifs récupérée avec succès",
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Photographe.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public ArrayList<Photographe> getPhotographesActifsParSpecialite(@PathParam("type") @Parameter(description = "Type de spécialité", required = true) String type) {
         return PhotographeDAO.listerPhotographesActifsParSpecialite(type);
     }
     
-	@GET
-	@Path("/lister")
-	@Produces(MediaType.APPLICATION_JSON)
-	public ArrayList<Seance> listerSeances() {
-		return SeanceDAO.listerSeanceDAO();
-	}
-	
-	@GET
-	@Path("/listerTerminee")
-	@Produces(MediaType.APPLICATION_JSON)
-	public ArrayList<Seance> listerSeancesTerminees(@Context HttpServletRequest request) {
-		return SeanceDAO.listerSeanceTermineeDAO();
-	}
-
-	@GET
-	@Path("/hello")
-	@Produces(MediaType.TEXT_PLAIN)
-	public String hello() {
-		return "Hello World!";
-	}
-	
-	@GET
-	@Path("/facture")
-	@Produces("application/pdf")
-	public Response getFacture(
-			@QueryParam("date") String dateString,
-			@QueryParam("photographe") int photographeId
-	) {
+    @GET
+    @Path("/lister")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = "Lister toutes les séances",
+        description = "Retourne la liste de toutes les séances enregistrées."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Liste des séances récupérée avec succès",
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Seance.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public ArrayList<Seance> listerSeances() {
+        return SeanceDAO.listerSeanceDAO();
+    }
+    
+    @GET
+    @Path("/listerTerminee")
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = "Lister les séances terminées",
+        description = "Retourne la liste des séances qui ont été terminées."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Liste des séances terminées récupérée avec succès",
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Seance.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public ArrayList<Seance> listerSeancesTerminees(@Context HttpServletRequest request) {
+        return SeanceDAO.listerSeanceTermineeDAO();
+    }
+    @GET
+    @Path("/hello")
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = "Vérifier le service des séances",
+        description = "Endpoint de test pour vérifier que le service des séances est disponible."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Service disponible",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        )
+    })
+    public String hello() {
+        return "Hello World!";
+    }
+    
+    @GET
+    @Path("/facture")
+    @Produces("application/pdf")
+    @Operation(
+        summary = "Générer une facture PDF",
+        description = "Retourne le PDF de la facture pour une séance donnée en fonction de la date et du photographe."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Facture PDF générée avec succès",
+            content = @Content(mediaType = "application/pdf")
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Données invalides ou format de date incorrect",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public Response getFacture(
+            @QueryParam("date") @Parameter(description = "Date et heure de la séance au format ISO", required = true) String dateString,
+            @QueryParam("photographe") @Parameter(description = "Identifiant du photographe", required = true) int photographeId
+    ) {
 		
 		try {
 			LocalDateTime date = LocalDateTime.parse(dateString);
@@ -236,17 +474,38 @@ public class SeanceController {
 	}
 
 
-	@POST
-	@Path("/creer")
-	@Consumes(MediaType.APPLICATION_FORM_URLENCODED) // Important pour les formulaires standards
+    @POST
+    @Path("/creer")
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
     @Produces(MediaType.TEXT_PLAIN)
-    public Response creerSeance(@FormParam("date") String date, 
-                               @FormParam("heure") String heure,
-		                       @FormParam("duree") int duree,
-                               @FormParam("lieu") String lieu,
-                               @FormParam("photographe") int photographeId,
-                               @FormParam("specialite") String type,
-                               @FormParam("client") String email_client) {
+    @Operation(
+        summary = "Créer une séance",
+        description = "Ajoute une nouvelle séance avec date, heure, durée, lieu, photographe, spécialité et client."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Séance créée avec succès",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Données invalides ou absentes",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public Response creerSeance(@FormParam("date") @Parameter(description = "Date de la séance au format ISO", required = true) String date,
+                               @FormParam("heure") @Parameter(description = "Heure de la séance au format HH:mm", required = true) String heure,
+	                               @FormParam("duree") @Parameter(description = "Durée de la séance en minutes", required = true) int duree,
+                               @FormParam("lieu") @Parameter(description = "Lieu de la séance", required = true) String lieu,
+                               @FormParam("photographe") @Parameter(description = "Identifiant du photographe", required = true) int photographeId,
+                               @FormParam("specialite") @Parameter(description = "Type de spécialité", required = true) String type,
+                               @FormParam("client") @Parameter(description = "Email du client", required = true) String email_client) {
         try {
             LocalDate dateParsed = LocalDate.parse(date);
             LocalTime heureParsed = LocalTime.parse(heure);
@@ -282,11 +541,32 @@ public class SeanceController {
         }
     }
 	
-	@DELETE
-	public Response supprimerSeance(
-			@QueryParam("date") String dateString,
-			@QueryParam("photographe") int photographeId
-			) {
+    @DELETE
+    @Operation(
+        summary = "Supprimer une séance",
+        description = "Supprime une séance existante en fonction de sa date et du photographe associé."
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Séance supprimée avec succès",
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = "400",
+            description = "Données invalides ou format de date incorrect",
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Erreur interne du serveur",
+            content = @Content
+        )
+    })
+    public Response supprimerSeance(
+            @QueryParam("date") @Parameter(description = "Date et heure de la séance au format ISO", required = true) String dateString,
+            @QueryParam("photographe") @Parameter(description = "Identifiant du photographe", required = true) int photographeId
+            ) {
 		System.out.println("Tentative de suppression détectée");
 		
 		LocalDateTime date = LocalDateTime.parse(dateString);

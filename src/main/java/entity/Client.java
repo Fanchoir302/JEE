@@ -1,31 +1,19 @@
 package entity;
 
-/** 
- * @swagger
- * components:
- *   schemas:
- *     Client:
- *       type: object
- *       description : client du studio de photographie
- *       required:
- *         - adressePostale
- *         - email
- *       properties:
- *         adressePostale:
- *           type: string
- *           description: l'adresse postale du client
- *         email:
- *           type: string
- *           description: l'adresse mail du client
- *       example:
- *          adressePostale: "9 rue Enssat 22300 Lannion"
- *          email: "stephanie2monaco@enssat.fr"
- */
+import jakarta.xml.bind.annotation.XmlRootElement;
+import io.swagger.v3.oas.annotations.media.Schema;
 
+@XmlRootElement
+@Schema(description = "Représentation d'un client dans le système")
 public abstract class Client {
 	
+	@Schema(description = "Identifiant unique du client", example = "45", accessMode = Schema.AccessMode.READ_ONLY)
 	private int id;
+
+	@Schema(description = "Adresse postale du client", example = "9 rue Enssat 22300 Lannion", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String adressePostale;
+
+	@Schema(description = "Adresse email du client", example = "stephanie2monaco@enssat.fr", format = "email", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String email;
 	
 	/**

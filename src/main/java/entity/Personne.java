@@ -1,29 +1,16 @@
 package entity;
 
-/** 
- * @swagger
- * components:
- *   schemas:
- *     Personne:
- *       type: object
- *       required:
- *         - nom
- *         - prenom
- *       properties:
- *         nom:
- *           type: string
- *           description: nom de famille de la personne
- *         prenom:
- *           type: string
- *           description: prénom de la personne
- *       example:
- *         	nom: "De Monaco"
- *          prenom: "Stéphanie"
- */
+import jakarta.xml.bind.annotation.XmlRootElement;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@XmlRootElement
+@Schema(description = "Représentation d'une personne cliente")
 public class Personne extends Client{
 	
 	
+	@Schema(description = "Nom de famille de la personne", example = "De Monaco", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String nom;
+	@Schema(description = "Prénom de la personne", example = "Stéphanie", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String prenom;
 	
 	/**

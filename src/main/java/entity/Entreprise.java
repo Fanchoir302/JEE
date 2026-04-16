@@ -1,22 +1,13 @@
 package entity;
 
-/** 
- * @swagger
- * components:
- *   schemas:
- *     Entreprise:
- *       type: object
- *       required:
- *         - raisonSociale
- *       properties:
- *         raisonSociale:
- *           type: string
- *           description: raison sociale de l'entreprise
- *       example:
- *         	raisonSociale: "Les Lannionnaises"
- */
+import jakarta.xml.bind.annotation.XmlRootElement;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@XmlRootElement
+@Schema(description = "Représentation d'une entreprise cliente")
 public class Entreprise extends Client{
 	
+	@Schema(description = "Raison sociale de l'entreprise", example = "Les Lannionnaises", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String raisonSociale;
 
 	/**

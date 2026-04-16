@@ -1,49 +1,29 @@
-package entity;
+﻿package entity;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import jakarta.xml.bind.annotation.XmlRootElement;
+import io.swagger.v3.oas.annotations.media.Schema;
 
-/** 
- * @swagger
- * components:
- *   schemas:
- *     Photographe:
- *       type: object
- *       description : photographe du studio de photographie
- *       required:
- *         - nom
- *         - email
- * 		   - specialites
- * 	       - estActif
- *       properties:
- *         nom:
- *           type: string
- *           description: le nom du photographe
- *         email:
- *           type: string
- *           description: l'adresse mail du photographe
- * 	       specialites:
- *           type: array
- *           items:
- *             type: string
- *           description: la liste des spécialités du photographe (Reportage, mariage et fêtes, famille...)
- * 	       estActif:
- * 		     type: boolean
- * 	         description: le statut d'activité du photographe (true pour actif, false pour inactif)
- *       example:
- *          nom: "Stephanie Monaco"
- *          email: "stephanie2monaco@enssat.fr"
- * 		    specialites: ["Reportage", "mariage et fêtes"]
- * 		    estActif: true
- */
+@XmlRootElement
+@Schema(description = "Représentation d'un photographe du studio")
 public class Photographe {
 	/**
 	 * Un photographe est caractérisé par un nom, un email, une ou plusieurs spécialités (Reportage, mariage et fêtes, famille), un statut (actif / inactif).
 	 */
+	@Schema(description = "Identifiant unique du photographe", example = "45", accessMode = Schema.AccessMode.READ_ONLY)
 	private int id;
+
+	@Schema(description = "Nom du photographe", example = "Stephanie Monaco", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String nom;
+
+	@Schema(description = "Adresse email du photographe", example = "stephanie2monaco@enssat.fr", format = "email", requiredMode = Schema.RequiredMode.REQUIRED)
 	private String email;
+
+	@Schema(description = "Liste des spécialités du photographe", example = "[\"Reportage\", \"mariage et fêtes\"]")
 	private List<String> specialites;
+
+	@Schema(description = "Statut d'activité du photographe", example = "true")
 	private boolean estActif;
 	
 	public Photographe(int id, String nom, String email, List<String> specialites, boolean estActif) {
@@ -197,3 +177,4 @@ public class Photographe {
 	
 
 }
+
