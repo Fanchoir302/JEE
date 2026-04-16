@@ -1,8 +1,18 @@
 # JEE
+LA BRANCHE MAIN EST LA PLUS A JOUR !
 
 - JDK 21
 - Tomcat 10
+  
+Equipe :
+- AUBRY Chloé
+- BIHET Lucie
+- BRULE Quentin
+- JOURDIN Clem
+- ROUCHOUZE Hélène
 
+## Inclure le .env
+Il faut placer le .env fournit dans le dossier "src/main/resources" pour pouvoir se connecter à la base de données.
 
 ## Executable
 
