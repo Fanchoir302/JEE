@@ -85,12 +85,7 @@ button {
 </style>
 
 <script>
-function fct_planifier(date, photographeId) {
-	console.log("On planifie la séance du " + date + " avec " + photographeId);
-}
-
 function fct_confirmer(date, photographeId) {
-	console.log("On confirme la séance du " + date + " avec " + photographeId);
 	fetch('/JEE/api/seances/changerStatutSeanceConfirmee/'
 		    + encodeURIComponent(date)
 		    + '/'
@@ -106,7 +101,6 @@ function fct_confirmer(date, photographeId) {
 }
 
 function fct_terminer(date, photographeId) {
-	console.log("On termine la séance du " + date + " avec " + photographeId);
 	fetch('/JEE/api/seances/changerStatutSeanceTerminee/'
 		    + encodeURIComponent(date)
 		    + '/'
@@ -122,7 +116,6 @@ function fct_terminer(date, photographeId) {
 }
 
 function fct_annuler(date, photographeId) {
-	console.log("On annule la séance du " + date + " avec " + photographeId);
 	fetch('/JEE/api/seances/changerStatutSeanceAnnulee/'
 		    + encodeURIComponent(date)
 		    + '/'
@@ -143,8 +136,7 @@ const statuts = {
 	    btn: "btn-planifier",
 	    texte_label: "Planifiée",
 	    label: "statut-planifiee",
-	    actions_possibles: ["CONFIRMEE", "ANNULEE"],
-	    fonction: fct_planifier
+	    actions_possibles: ["CONFIRMEE", "ANNULEE"]
 	  },
 	  CONFIRMEE: {
 		texte_btn: "Confirmer",
