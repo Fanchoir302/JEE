@@ -3,11 +3,25 @@ package DAO;
 import java.sql.*;
 import java.util.ArrayList;
 
+
+
 public class SpecialiteDAO {
+
+    public static Boolean estSpecialiste(Integer idPhotographe, String specialite){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			return estSpecialiste(idPhotographe, specialite, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
     
-    public static Boolean estSpecialiste(Integer idPhotographe, String specialite) {
+    public static Boolean estSpecialiste(Integer idPhotographe, String specialite, Connection connexion){
         try {
-            Connection connexion = GestionnaireBDD.getConnection();
+            
             String sql = "SELECT * FROM EstSpecialiste WHERE photographe = ? AND specialite LIKE ?";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
@@ -21,9 +35,22 @@ public class SpecialiteDAO {
         }
     }
 
-    public static void ajouterSpecialite(Integer idPhotographe, String specialite) {
+
+    public static void ajouterSpecialite(Integer idPhotographe, String specialite){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			ajouterSpecialite(idPhotographe, specialite, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+    public static void ajouterSpecialite(Integer idPhotographe, String specialite, Connection connexion) {
         try {
-            Connection connexion = GestionnaireBDD.getConnection();
+            
             String sql = "INSERT INTO EstSpecialiste (photographe, specialite) VALUES (?, ?)";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
@@ -36,9 +63,22 @@ public class SpecialiteDAO {
         }
     }
 
-    public static void supprimerSpecialite(Integer idPhotographe, String specialite) {
+
+    public static void supprimerSpecialite(Integer idPhotographe, String specialite){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			supprimerSpecialite(idPhotographe, specialite, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+
+    public static void supprimerSpecialite(Integer idPhotographe, String specialite, Connection connexion) {
         try {
-            Connection connexion = GestionnaireBDD.getConnection();
             String sql = "DELETE FROM EstSpecialiste WHERE photographe = ? AND specialite LIKE ?";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
@@ -51,9 +91,21 @@ public class SpecialiteDAO {
         }
     }
 
-    public static ArrayList<String> listerSpecialites(Integer idPhotographe) {
+    public static ArrayList<String> listerSpecialites(Integer idPhotographe){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			return listerSpecialites(idPhotographe, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
+
+    public static ArrayList<String> listerSpecialites(Integer idPhotographe, Connection connexion) {
         try {
-            Connection connexion = GestionnaireBDD.getConnection();
+            
             String sql = "SELECT specialite FROM EstSpecialiste WHERE photographe = ?";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             pstmt.setInt(1, idPhotographe);
@@ -70,11 +122,22 @@ public class SpecialiteDAO {
         }
     }
     
+
+
+    public static ArrayList<String> listerToutesSpecialites(){
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			return listerToutesSpecialites( connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+
+	}
     
-    
-    public static ArrayList<String> listerToutesSpecialites() {
+    public static ArrayList<String> listerToutesSpecialites(Connection connexion) {
         try {
-            Connection connexion = GestionnaireBDD.getConnection();
             String sql = "SELECT nom FROM Specialite";
             PreparedStatement pstmt = connexion.prepareStatement(sql);
             ResultSet rs = pstmt.executeQuery();
