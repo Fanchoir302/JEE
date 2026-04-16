@@ -181,9 +181,16 @@ var liste_seance = document.getElementById("liste_seance");
 		btn_modifier.dataset.lieu = seance.lieu;
 		btn_modifier.dataset.duree = seance.dureeEnMinutes;
 		btn_modifier.dataset.type = seance.type;
+		
+		btn_modifier.dataset.statut = statut
 
 		btn_modifier.onclick = function () {
-		    preRemplirFormulaire(this.dataset);
+			if (this.dataset.statut == "TERMINEE") {
+				notify("Impossible de modifier une séance terminée", "warning");
+			}
+			else {
+				preRemplirFormulaire(this.dataset);
+			}
 		};
 
 
