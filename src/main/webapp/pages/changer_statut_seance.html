@@ -86,11 +86,11 @@ button {
 
 <script>
 function fct_planifier(date, photographeId) {
-	console.log("On planifie");
+	console.log("On planifie la séance du " + date + " avec " + photographeId);
 }
 
 function fct_confirmer(date, photographeId) {
-	console.log("On confirme");
+	console.log("On confirme la séance du " + date + " avec " + photographeId);
 	fetch('/JEE/api/seances/changerStatutSeanceConfirmee/'
 		    + encodeURIComponent(date)
 		    + '/'
@@ -106,11 +106,11 @@ function fct_confirmer(date, photographeId) {
 }
 
 function fct_terminer(date, photographeId) {
-	console.log("On termine");
+	console.log("On termine la séance du " + date + " avec " + photographeId);
 }
 
 function fct_annuler(date, photographeId) {
-	console.log("On annule");
+	console.log("On annule la séance du " + date + " avec " + photographeId);
 	fetch('/JEE/api/seances/changerStatutSeanceAnnulee/'
 		    + encodeURIComponent(date)
 		    + '/'
@@ -213,12 +213,17 @@ function process(seances) {
             var button = document.createElement("button");
             button.append(statuts[action].texte_btn);
             button.classList.add(statuts[action].btn);
+            button.setAttribute("date", seance.dateSeance)
+            button.setAttribute("photographeId", seance.photographeAssigne.id)
+            button.setAttribute("dateEtPhotographeId", seance.dateSeance + seance.photographeAssigne.id)
+            
             button.onclick = function () {
-            	const dateISO = seance.dateSeance.replace(" ", "T");
-                statuts[action].fonction(dateISO, seance.photographeAssigne.id);
-            };
-
-            td_actions.appendChild(button);
+	            const date = this.getAttribute("date");
+	            const photographeId = this.getAttribute("photographeId");
+	            const dateISO = date.replace(" ", "T");
+                statuts[action].fonction(dateISO, photographeId);
+	        };
+	        td_actions.appendChild(button);
         }
 		
 		tr.appendChild(td_date);
