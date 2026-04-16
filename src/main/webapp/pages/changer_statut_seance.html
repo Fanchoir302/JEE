@@ -98,7 +98,7 @@ function fct_confirmer(date, photographeId) {
 	})
     .then(response => response.text())
     .then(message => {
-    	notify(message, "success");
+    	notify(message, "info");
         loadSeances('/JEE/api/seances/lister');
     })
     .catch(error => notify("Erreur : " + error, "error"));
@@ -113,7 +113,7 @@ function fct_terminer(date, photographeId) {
 	})
     .then(response => response.text())
     .then(message => {
-    	notify(message, "success");
+    	notify(message, "info");
         loadSeances('/JEE/api/seances/lister');
     })
     .catch(error => notify("Erreur : " + error, "error"));
@@ -128,7 +128,7 @@ function fct_annuler(date, photographeId) {
 	})
     .then(response => response.text())
     .then(message => {
-    	notify(message, "success");
+    	notify(message, "info");
         loadSeances('/JEE/api/seances/lister');
     })
     .catch(error => notify("Erreur : " + error, "error"));
