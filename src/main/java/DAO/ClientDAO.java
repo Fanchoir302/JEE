@@ -13,6 +13,17 @@ public class ClientDAO {
 		// Retourner l'objet Personne ou Entreprise correspondant
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return obtenirClientParIdDAO(id, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+
+	public static Client obtenirClientParIdDAO(int id, Connection connexion) {
+		// Version avec injection de connexion pour les tests
+		try {
 			
 			// Vérifier si c'est une Personne
 			String sqlPersonne = "SELECT c.email, c.adresse, p.nom, p.prenom " +
@@ -61,14 +72,24 @@ public class ClientDAO {
 
 
 
-
-
-
 	public static Client obtenirClientParEmailDAO(String email) {
 		// JOIN sur Personne et Entreprise pour découvrir le type
 		// Retourner l'objet Personne ou Entreprise correspondant
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			return obtenirClientParEmailDAO(email, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+
+
+	public static Client obtenirClientParEmailDAO(String email, Connection connexion) {
+		// JOIN sur Personne et Entreprise pour découvrir le type
+		// Retourner l'objet Personne ou Entreprise correspondant
+		try {
 			
 			// Vérifier si c'est une Personne
 			String sqlPersonne = "SELECT c.id, c.email, c.adresse, p.nom, p.prenom " +
@@ -113,15 +134,29 @@ public class ClientDAO {
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Erreur BDD", e);
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+
+
+	public static ArrayList<Client> listerClientDAO() {
+		// JOIN sur Personne et Entreprise pour découvrir le type
+		// Retourner l'objet Personne ou Entreprise correspondant
+		try {
+			Connection connexion = GestionnaireBDD.getConnection();
+			return listerClientDAO(connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
 		}
 	}
 
 
 
-	public static ArrayList<Client> listerClientDAO() {
+	public static ArrayList<Client> listerClientDAO(Connection connexion) {
 		try {
-			Connection connexion = GestionnaireBDD.getConnection();
+			
 			ArrayList<Client> clients = new ArrayList<>();
 			
 			// Lister les Personnes
@@ -161,13 +196,25 @@ public class ClientDAO {
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Erreur BDD", e);
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
 		}
 	}
 	
+
+
 	public static void creerPersonneDAO(String adresse, String email, String nom, String prenom) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			creerPersonneDAO(adresse, email, nom, prenom, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+	
+	public static void creerPersonneDAO(String adresse, String email, String nom, String prenom, Connection connexion) {
+		try {
 			
 			// Insérer dans Client
 			String sqlClient = "INSERT INTO Client (adresse, email) VALUES (?, ?)";
@@ -200,6 +247,16 @@ public class ClientDAO {
 	public static void creerEntrepriseDAO(String adresse, String email, String raisonSociale) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			creerEntrepriseDAO(adresse, email, raisonSociale, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+	
+	public static void creerEntrepriseDAO(String adresse, String email, String raisonSociale, Connection connexion) {
+		try {
 			
 			// Insérer dans Client
 			String sqlClient = "INSERT INTO Client (adresse, email) VALUES (?, ?)";
@@ -231,6 +288,16 @@ public class ClientDAO {
 	public static void modifierPersonneDAO(int id, String adresse, String email, String nom, String prenom) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			modifierPersonneDAO(id, adresse, email, nom, prenom, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+	
+	public static void modifierPersonneDAO(int id, String adresse, String email, String nom, String prenom, Connection connexion) {
+		try {
 			
 			// Modifier Client
 			if (adresse != null || email != null) {
@@ -286,13 +353,23 @@ public class ClientDAO {
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Erreur BDD", e);
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
 		}
 	}
 	
 	public static void modifierEntrepriseDAO(int id, String adresse, String email, String raisonSociale) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			modifierEntrepriseDAO(id, adresse, email, raisonSociale, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+	
+	public static void modifierEntrepriseDAO(int id, String adresse, String email, String raisonSociale, Connection connexion) {
+		try {
 			
 			// Modifier Client
 			if (adresse != null || email != null) {
@@ -331,13 +408,23 @@ public class ClientDAO {
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Erreur BDD", e);
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
 		}
 	}
 	
 	public static void supprimerClientDAO(int id) {
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
+			supprimerClientDAO(id, connexion);
+		}
+		catch (SQLException e) {
+			e.printStackTrace();
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
+		}
+	}
+	
+	public static void supprimerClientDAO(int id, Connection connexion) {
+		try {
 			
 			// Supprimer les Seances du client
 			String sqlSeance = "DELETE FROM Seance WHERE client = ?";
@@ -365,7 +452,7 @@ public class ClientDAO {
 		}
 		catch (SQLException e) {
 			e.printStackTrace();
-			throw new RuntimeException("Erreur BDD", e);
+			throw new RuntimeException("Erreur BDD"+e.getMessage(), e);
 		}
 	}
 }

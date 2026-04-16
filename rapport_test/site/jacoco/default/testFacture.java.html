@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>testFacture.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">default</a> &gt; <span class="el_source">testFacture.java</span></div><h1>testFacture.java</h1><pre class="source lang-java linenums">import java.util.List;
+import java.io.FileOutputStream;
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+import entity.*;
+
+<span class="nc" id="L8">public class testFacture {</span>
+	public static void main(String[] args) {
+<span class="nc" id="L10">		LocalDateTime dateSeance = LocalDateTime.of(2027, 3, 20, 14, 30);</span>
+		
+<span class="nc" id="L12">		int dureeEnMinutes = 30;</span>
+		
+<span class="nc" id="L14">		String lieu = &quot;6 rue de Kerampont, 22300, Lannion, France&quot;;</span>
+		
+<span class="nc" id="L16">		List&lt;String&gt; specialites = List.of(&quot;Mariage&quot;, &quot;Fêtes&quot;);</span>
+<span class="nc" id="L17">		Photographe photographeAssigne = new Photographe(&quot;nomPhotographe&quot;, &quot;photographe@example.com&quot;, specialites, true);</span>
+		
+		// Client clientAssigne = new Entreprise(&quot;6 rue de Kerampont, 22300, Lannion, France&quot;, &quot;contact@irisa.fr&quot;, &quot;Irisa&quot;);
+<span class="nc" id="L20">		Client clientAssigne = new Personne(&quot;9 rue Enssat 22300 Lannion&quot;, &quot;stephanie2monaco@enssat.fr&quot;, &quot;De Monaco&quot;, &quot;Stéphanie&quot;);</span>
+		
+<span class="nc" id="L22">		String type = &quot;Fêtes&quot;;</span>
+		
+<span class="nc" id="L24">		BigDecimal prix = new BigDecimal(&quot;75.25&quot;);</span>
+		
+<span class="nc" id="L26">		Seance seance = new Seance(dateSeance, dureeEnMinutes, lieu, photographeAssigne, clientAssigne, type, prix);</span>
+		
+<span class="nc" id="L28">		seance.setStatut(Statuts.CONFIRMEE);</span>
+<span class="nc" id="L29">		seance.setStatut(Statuts.TERMINEE);</span>
+		
+//		System.out.println(seance);
+		
+		try {
+<span class="nc" id="L34">			byte[] pdfBytes = seance.generatePdfBytes();</span>
+			
+<span class="nc" id="L36">			try (FileOutputStream fos = new FileOutputStream(&quot;facture.pdf&quot;)) {</span>
+<span class="nc" id="L37">				fos.write(pdfBytes);</span>
+			}
+			
+<span class="nc" id="L40">			System.out.println(&quot;PDF généré avec succès !&quot;);</span>
+		}
+<span class="nc" id="L42">		catch (Exception e) {</span>
+<span class="nc" id="L43">			e.printStackTrace();</span>
+<span class="nc" id="L44">		}</span>
+<span class="nc" id="L45">	}</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

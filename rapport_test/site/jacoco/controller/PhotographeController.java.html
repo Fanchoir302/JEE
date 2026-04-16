@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PhotographeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">PhotographeController.java</span></div><h1>PhotographeController.java</h1><pre class="source lang-java linenums">package controller;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import entity.Photographe;
+import DAO.PhotographeDAO;
+import DAO.SpecialiteDAO;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+
+@Path(&quot;/photographes&quot;)
+<span class="nc" id="L23">public class PhotographeController {</span>
+    
+    @GET
+    @Path(&quot;/lister&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;Photographe&gt; listerPhotographes() {
+<span class="nc" id="L29">        return PhotographeDAO.listerPhotographeDAO();</span>
+    }
+    
+    @GET
+    @Path(&quot;/getIds&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;Integer&gt; getIds() {
+<span class="nc" id="L36">		return PhotographeDAO.listerIdPhotographeDAO();</span>
+    }
+    
+    @POST
+    @Path(&quot;/edit/{id}&quot;)
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String modifierPhotographe(
+            @PathParam(&quot;id&quot;) int id,
+            @FormParam(&quot;nom&quot;) String nom,
+            @FormParam(&quot;email&quot;) String email,
+            @FormParam(&quot;specialite&quot;) List&lt;String&gt; specialites
+    ) throws SQLException {
+
+<span class="nc" id="L50">    	ArrayList&lt;String&gt; liste = new ArrayList&lt;&gt;(specialites);</span>
+
+<span class="nc" id="L52">        PhotographeDAO.modifierPhotographeDAO(id, nom, email, liste);</span>
+
+<span class="nc" id="L54">        return &quot;Photographe modifié avec succès&quot;;</span>
+    }
+
+    @POST
+    @Path(&quot;/toggle/{id}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    public String togglePhotographe(@PathParam(&quot;id&quot;) int id) throws SQLException {
+<span class="nc" id="L61">        PhotographeDAO.changerStatutPhotographeDAO(id);</span>
+<span class="nc" id="L62">        return &quot;Statut du photographe modifié avec succès&quot;;</span>
+    }
+
+    @GET
+    @Path(&quot;/getSpecialites&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;String&gt; getSpecialites() {
+<span class="nc" id="L69">        return SpecialiteDAO.listerToutesSpecialites();</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Photographe getPhotographeParId(@PathParam(&quot;id&quot;) int id) throws SQLException {
+<span class="nc" id="L76">    	return PhotographeDAO.obtenirPhotographeParIdDAO(id);</span>
+    }
+
+
+    
+    @POST
+	@Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    public Response creerPhotographe(
+		@FormParam(&quot;nom&quot;) String nom,
+		@FormParam(&quot;email&quot;) String email,
+		@FormParam(&quot;specialite&quot;) List&lt;String&gt; specialites,
+		@FormParam(&quot;statut&quot;) boolean estActif
+	) {
+<span class="nc" id="L89">		ArrayList&lt;String&gt; liste = new ArrayList&lt;&gt;(specialites);</span>
+    	
+<span class="nc" id="L91">    	PhotographeDAO.creerPhotographeDAO(nom, email, liste, estActif);</span>
+    	
+<span class="nc" id="L93">    	return Response.ok(&quot;Photographe crée avec succès&quot;).build();</span>
+    }
+    
+    @DELETE
+	public Response supprimerPhotographe(
+			@QueryParam(&quot;id&quot;) int id) {
+<span class="nc" id="L99">		System.out.println(&quot;Tentative de suppression détectée&quot;);		</span>
+		
+<span class="nc" id="L101">		PhotographeDAO.supprimerPhotographeDAO(id);</span>
+
+<span class="nc" id="L103">		return Response.ok(&quot;Photographe supprimé avec succès&quot;).build();</span>
+	}
+
+    @GET
+    @Path(&quot;/statistiques_nb_seances&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;Object[]&gt; getTop5PhotographesParNombreSeances() {
+<span class="nc" id="L110">        return PhotographeDAO.top5PhotographeParNombreSeances();</span>
+    }
+
+    @GET
+    @Path(&quot;/statistiques_duree_cumulee&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    public ArrayList&lt;Object[]&gt; getTop5PhotographesParDureeCumuleeSeances() {
+<span class="nc" id="L117">        return PhotographeDAO.top5PhotographesParDureeCumuleeSeances();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

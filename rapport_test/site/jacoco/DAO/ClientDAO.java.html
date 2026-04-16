@@ -1,0 +1,460 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>ClientDAO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">DAO</a> &gt; <span class="el_source">ClientDAO.java</span></div><h1>ClientDAO.java</h1><pre class="source lang-java linenums">package DAO;
+
+import java.sql.*;
+import java.util.ArrayList;
+import entity.Client;
+import entity.Personne;
+import entity.Entreprise;
+
+<span class="nc" id="L9">public class ClientDAO {</span>
+
+	public static Client obtenirClientParIdDAO(int id) {
+		// JOIN sur Personne et Entreprise pour découvrir le type
+		// Retourner l'objet Personne ou Entreprise correspondant
+		try {
+<span class="nc" id="L15">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L16">			return obtenirClientParIdDAO(id, connexion);</span>
+		}
+<span class="nc" id="L18">		catch (SQLException e) {</span>
+<span class="nc" id="L19">			e.printStackTrace();</span>
+<span class="nc" id="L20">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+
+	public static Client obtenirClientParIdDAO(int id, Connection connexion) {
+		// Version avec injection de connexion pour les tests
+		try {
+			
+			// Vérifier si c'est une Personne
+<span class="fc" id="L29">			String sqlPersonne = &quot;SELECT c.email, c.adresse, p.nom, p.prenom &quot; +</span>
+									&quot;FROM Client c &quot; +
+									&quot;INNER JOIN Personne p ON c.id = p.id &quot; +
+									&quot;WHERE c.id = ?&quot;;
+<span class="fc" id="L33">			PreparedStatement pstmtPersonne = connexion.prepareStatement(sqlPersonne);</span>
+<span class="fc" id="L34">			pstmtPersonne.setInt(1, id);</span>
+<span class="fc" id="L35">			ResultSet rsPersonne = pstmtPersonne.executeQuery();</span>
+<span class="fc bfc" id="L36" title="All 2 branches covered.">			if (rsPersonne.next()) {</span>
+<span class="fc" id="L37">				Personne personne = new Personne(</span>
+<span class="fc" id="L38">					rsPersonne.getString(&quot;adresse&quot;),</span>
+<span class="fc" id="L39">					rsPersonne.getString(&quot;email&quot;),</span>
+<span class="fc" id="L40">					rsPersonne.getString(&quot;nom&quot;),</span>
+<span class="fc" id="L41">					rsPersonne.getString(&quot;prenom&quot;)</span>
+				);
+<span class="fc" id="L43">				personne.setId(id);</span>
+<span class="fc" id="L44">				return personne;</span>
+			}
+			
+			// Vérifier si c'est une Entreprise
+<span class="fc" id="L48">			String sqlEntreprise = &quot;SELECT c.email, c.adresse, e.raisonSociale &quot; +</span>
+									 &quot;FROM Client c &quot; +
+									 &quot;INNER JOIN Entreprise e ON c.id = e.id &quot; +
+									 &quot;WHERE c.id = ?&quot;;
+<span class="fc" id="L52">			PreparedStatement pstmtEntreprise = connexion.prepareStatement(sqlEntreprise);</span>
+<span class="fc" id="L53">			pstmtEntreprise.setInt(1, id);</span>
+<span class="fc" id="L54">			ResultSet rsEntreprise = pstmtEntreprise.executeQuery();</span>
+<span class="fc bfc" id="L55" title="All 2 branches covered.">			if (rsEntreprise.next()) {</span>
+<span class="fc" id="L56">				Entreprise entreprise = new Entreprise(</span>
+<span class="fc" id="L57">					rsEntreprise.getString(&quot;adresse&quot;),</span>
+<span class="fc" id="L58">					rsEntreprise.getString(&quot;email&quot;),</span>
+<span class="fc" id="L59">					rsEntreprise.getString(&quot;raisonSociale&quot;)</span>
+				);
+<span class="fc" id="L61">				entreprise.setId(id);</span>
+<span class="fc" id="L62">				return entreprise;</span>
+			}
+			
+<span class="fc" id="L65">			return null; // Aucun client trouvé avec cet ID</span>
+		}
+<span class="nc" id="L67">		catch (SQLException e) {</span>
+<span class="nc" id="L68">			e.printStackTrace();</span>
+<span class="nc" id="L69">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+
+
+
+	public static Client obtenirClientParEmailDAO(String email) {
+		// JOIN sur Personne et Entreprise pour découvrir le type
+		// Retourner l'objet Personne ou Entreprise correspondant
+		try {
+<span class="nc" id="L79">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L80">			return obtenirClientParEmailDAO(email, connexion);</span>
+		}
+<span class="nc" id="L82">		catch (SQLException e) {</span>
+<span class="nc" id="L83">			e.printStackTrace();</span>
+<span class="nc" id="L84">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+
+
+	public static Client obtenirClientParEmailDAO(String email, Connection connexion) {
+		// JOIN sur Personne et Entreprise pour découvrir le type
+		// Retourner l'objet Personne ou Entreprise correspondant
+		try {
+			
+			// Vérifier si c'est une Personne
+<span class="fc" id="L95">			String sqlPersonne = &quot;SELECT c.id, c.email, c.adresse, p.nom, p.prenom &quot; +</span>
+									&quot;FROM Client c &quot; +
+									&quot;INNER JOIN Personne p ON c.id = p.id &quot; +
+									&quot;WHERE c.email = ?&quot;;
+<span class="fc" id="L99">			PreparedStatement pstmtPersonne = connexion.prepareStatement(sqlPersonne);</span>
+<span class="fc" id="L100">			pstmtPersonne.setString(1, email);</span>
+<span class="fc" id="L101">			ResultSet rsPersonne = pstmtPersonne.executeQuery();</span>
+<span class="pc bpc" id="L102" title="1 of 2 branches missed.">			if (rsPersonne.next()) {</span>
+<span class="nc" id="L103">				Personne personne = new Personne(</span>
+<span class="nc" id="L104">					rsPersonne.getString(&quot;adresse&quot;),</span>
+<span class="nc" id="L105">					rsPersonne.getString(&quot;email&quot;),</span>
+<span class="nc" id="L106">					rsPersonne.getString(&quot;nom&quot;),</span>
+<span class="nc" id="L107">					rsPersonne.getString(&quot;prenom&quot;)</span>
+				);
+<span class="nc" id="L109">				personne.setEmail(email);</span>
+<span class="nc" id="L110">				personne.setId(rsPersonne.getInt(&quot;id&quot;));</span>
+<span class="nc" id="L111">				return personne;</span>
+			}
+			
+			// Vérifier si c'est une Entreprise
+<span class="fc" id="L115">			String sqlEntreprise = &quot;SELECT c.id, c.email, c.adresse, e.raisonSociale &quot; +</span>
+									 &quot;FROM Client c &quot; +
+									 &quot;INNER JOIN Entreprise e ON c.id = e.id &quot; +
+									 &quot;WHERE c.email = ?&quot;;
+<span class="fc" id="L119">			PreparedStatement pstmtEntreprise = connexion.prepareStatement(sqlEntreprise);</span>
+<span class="fc" id="L120">			pstmtEntreprise.setString(1, email);</span>
+<span class="fc" id="L121">			ResultSet rsEntreprise = pstmtEntreprise.executeQuery();</span>
+<span class="pc bpc" id="L122" title="1 of 2 branches missed.">			if (rsEntreprise.next()) {</span>
+<span class="fc" id="L123">				Entreprise entreprise = new Entreprise(</span>
+<span class="fc" id="L124">					rsEntreprise.getString(&quot;adresse&quot;),</span>
+<span class="fc" id="L125">					rsEntreprise.getString(&quot;email&quot;),</span>
+<span class="fc" id="L126">					rsEntreprise.getString(&quot;raisonSociale&quot;)</span>
+				);
+<span class="fc" id="L128">				entreprise.setEmail(email);</span>
+<span class="fc" id="L129">				entreprise.setId(rsEntreprise.getInt((&quot;id&quot;)));</span>
+<span class="fc" id="L130">				return entreprise;</span>
+			}
+			
+<span class="nc" id="L133">			return null; // Aucun client trouvé avec cette adresse email</span>
+		}
+<span class="nc" id="L135">		catch (SQLException e) {</span>
+<span class="nc" id="L136">			e.printStackTrace();</span>
+<span class="nc" id="L137">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+
+
+	public static ArrayList&lt;Client&gt; listerClientDAO() {
+		// JOIN sur Personne et Entreprise pour découvrir le type
+		// Retourner l'objet Personne ou Entreprise correspondant
+		try {
+<span class="nc" id="L146">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L147">			return listerClientDAO(connexion);</span>
+		}
+<span class="nc" id="L149">		catch (SQLException e) {</span>
+<span class="nc" id="L150">			e.printStackTrace();</span>
+<span class="nc" id="L151">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+
+
+
+	public static ArrayList&lt;Client&gt; listerClientDAO(Connection connexion) {
+		try {
+			
+<span class="fc" id="L160">			ArrayList&lt;Client&gt; clients = new ArrayList&lt;&gt;();</span>
+			
+			// Lister les Personnes
+<span class="fc" id="L163">			String sqlPersonne = &quot;SELECT c.id, c.email, c.adresse, p.nom, p.prenom &quot; +</span>
+									&quot;FROM Client c &quot; +
+									&quot;INNER JOIN Personne p ON c.id = p.id&quot;;
+<span class="fc" id="L166">			PreparedStatement pstmtPersonne = connexion.prepareStatement(sqlPersonne);</span>
+<span class="fc" id="L167">			ResultSet rsPersonne = pstmtPersonne.executeQuery();</span>
+<span class="fc bfc" id="L168" title="All 2 branches covered.">			while (rsPersonne.next()) {</span>
+<span class="fc" id="L169">				Personne personne = new Personne(</span>
+<span class="fc" id="L170">					rsPersonne.getString(&quot;adresse&quot;),</span>
+<span class="fc" id="L171">					rsPersonne.getString(&quot;email&quot;),</span>
+<span class="fc" id="L172">					rsPersonne.getString(&quot;nom&quot;),</span>
+<span class="fc" id="L173">					rsPersonne.getString(&quot;prenom&quot;)</span>
+				);
+<span class="fc" id="L175">				personne.setId(rsPersonne.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L176">				clients.add(personne);</span>
+<span class="fc" id="L177">			}</span>
+			
+			// Lister les Entreprises
+<span class="fc" id="L180">			String sqlEntreprise = &quot;SELECT c.id, c.email, c.adresse, e.raisonSociale &quot; +</span>
+									 &quot;FROM Client c &quot; +
+									 &quot;INNER JOIN Entreprise e ON c.id = e.id&quot;;
+<span class="fc" id="L183">			PreparedStatement pstmtEntreprise = connexion.prepareStatement(sqlEntreprise);</span>
+<span class="fc" id="L184">			ResultSet rsEntreprise = pstmtEntreprise.executeQuery();</span>
+<span class="fc bfc" id="L185" title="All 2 branches covered.">			while (rsEntreprise.next()) {</span>
+<span class="fc" id="L186">				Entreprise entreprise = new Entreprise(</span>
+<span class="fc" id="L187">					rsEntreprise.getString(&quot;adresse&quot;),</span>
+<span class="fc" id="L188">					rsEntreprise.getString(&quot;email&quot;),</span>
+<span class="fc" id="L189">					rsEntreprise.getString(&quot;raisonSociale&quot;)</span>
+				);
+<span class="fc" id="L191">				entreprise.setId(rsEntreprise.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L192">				clients.add(entreprise);</span>
+<span class="fc" id="L193">			}</span>
+			
+<span class="fc" id="L195">			return clients;</span>
+		}
+<span class="nc" id="L197">		catch (SQLException e) {</span>
+<span class="nc" id="L198">			e.printStackTrace();</span>
+<span class="nc" id="L199">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+	
+
+
+	public static void creerPersonneDAO(String adresse, String email, String nom, String prenom) {
+		try {
+<span class="nc" id="L207">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L208">			creerPersonneDAO(adresse, email, nom, prenom, connexion);</span>
+		}
+<span class="nc" id="L210">		catch (SQLException e) {</span>
+<span class="nc" id="L211">			e.printStackTrace();</span>
+<span class="nc" id="L212">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L213">		}</span>
+<span class="nc" id="L214">	}</span>
+	
+	public static void creerPersonneDAO(String adresse, String email, String nom, String prenom, Connection connexion) {
+		try {
+			
+			// Insérer dans Client
+<span class="fc" id="L220">			String sqlClient = &quot;INSERT INTO Client (adresse, email) VALUES (?, ?)&quot;;</span>
+<span class="fc" id="L221">			PreparedStatement pstmtClient = connexion.prepareStatement(sqlClient, Statement.RETURN_GENERATED_KEYS);</span>
+<span class="fc" id="L222">			pstmtClient.setString(1, adresse);</span>
+<span class="fc" id="L223">			pstmtClient.setString(2, email);</span>
+<span class="fc" id="L224">			pstmtClient.executeUpdate();</span>
+			
+			// Récupérer l'ID généré
+<span class="fc" id="L227">			ResultSet generatedKeys = pstmtClient.getGeneratedKeys();</span>
+<span class="fc" id="L228">			int clientId = 0;</span>
+<span class="pc bpc" id="L229" title="1 of 2 branches missed.">			if (generatedKeys.next()) {</span>
+<span class="fc" id="L230">				clientId = generatedKeys.getInt(1);</span>
+			}
+			
+			// Insérer dans Personne
+<span class="fc" id="L234">			String sqlPersonne = &quot;INSERT INTO Personne (id, nom, prenom) VALUES (?, ?, ?)&quot;;</span>
+<span class="fc" id="L235">			PreparedStatement pstmtPersonne = connexion.prepareStatement(sqlPersonne);</span>
+<span class="fc" id="L236">			pstmtPersonne.setInt(1, clientId);</span>
+<span class="fc" id="L237">			pstmtPersonne.setString(2, nom);</span>
+<span class="fc" id="L238">			pstmtPersonne.setString(3, prenom);</span>
+<span class="fc" id="L239">			pstmtPersonne.executeUpdate();</span>
+		}
+<span class="nc" id="L241">		catch (SQLException e) {</span>
+<span class="nc" id="L242">			e.printStackTrace();</span>
+<span class="nc" id="L243">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="fc" id="L244">		}</span>
+<span class="fc" id="L245">	}</span>
+	
+	public static void creerEntrepriseDAO(String adresse, String email, String raisonSociale) {
+		try {
+<span class="nc" id="L249">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L250">			creerEntrepriseDAO(adresse, email, raisonSociale, connexion);</span>
+		}
+<span class="nc" id="L252">		catch (SQLException e) {</span>
+<span class="nc" id="L253">			e.printStackTrace();</span>
+<span class="nc" id="L254">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L255">		}</span>
+<span class="nc" id="L256">	}</span>
+	
+	public static void creerEntrepriseDAO(String adresse, String email, String raisonSociale, Connection connexion) {
+		try {
+			
+			// Insérer dans Client
+<span class="fc" id="L262">			String sqlClient = &quot;INSERT INTO Client (adresse, email) VALUES (?, ?)&quot;;</span>
+<span class="fc" id="L263">			PreparedStatement pstmtClient = connexion.prepareStatement(sqlClient, Statement.RETURN_GENERATED_KEYS);</span>
+<span class="fc" id="L264">			pstmtClient.setString(1, adresse);</span>
+<span class="fc" id="L265">			pstmtClient.setString(2, email);</span>
+<span class="fc" id="L266">			pstmtClient.executeUpdate();</span>
+			
+			// Récupérer l'ID généré
+<span class="fc" id="L269">			ResultSet generatedKeys = pstmtClient.getGeneratedKeys();</span>
+<span class="fc" id="L270">			int clientId = 0;</span>
+<span class="pc bpc" id="L271" title="1 of 2 branches missed.">			if (generatedKeys.next()) {</span>
+<span class="fc" id="L272">				clientId = generatedKeys.getInt(1);</span>
+			}
+			
+			// Insérer dans Entreprise
+<span class="fc" id="L276">			String sqlEntreprise = &quot;INSERT INTO Entreprise (id, raisonSociale) VALUES (?, ?)&quot;;</span>
+<span class="fc" id="L277">			PreparedStatement pstmtEntreprise = connexion.prepareStatement(sqlEntreprise);</span>
+<span class="fc" id="L278">			pstmtEntreprise.setInt(1, clientId);</span>
+<span class="fc" id="L279">			pstmtEntreprise.setString(2, raisonSociale);</span>
+<span class="fc" id="L280">			pstmtEntreprise.executeUpdate();</span>
+		}
+<span class="nc" id="L282">		catch (SQLException e) {</span>
+<span class="nc" id="L283">			e.printStackTrace();</span>
+<span class="nc" id="L284">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="fc" id="L285">		}</span>
+<span class="fc" id="L286">	}</span>
+	
+	public static void modifierPersonneDAO(int id, String adresse, String email, String nom, String prenom) {
+		try {
+<span class="nc" id="L290">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L291">			modifierPersonneDAO(id, adresse, email, nom, prenom, connexion);</span>
+		}
+<span class="nc" id="L293">		catch (SQLException e) {</span>
+<span class="nc" id="L294">			e.printStackTrace();</span>
+<span class="nc" id="L295">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L296">		}</span>
+<span class="nc" id="L297">	}</span>
+	
+	public static void modifierPersonneDAO(int id, String adresse, String email, String nom, String prenom, Connection connexion) {
+		try {
+			
+			// Modifier Client
+<span class="pc bpc" id="L303" title="3 of 4 branches missed.">			if (adresse != null || email != null) {</span>
+<span class="fc" id="L304">				String sqlClient = &quot;UPDATE Client SET&quot;;</span>
+<span class="fc" id="L305">				ArrayList&lt;Object&gt; paramsClient = new ArrayList&lt;&gt;();</span>
+				
+<span class="pc bpc" id="L307" title="1 of 2 branches missed.">				if (adresse != null) {</span>
+<span class="fc" id="L308">					sqlClient += &quot; adresse = ?,&quot;;</span>
+<span class="fc" id="L309">					paramsClient.add(adresse);</span>
+				}
+<span class="pc bpc" id="L311" title="1 of 2 branches missed.">				if (email != null) {</span>
+<span class="fc" id="L312">					sqlClient += &quot; email = ?,&quot;;</span>
+<span class="fc" id="L313">					paramsClient.add(email);</span>
+				}
+				
+<span class="fc" id="L316">				sqlClient = sqlClient.substring(0, sqlClient.length() - 1);</span>
+<span class="fc" id="L317">				sqlClient += &quot; WHERE id = ?&quot;;</span>
+				
+<span class="fc" id="L319">				PreparedStatement pstmtClient = connexion.prepareStatement(sqlClient);</span>
+<span class="fc" id="L320">				int paramIndex = 1;</span>
+<span class="fc bfc" id="L321" title="All 2 branches covered.">				for (Object param : paramsClient) {</span>
+<span class="fc" id="L322">					pstmtClient.setObject(paramIndex++, param);</span>
+<span class="fc" id="L323">				}</span>
+<span class="fc" id="L324">				pstmtClient.setInt(paramIndex, id);</span>
+<span class="fc" id="L325">				pstmtClient.executeUpdate();</span>
+			}
+			
+			// Modifier Personne
+<span class="pc bpc" id="L329" title="3 of 4 branches missed.">			if (nom != null || prenom != null) {</span>
+<span class="fc" id="L330">				String sqlPersonne = &quot;UPDATE Personne SET&quot;;</span>
+<span class="fc" id="L331">				ArrayList&lt;Object&gt; paramsPersonne = new ArrayList&lt;&gt;();</span>
+				
+<span class="pc bpc" id="L333" title="1 of 2 branches missed.">				if (nom != null) {</span>
+<span class="fc" id="L334">					sqlPersonne += &quot; nom = ?,&quot;;</span>
+<span class="fc" id="L335">					paramsPersonne.add(nom);</span>
+				}
+<span class="pc bpc" id="L337" title="1 of 2 branches missed.">				if (prenom != null) {</span>
+<span class="fc" id="L338">					sqlPersonne += &quot; prenom = ?,&quot;;</span>
+<span class="fc" id="L339">					paramsPersonne.add(prenom);</span>
+				}
+				
+<span class="fc" id="L342">				sqlPersonne = sqlPersonne.substring(0, sqlPersonne.length() - 1);</span>
+<span class="fc" id="L343">				sqlPersonne += &quot; WHERE id = ?&quot;;</span>
+				
+<span class="fc" id="L345">				PreparedStatement pstmtPersonne = connexion.prepareStatement(sqlPersonne);</span>
+<span class="fc" id="L346">				int paramIndex = 1;</span>
+<span class="fc bfc" id="L347" title="All 2 branches covered.">				for (Object param : paramsPersonne) {</span>
+<span class="fc" id="L348">					pstmtPersonne.setObject(paramIndex++, param);</span>
+<span class="fc" id="L349">				}</span>
+<span class="fc" id="L350">				pstmtPersonne.setInt(paramIndex, id);</span>
+<span class="fc" id="L351">				pstmtPersonne.executeUpdate();</span>
+			}
+		}
+<span class="nc" id="L354">		catch (SQLException e) {</span>
+<span class="nc" id="L355">			e.printStackTrace();</span>
+<span class="nc" id="L356">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="fc" id="L357">		}</span>
+<span class="fc" id="L358">	}</span>
+	
+	public static void modifierEntrepriseDAO(int id, String adresse, String email, String raisonSociale) {
+		try {
+<span class="nc" id="L362">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L363">			modifierEntrepriseDAO(id, adresse, email, raisonSociale, connexion);</span>
+		}
+<span class="nc" id="L365">		catch (SQLException e) {</span>
+<span class="nc" id="L366">			e.printStackTrace();</span>
+<span class="nc" id="L367">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L368">		}</span>
+<span class="nc" id="L369">	}</span>
+	
+	public static void modifierEntrepriseDAO(int id, String adresse, String email, String raisonSociale, Connection connexion) {
+		try {
+			
+			// Modifier Client
+<span class="pc bpc" id="L375" title="3 of 4 branches missed.">			if (adresse != null || email != null) {</span>
+<span class="fc" id="L376">				String sqlClient = &quot;UPDATE Client SET&quot;;</span>
+<span class="fc" id="L377">				ArrayList&lt;Object&gt; paramsClient = new ArrayList&lt;&gt;();</span>
+				
+<span class="pc bpc" id="L379" title="1 of 2 branches missed.">				if (adresse != null) {</span>
+<span class="fc" id="L380">					sqlClient += &quot; adresse = ?,&quot;;</span>
+<span class="fc" id="L381">					paramsClient.add(adresse);</span>
+				}
+<span class="pc bpc" id="L383" title="1 of 2 branches missed.">				if (email != null) {</span>
+<span class="fc" id="L384">					sqlClient += &quot; email = ?,&quot;;</span>
+<span class="fc" id="L385">					paramsClient.add(email);</span>
+				}
+				
+<span class="fc" id="L388">				sqlClient = sqlClient.substring(0, sqlClient.length() - 1);</span>
+<span class="fc" id="L389">				sqlClient += &quot; WHERE id = ?&quot;;</span>
+				
+<span class="fc" id="L391">				PreparedStatement pstmtClient = connexion.prepareStatement(sqlClient);</span>
+<span class="fc" id="L392">				int paramIndex = 1;</span>
+<span class="fc bfc" id="L393" title="All 2 branches covered.">				for (Object param : paramsClient) {</span>
+<span class="fc" id="L394">					pstmtClient.setObject(paramIndex++, param);</span>
+<span class="fc" id="L395">				}</span>
+<span class="fc" id="L396">				pstmtClient.setInt(paramIndex, id);</span>
+<span class="fc" id="L397">				pstmtClient.executeUpdate();</span>
+			}
+			
+			// Modifier Entreprise
+<span class="pc bpc" id="L401" title="1 of 2 branches missed.">			if (raisonSociale != null) {</span>
+<span class="fc" id="L402">				String sqlEntreprise = &quot;UPDATE Entreprise SET raisonSociale = ? WHERE id = ?&quot;;</span>
+<span class="fc" id="L403">				PreparedStatement pstmtEntreprise = connexion.prepareStatement(sqlEntreprise);</span>
+<span class="fc" id="L404">				pstmtEntreprise.setString(1, raisonSociale);</span>
+<span class="fc" id="L405">				pstmtEntreprise.setInt(2, id);</span>
+<span class="fc" id="L406">				pstmtEntreprise.executeUpdate();</span>
+			}
+		}
+<span class="nc" id="L409">		catch (SQLException e) {</span>
+<span class="nc" id="L410">			e.printStackTrace();</span>
+<span class="nc" id="L411">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="fc" id="L412">		}</span>
+<span class="fc" id="L413">	}</span>
+	
+	public static void supprimerClientDAO(int id) {
+		try {
+<span class="nc" id="L417">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L418">			supprimerClientDAO(id, connexion);</span>
+		}
+<span class="nc" id="L420">		catch (SQLException e) {</span>
+<span class="nc" id="L421">			e.printStackTrace();</span>
+<span class="nc" id="L422">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L423">		}</span>
+<span class="nc" id="L424">	}</span>
+	
+	public static void supprimerClientDAO(int id, Connection connexion) {
+		try {
+			
+			// Supprimer les Seances du client
+<span class="fc" id="L430">			String sqlSeance = &quot;DELETE FROM Seance WHERE client = ?&quot;;</span>
+<span class="fc" id="L431">			PreparedStatement pstmtSeance = connexion.prepareStatement(sqlSeance);</span>
+<span class="fc" id="L432">			pstmtSeance.setInt(1, id);</span>
+<span class="fc" id="L433">			pstmtSeance.executeUpdate();</span>
+			
+			// Supprimer de Personne si c'est une personne
+<span class="fc" id="L436">			String sqlPersonne = &quot;DELETE FROM Personne WHERE id = ?&quot;;</span>
+<span class="fc" id="L437">			PreparedStatement pstmtPersonne = connexion.prepareStatement(sqlPersonne);</span>
+<span class="fc" id="L438">			pstmtPersonne.setInt(1, id);</span>
+<span class="fc" id="L439">			pstmtPersonne.executeUpdate();</span>
+			
+			// Supprimer d'Entreprise si c'est une entreprise
+<span class="fc" id="L442">			String sqlEntreprise = &quot;DELETE FROM Entreprise WHERE id = ?&quot;;</span>
+<span class="fc" id="L443">			PreparedStatement pstmtEntreprise = connexion.prepareStatement(sqlEntreprise);</span>
+<span class="fc" id="L444">			pstmtEntreprise.setInt(1, id);</span>
+<span class="fc" id="L445">			pstmtEntreprise.executeUpdate();</span>
+			
+			// Supprimer du Client
+<span class="fc" id="L448">			String sqlClient = &quot;DELETE FROM Client WHERE id = ?&quot;;</span>
+<span class="fc" id="L449">			PreparedStatement pstmtClient = connexion.prepareStatement(sqlClient);</span>
+<span class="fc" id="L450">			pstmtClient.setInt(1, id);</span>
+<span class="fc" id="L451">			pstmtClient.executeUpdate();</span>
+		}
+<span class="nc" id="L453">		catch (SQLException e) {</span>
+<span class="nc" id="L454">			e.printStackTrace();</span>
+<span class="nc" id="L455">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="fc" id="L456">		}</span>
+<span class="fc" id="L457">	}</span>
+}
+
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
