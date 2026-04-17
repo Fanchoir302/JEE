@@ -1,0 +1,381 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Seance.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">entity</a> &gt; <span class="el_source">Seance.java</span></div><h1>Seance.java</h1><pre class="source lang-java linenums">package entity;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import java.util.Objects;
+import com.openhtmltopdf.pdfboxout.PdfRendererBuilder;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * Représente une séance de photographie.
+ * &lt;p&gt;
+ * Une séance inclut une date/heure de début, une durée, un lieu, un type,
+ * un photographe assigné, un client assigné, un statut et un prix.
+ * &lt;/p&gt;
+ */
+public class Seance {
+
+	/** Date et heure de début de la séance (sans fuseau horaire). */
+	private LocalDateTime dateSeance;
+	private int dureeEnMinutes;
+	private String lieu;
+	private Photographe photographeAssigne;
+	private Client clientAssigne;
+	private String type;
+	private Statuts statut;
+	private BigDecimal prix;
+	
+
+	/**
+	 * Crée une nouvelle séance avec un photographe et un client assignés.
+	 * &lt;p&gt;
+	 * Le statut initial est automatiquement défini sur {@link Statuts#PLANIFIEE}.
+	 * &lt;/p&gt;
+	 * 
+	 * @param dateSeance la date et l'heure de début de la séance
+	 * @param dureeEnMinutes la durée de la séance en minutes
+	 * @param lieu le lieu de la séance
+	 * @param photographeAssigne le photographe assigné à la séance
+	 * @param clientAssigne le client assigné à la séance
+	 * @param type le type de séance
+	 * @param prix le prix de la séance
+	 */
+	public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
+<span class="fc" id="L48">			Client clientAssigne, String type, BigDecimal prix) {</span>
+		
+<span class="pc bpc" id="L50" title="1 of 2 branches missed.">		if(dureeEnMinutes &lt;=0) {//du bon sens</span>
+<span class="nc" id="L51">			System.err.println(&quot;Impossible de créer un séance avec une durée négative ou nulle&quot;);</span>
+		}
+		else {
+<span class="fc" id="L54">			this.dateSeance = dateSeance;</span>
+<span class="fc" id="L55">			this.dureeEnMinutes = dureeEnMinutes;</span>
+<span class="fc" id="L56">			this.lieu = lieu;</span>
+<span class="fc" id="L57">			this.photographeAssigne = photographeAssigne;</span>
+<span class="fc" id="L58">			this.clientAssigne = clientAssigne;</span>
+<span class="fc" id="L59">			this.type = type;</span>
+<span class="fc" id="L60">			this.statut = Statuts.PLANIFIEE;</span>
+<span class="fc" id="L61">			this.prix = prix;</span>
+		}
+<span class="fc" id="L63">	}</span>
+
+	
+
+
+	/**
+     * Crée une séance avec un photographe mais sans client assigné.
+     * &lt;p&gt;
+     * Utile pour créer des créneaux disponibles dans l'agenda avant réservation.
+     * Le statut initial est automatiquement défini sur {@link Statuts#PLANIFIEE}.
+     * &lt;/p&gt;
+     * 
+     * @param dateSeance la date et l'heure de début de la séance
+     * @param dureeEnMinutes la durée de la séance en minutes
+     * @param lieu le lieu de la séance
+     * @param photographeAssigne le photographe assigné à la séance
+     * @param type le type de séance
+     * @param prix le prix de la séance
+     */
+    public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, Photographe photographeAssigne,
+<span class="nc" id="L83">            String type, BigDecimal prix) {</span>
+<span class="nc bnc" id="L84" title="All 2 branches missed.">        if(dureeEnMinutes &lt;= 0) {</span>
+<span class="nc" id="L85">            System.err.println(&quot;Impossible de créer une séance avec une durée négative ou nulle&quot;);</span>
+        } else {
+<span class="nc" id="L87">            this.dateSeance = dateSeance;</span>
+<span class="nc" id="L88">            this.dureeEnMinutes = dureeEnMinutes;</span>
+<span class="nc" id="L89">            this.lieu = lieu;</span>
+<span class="nc" id="L90">            this.photographeAssigne = photographeAssigne;</span>
+<span class="nc" id="L91">            this.type = type;</span>
+<span class="nc" id="L92">            this.statut = Statuts.PLANIFIEE;</span>
+<span class="nc" id="L93">            this.prix = prix;</span>
+        }
+<span class="nc" id="L95">    }</span>
+
+    /**
+     * Crée une séance sans photographe ni client assignés.
+     * &lt;p&gt;
+     * Constructeur minimaliste pour des besoins spécifiques ou tests.
+     * Le statut initial est automatiquement défini sur {@link Statuts#PLANIFIEE}.
+     * &lt;/p&gt;
+     * 
+     * @param dateSeance la date et l'heure de début de la séance
+     * @param dureeEnMinutes la durée de la séance en minutes
+     * @param lieu le lieu de la séance
+     * @param type le type de séance
+     * @param prix le prix de la séance
+     */
+<span class="nc" id="L110">    public Seance(LocalDateTime dateSeance, int dureeEnMinutes, String lieu, String type, BigDecimal prix) {</span>
+<span class="nc bnc" id="L111" title="All 2 branches missed.">        if(dureeEnMinutes &lt;= 0) {</span>
+<span class="nc" id="L112">            System.err.println(&quot;Impossible de créer une séance avec une durée négative ou nulle&quot;);</span>
+        } else {
+<span class="nc" id="L114">            this.dateSeance = dateSeance;</span>
+<span class="nc" id="L115">            this.dureeEnMinutes = dureeEnMinutes;</span>
+<span class="nc" id="L116">            this.lieu = lieu;</span>
+<span class="nc" id="L117">            this.type = type;</span>
+<span class="nc" id="L118">            this.statut = Statuts.PLANIFIEE;</span>
+<span class="nc" id="L119">            this.prix = prix;</span>
+        }
+<span class="nc" id="L121">    }</span>
+
+    /**
+     * Récupère la date et l'heure de début.
+     * @return la date de la séance
+     */
+    public LocalDateTime getDateSeance() {
+<span class="fc" id="L128">        return dateSeance;</span>
+    }
+
+    /**
+     * Définit la date et l'heure de début.
+     * @param dateSeance la nouvelle date
+     */
+    public void setDateSeance(LocalDateTime dateSeance) {
+<span class="nc" id="L136">        this.dateSeance = dateSeance;</span>
+<span class="nc" id="L137">    }</span>
+
+    /**
+     * Récupère la durée en minutes.
+     * @return la durée en minutes
+     */
+    public int getdureeEnMinutes() {
+<span class="fc" id="L144">        return dureeEnMinutes;</span>
+    }
+
+    /**
+     * Définit la durée en minutes.
+     * &lt;p&gt;Note : Aucune validation n'est effectuée ici pour permettre la désérialisation JSON,
+     * la validation doit être faite dans le Controller ou le constructeur.&lt;/p&gt;
+     * @param dureeEnMinutes la nouvelle durée
+     */
+    public void setdureeEnMinutes(int dureeEnMinutes) {
+<span class="nc" id="L154">        this.dureeEnMinutes = dureeEnMinutes;</span>
+<span class="nc" id="L155">    }</span>
+
+    /**
+     * Récupère le lieu de la séance.
+     * @return le lieu
+     */
+    public String getLieu() {
+<span class="fc" id="L162">        return lieu;</span>
+    }
+
+    /**
+     * Définit le lieu de la séance.
+     * @param lieu le nouveau lieu
+     */
+    public void setLieu(String lieu) {
+<span class="nc" id="L170">        this.lieu = lieu;</span>
+<span class="nc" id="L171">    }</span>
+
+    /**
+     * Récupère le photographe assigné.
+     * @return le photographe
+     */
+    public Photographe getPhotographeAssigne() {
+<span class="fc" id="L178">        return photographeAssigne;</span>
+    }
+
+    /**
+     * Assigne un photographe à la séance.
+     * &lt;p&gt;La vérification de disponibilité (conflit d'agenda) doit être effectuée 
+     * au niveau de la couche Service ou DAO avant l'appel de ce setter.&lt;/p&gt;
+     * @param photographeAssigne le nouveau photographe
+     */
+    public void setPhotographeAssigne(Photographe photographeAssigne) {
+<span class="nc" id="L188">        this.photographeAssigne = photographeAssigne;</span>
+<span class="nc" id="L189">    }</span>
+
+    /**
+     * Récupère le client assigné.
+     * @return le client
+     */
+    public Client getClientAssigne() {
+<span class="fc" id="L196">        return clientAssigne;</span>
+    }
+
+    /**
+     * Assigne un client à la séance.
+     * @param clientAssigne le nouveau client
+     */
+    public void setClientAssigne(Client clientAssigne) {
+<span class="nc" id="L204">        this.clientAssigne = clientAssigne;</span>
+<span class="nc" id="L205">    }</span>
+
+    /**
+     * Récupère le type de séance.
+     * @return le type (ex: &quot;Mariage&quot;)
+     */
+    public String getType() {
+<span class="fc" id="L212">        return type;</span>
+    }
+
+    /**
+     * Définit le type de séance.
+     * @param type le nouveau type
+     */
+    public void setType(String type) {
+<span class="nc" id="L220">        this.type = type;</span>
+<span class="nc" id="L221">    }</span>
+
+    /**
+     * Récupère le statut actuel.
+     * @return le statut
+     */
+    public Statuts getStatut() {
+<span class="fc" id="L228">        return statut;</span>
+    }
+
+    /**
+     * Définit le statut de la séance.
+     * &lt;p&gt;
+     * Règles métier théoriques (à implémenter ou vérifier dans le Service) :
+     * &lt;ul&gt;
+     *   &lt;li&gt;PLANIFIEE → CONFIRMEE ou ANNULEE&lt;/li&gt;
+     *   &lt;li&gt;CONFIRMEE → TERMINEE ou ANNULEE&lt;/li&gt;
+     *   &lt;li&gt;TERMINEE / ANNULEE → Immutable (aucun changement possible)&lt;/li&gt;
+     *   &lt;li&gt;Passage à TERMINEE uniquement si la date est passée.&lt;/li&gt;
+     * &lt;/ul&gt;
+     * &lt;/p&gt;
+     * @param statut le nouveau statut
+     */
+    public void setStatut(Statuts statut) {
+        // La logique de validation est actuellement commentée pour permettre la flexibilité,
+        // mais devrait être réactivée ou déplacée dans la couche Service.
+<span class="fc" id="L247">        this.statut = statut;</span>
+<span class="fc" id="L248">    }</span>
+    
+    /**
+     * Récupère le prix de la séance.
+     * @return le prix
+     */
+    public BigDecimal getPrix() {
+<span class="nc" id="L255">        return this.prix;</span>
+    }
+
+    // Les setters pour les champs manquants dans le code original ne sont pas nécessaires 
+    // si on utilise la réflexion ou si Jackson les trouve, mais pour la propreté :
+    public void setPrix(BigDecimal prix) {
+<span class="nc" id="L261">        this.prix = prix;</span>
+<span class="nc" id="L262">    }</span>
+
+    @Override
+    public String toString() {
+<span class="nc" id="L266">        return &quot;Seance [dateSeance=&quot; + dateSeance + &quot;, dureeEnMinutes=&quot; + dureeEnMinutes + &quot;, lieu=&quot; + lieu</span>
+                + &quot;, photographeAssigne=&quot; + photographeAssigne + &quot;, clientAssigne=&quot; + clientAssigne + &quot;, type=&quot; + type
+                + &quot;, statut=&quot; + statut + &quot;, prix=&quot; + prix + &quot;]&quot;;
+    }
+
+    @Override
+    public int hashCode() {
+<span class="nc" id="L273">        return Objects.hash(clientAssigne, dateSeance, dureeEnMinutes, lieu, photographeAssigne, statut, type);</span>
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+<span class="nc bnc" id="L278" title="All 2 branches missed.">        if (this == obj) return true;</span>
+<span class="nc bnc" id="L279" title="All 2 branches missed.">        if (obj == null) return false;</span>
+<span class="nc bnc" id="L280" title="All 2 branches missed.">        if (getClass() != obj.getClass()) return false;</span>
+<span class="nc" id="L281">        Seance other = (Seance) obj;</span>
+<span class="nc bnc" id="L282" title="All 2 branches missed.">        return Objects.equals(clientAssigne, other.clientAssigne) </span>
+<span class="nc bnc" id="L283" title="All 4 branches missed.">            &amp;&amp; Objects.equals(dateSeance, other.dateSeance)</span>
+            &amp;&amp; dureeEnMinutes == other.dureeEnMinutes 
+<span class="nc bnc" id="L285" title="All 2 branches missed.">            &amp;&amp; Objects.equals(lieu, other.lieu)</span>
+<span class="nc bnc" id="L286" title="All 4 branches missed.">            &amp;&amp; Objects.equals(photographeAssigne, other.photographeAssigne) </span>
+            &amp;&amp; statut == other.statut
+<span class="nc bnc" id="L288" title="All 2 branches missed.">            &amp;&amp; Objects.equals(type, other.type);</span>
+    }
+    
+    /**
+     * Génère le contenu HTML de la facture basé sur un modèle.
+     * &lt;p&gt;
+     * Remplace les placeholders du fichier {@code pages/facture.html} par les données de la séance.
+     * Gère l'affichage différent selon que le client est une {@link Personne} ou une {@link Entreprise}.
+     * &lt;/p&gt;
+     * 
+     * @return Une chaîne de caractères contenant le HTML complet de la facture.
+     * @throws RuntimeException si le fichier modèle est introuvable ou en cas d'erreur de lecture.
+     */
+    public String toHtml() {
+        try {
+<span class="nc" id="L303">            InputStream is = getClass().getClassLoader().getResourceAsStream(&quot;pages/facture.html&quot;);</span>
+            
+<span class="nc bnc" id="L305" title="All 2 branches missed.">            if (is == null) {</span>
+<span class="nc" id="L306">                throw new RuntimeException(&quot;Fichier HTML patron de facture introuvable&quot;);</span>
+            }
+            
+<span class="nc" id="L309">            String html = new String(is.readAllBytes(), StandardCharsets.UTF_8);</span>
+<span class="nc" id="L310">            String client = &quot;&quot;;</span>
+            
+<span class="nc bnc" id="L312" title="All 2 branches missed.">            if (clientAssigne instanceof Personne) {</span>
+<span class="nc" id="L313">                client = ((Personne) clientAssigne).getPrenom() + &quot; &quot; + ((Personne) clientAssigne).getNom();</span>
+<span class="nc bnc" id="L314" title="All 2 branches missed.">            } else if (clientAssigne instanceof Entreprise) {</span>
+<span class="nc" id="L315">                client = ((Entreprise) clientAssigne).getRaisonSociale();</span>
+            } else {
+<span class="nc" id="L317">                System.err.println(&quot;Type de client non supporté&quot;);</span>
+            }
+            
+<span class="nc" id="L320">            DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy à HH:mm&quot;);</span>
+<span class="nc" id="L321">            String dateFormatee = dateSeance.format(formatter);</span>
+            
+<span class="nc" id="L323">            html = html.replace(&quot;{{photographe_nom}}&quot;, photographeAssigne.getNom());</span>
+<span class="nc" id="L324">            html = html.replace(&quot;{{photographe_email}}&quot;, photographeAssigne.getEmail());</span>
+
+<span class="nc" id="L326">            html = html.replace(&quot;{{client_nom}}&quot;, client);</span>
+<span class="nc" id="L327">            html = html.replace(&quot;{{client_adresse}}&quot;, clientAssigne.getAdressePostale());</span>
+<span class="nc" id="L328">            html = html.replace(&quot;{{client_email}}&quot;, clientAssigne.getEmail());</span>
+
+<span class="nc" id="L330">            html = html.replace(&quot;{{date}}&quot;, dateFormatee);</span>
+<span class="nc" id="L331">            html = html.replace(&quot;{{lieu}}&quot;, lieu);</span>
+
+<span class="nc" id="L333">            html = html.replace(&quot;{{type}}&quot;, type);</span>
+<span class="nc" id="L334">            html = html.replace(&quot;{{duree}}&quot;, String.valueOf(dureeEnMinutes));</span>
+<span class="nc" id="L335">            html = html.replace(&quot;{{prix}}&quot;, prix.toString());</span>
+
+<span class="nc" id="L337">            return html;</span>
+<span class="nc" id="L338">        } catch (Exception e) {</span>
+<span class="nc" id="L339">            e.printStackTrace();</span>
+<span class="nc" id="L340">            return &quot;&quot;&quot;</span>
+                    &lt;html&gt;
+                        &lt;body&gt;
+                            &lt;h1&gt;Erreur lors de la génération de la facture&lt;/h1&gt;
+                            &lt;p&gt;Impossible de générer la facture pour cette séance.&lt;/p&gt;
+                        &lt;/body&gt;
+                    &lt;/html&gt;
+                    &quot;&quot;&quot;;
+        }
+    }
+    
+    /**
+     * Génère le fichier PDF de la facture à partir du modèle HTML.
+     * &lt;p&gt;
+     * &lt;strong&gt;Contrainte métier :&lt;/strong&gt; La facture ne peut être générée que si la séance est terminée
+     * (statut {@link Statuts#TERMINEE}).
+     * &lt;/p&gt;
+     * 
+     * @return Un tableau d'octets ({@code byte[]}) contenant le fichier PDF généré.
+     * @throws RuntimeException si le statut de la séance n'est pas TERMINEE ou en cas d'erreur technique PDF.
+     * @see #toHtml()
+     */
+    public byte[] generatePdfBytes() {
+<span class="nc bnc" id="L363" title="All 2 branches missed.">        if (!Statuts.TERMINEE.equals(this.statut)) {</span>
+<span class="nc" id="L364">            throw new RuntimeException(&quot;Impossible de générer une facture pour une séance qui n'est pas terminée (Statut actuel: &quot; + this.statut + &quot;)&quot;);</span>
+        }
+        
+<span class="nc" id="L367">        try (ByteArrayOutputStream os = new ByteArrayOutputStream()) {</span>
+<span class="nc" id="L368">            String html = toHtml();</span>
+<span class="nc" id="L369">            PdfRendererBuilder builder = new PdfRendererBuilder();</span>
+<span class="nc" id="L370">            builder.withHtmlContent(html, null);</span>
+<span class="nc" id="L371">            builder.toStream(os);</span>
+<span class="nc" id="L372">            builder.run();</span>
+
+<span class="nc" id="L374">            return os.toByteArray();</span>
+<span class="nc" id="L375">        } catch (Exception e) {</span>
+<span class="nc" id="L376">            e.printStackTrace();</span>
+<span class="nc" id="L377">            throw new RuntimeException(&quot;Erreur lors de la génération du PDF : &quot; + e.getMessage());</span>
+        }
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

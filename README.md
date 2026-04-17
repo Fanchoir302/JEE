@@ -46,3 +46,16 @@ Pour récupérer le war : Faire clique droit sur le projet -> Export -> Web -> W
 - Aller sur http://localhost:8080/JEE
 
 - Fermer le terminal de Tomcat pour fermer le serveur
+
+
+# Trouver la documentation Swagger
+
+Afin d'accéder à la documentation Swagger de l'api, il faut aller à l'url http://localhost:8080/JEE/swagger-ui.html après avoir lancé le serveur Tomcat.
+
+# Trouver la documentation JavaDoc
+
+Afin d'accéder à la documentation JavaDoc du projet, il faut aller chercher livrables/javadoc/index.html
+
+# Trouver les tests de couverture de code
+
+Afin d'accéder au rapport de couverture du code par les tests de la DAO, il faut aller chercher livrables/jacoco/index.html

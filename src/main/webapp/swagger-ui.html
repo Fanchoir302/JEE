@@ -27,18 +27,10 @@
         deepLinking: true,
         persistAuthorization: true,
         
+        //pour fetch la bonne url
         requestInterceptor: (req) => {
-            console.log("URL avant interception : " + req.url);
-
-            // LOGIQUE CORRIGÉE :
-            // On vérifie si l'URL contient "localhost:8080" (donc absolue)
-            // ET si elle NE contient PAS "/JEE/"
-            if (req.url.includes('localhost:8080') && !req.url.includes('/JEE/')) {
-                
-                // On insère "/JEE" juste après "http://localhost:8080"
+            if (req.url.includes('localhost:8080') && !req.url.includes('/JEE/')) {  
                 req.url = req.url.replace('http://localhost:8080', 'http://localhost:8080/JEE');
-                
-                console.log("URL CORRIGÉE : " + req.url);
             }
             
             return req;

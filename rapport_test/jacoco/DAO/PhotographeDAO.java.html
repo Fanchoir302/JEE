@@ -1,0 +1,662 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PhotographeDAO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">DAO</a> &gt; <span class="el_source">PhotographeDAO.java</span></div><h1>PhotographeDAO.java</h1><pre class="source lang-java linenums">package DAO;
+
+import java.sql.*;
+import java.util.ArrayList;
+
+import entity.Photographe;
+
+/**
+ * Data Access Object pour la gestion des photographes en base de données.
+ * Cette classe fournit des méthodes pour récupérer, créer, modifier et supprimer des photographes
+ * ainsi que gérer leurs spécialités et leur statut actif/inactif.
+ */
+
+<span class="nc" id="L14">public class PhotographeDAO {</span>
+
+	/**
+	 * Récupère un photographe à partir de son identifiant, incluant ses spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param id l'identifiant unique du photographe
+	 * @return l'objet Photographe correspondant, ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static Photographe obtenirPhotographeParIdDAO(int id) {
+		try {
+<span class="nc" id="L26">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L27">			return obtenirPhotographeParIdDAO(id, connexion);</span>
+		}
+<span class="nc" id="L29">		catch (SQLException e) {</span>
+<span class="nc" id="L30">			e.printStackTrace();</span>
+<span class="nc" id="L31">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+
+	
+	/**
+	 * Récupère un photographe à partir de son identifiant, incluant ses spécialités.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param id l'identifiant unique du photographe
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @return l'objet Photographe correspondant, ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static Photographe obtenirPhotographeParIdDAO(int id, Connection connexion) {
+		// Récupérer le Photographe par son ID
+		try {
+			
+<span class="fc" id="L49">			String sql = &quot;SELECT * FROM Photographe WHERE id = ?&quot;;</span>
+<span class="fc" id="L50">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L51">			pstmt.setInt(1, id);</span>
+<span class="fc" id="L52">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="pc bpc" id="L53" title="1 of 2 branches missed.">			if (rs.next()) {</span>
+<span class="fc" id="L54">				ArrayList&lt;String&gt; specialites = SpecialiteDAO.listerSpecialites(id);</span>
+<span class="fc" id="L55">				return new Photographe(</span>
+					id,
+<span class="fc" id="L57">					rs.getString(&quot;nom&quot;),</span>
+<span class="fc" id="L58">					rs.getString(&quot;email&quot;),</span>
+					specialites,
+<span class="fc" id="L60">					rs.getBoolean(&quot;estActif&quot;)</span>
+				);
+			}
+			else {
+<span class="nc" id="L64">				return null; // Aucun photographe trouvé avec cet ID</span>
+			}
+		}
+<span class="nc" id="L67">		catch (SQLException e) {</span>
+<span class="nc" id="L68">			e.printStackTrace();</span>
+<span class="nc" id="L69">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+	/**
+	 * Permet de renvoyer un photographe à partir de son nom
+	 * @param nom du photographe
+	 * @return photographe 
+	 */
+
+	/**
+	 * Récupère un photographe à partir de son nom, incluant ses spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param nom le nom du photographe
+	 * @return l'objet Photographe correspondant, ou null si non trouvé
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static Photographe obtenirPhotographeParNomDAO(String nom) {
+		try {
+<span class="nc" id="L88">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L89">			return obtenirPhotographeParNomDAO(nom, connexion);</span>
+		}
+<span class="nc" id="L91">		catch (SQLException e) {</span>
+<span class="nc" id="L92">			e.printStackTrace();</span>
+<span class="nc" id="L93">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+
+	
+	public static Photographe obtenirPhotographeParNomDAO(String nom, Connection connexion) {
+		// Récupérer le Photographe par son ID
+		try {
+			
+<span class="fc" id="L102">			String sql = &quot;SELECT * FROM Photographe WHERE nom = ?&quot;;</span>
+<span class="fc" id="L103">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L104">			pstmt.setString(1, nom);</span>
+<span class="fc" id="L105">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="pc bpc" id="L106" title="1 of 2 branches missed.">			if (rs.next()) {</span>
+<span class="fc" id="L107">				ArrayList&lt;String&gt; specialites = SpecialiteDAO.listerSpecialites(rs.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L108">				return new Photographe(</span>
+<span class="fc" id="L109">					rs.getInt(&quot;id&quot;),</span>
+<span class="fc" id="L110">					rs.getString(&quot;nom&quot;),</span>
+<span class="fc" id="L111">					rs.getString(&quot;email&quot;),</span>
+					specialites,
+<span class="fc" id="L113">					rs.getBoolean(&quot;estActif&quot;)</span>
+				);
+			}
+			else {
+<span class="nc" id="L117">				return null; // Aucun photographe trouvé avec cet ID</span>
+			}
+		}
+<span class="nc" id="L120">		catch (SQLException e) {</span>
+<span class="nc" id="L121">			e.printStackTrace();</span>
+<span class="nc" id="L122">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+
+	/**
+	 * Récupère la liste complète de tous les photographes, incluant leurs spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @return une ArrayList contenant tous les photographes
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static ArrayList&lt;Photographe&gt; listerPhotographeDAO() {
+		try {
+<span class="nc" id="L135">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L136">			return listerPhotographeDAO(connexion);</span>
+		}
+<span class="nc" id="L138">		catch (SQLException e) {</span>
+<span class="nc" id="L139">			e.printStackTrace();</span>
+<span class="nc" id="L140">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+	}
+
+
+	public static ArrayList&lt;Photographe&gt; listerPhotographeDAO(Connection connexion) {
+		try {
+			
+<span class="fc" id="L148">			String sql = &quot;SELECT * FROM Photographe&quot;;</span>
+<span class="fc" id="L149">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L150">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L151">			ArrayList&lt;Photographe&gt; photographes = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L152" title="All 2 branches covered.">			while (rs.next()) {</span>
+<span class="fc" id="L153">				int id = rs.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L154">				ArrayList&lt;String&gt; specialites = SpecialiteDAO.listerSpecialites(id);</span>
+<span class="fc" id="L155">				Photographe photographe = new Photographe(</span>
+					id,
+<span class="fc" id="L157">					rs.getString(&quot;nom&quot;),</span>
+<span class="fc" id="L158">					rs.getString(&quot;email&quot;),</span>
+					specialites,
+<span class="fc" id="L160">					rs.getBoolean(&quot;estActif&quot;)</span>
+				);
+<span class="fc" id="L162">				photographe.setId(rs.getInt(&quot;id&quot;));</span>
+<span class="fc" id="L163">				photographes.add(photographe);</span>
+<span class="fc" id="L164">			}</span>
+<span class="fc" id="L165">			return photographes;</span>
+		}
+<span class="nc" id="L167">		catch (SQLException e) {</span>
+<span class="nc" id="L168">            e.printStackTrace();</span>
+<span class="nc" id="L169">            throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+        }
+	}
+	
+	public static ArrayList&lt;Photographe&gt; listerPhotographesActifsDAO() {
+		try {
+<span class="nc" id="L175">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L176">			String sql = &quot;SELECT * FROM Photographe WHERE estActif = 1&quot;;</span>
+<span class="nc" id="L177">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="nc" id="L178">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="nc" id="L179">			ArrayList&lt;Photographe&gt; photographes = new ArrayList&lt;&gt;();</span>
+<span class="nc bnc" id="L180" title="All 2 branches missed.">			while (rs.next()) {</span>
+<span class="nc" id="L181">				int id = rs.getInt(&quot;id&quot;);</span>
+<span class="nc" id="L182">				ArrayList&lt;String&gt; specialites = SpecialiteDAO.listerSpecialites(id);</span>
+<span class="nc" id="L183">				Photographe photographe = new Photographe(</span>
+					id,
+<span class="nc" id="L185">					rs.getString(&quot;nom&quot;),</span>
+<span class="nc" id="L186">					rs.getString(&quot;email&quot;),</span>
+					specialites,
+<span class="nc" id="L188">					rs.getBoolean(&quot;estActif&quot;)</span>
+				);
+<span class="nc" id="L190">				photographe.setId(rs.getInt(&quot;id&quot;));</span>
+<span class="nc" id="L191">				photographes.add(photographe);</span>
+<span class="nc" id="L192">			}</span>
+<span class="nc" id="L193">			return photographes;</span>
+		}
+<span class="nc" id="L195">		catch (SQLException e) {</span>
+<span class="nc" id="L196">            e.printStackTrace();</span>
+<span class="nc" id="L197">            throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+        }
+	}
+
+	/**
+	 * Récupère la liste des identifiants de tous les photographes.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @return une ArrayList contenant les identifiants de tous les photographes
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static ArrayList&lt;Integer&gt; listerIdPhotographeDAO(){
+		try {
+<span class="nc" id="L210">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L211">			return listerIdPhotographeDAO(connexion);</span>
+		}
+<span class="nc" id="L213">		catch (SQLException e) {</span>
+<span class="nc" id="L214">			e.printStackTrace();</span>
+<span class="nc" id="L215">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+	public static ArrayList&lt;Integer&gt; listerIdPhotographeDAO(Connection connexion) {
+<span class="fc" id="L222">		String sql = &quot;SELECT id FROM Photographe&quot;;</span>
+		try {
+			
+<span class="fc" id="L225">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L226">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L227">			ArrayList&lt;Integer&gt; listeId = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L228" title="All 2 branches covered.">			while (rs.next()) {</span>
+<span class="fc" id="L229">				int id = rs.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L230">				listeId.add(id);</span>
+<span class="fc" id="L231">			}</span>
+<span class="fc" id="L232">			return listeId;			</span>
+		} 
+<span class="nc" id="L234">		catch (SQLException e) {</span>
+<span class="nc" id="L235">            e.printStackTrace();</span>
+<span class="nc" id="L236">            throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+        }
+	}
+
+
+	/**
+	 * Crée un nouveau photographe avec ses spécialités dans la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param nom le nom du photographe
+	 * @param email l'adresse email du photographe
+	 * @param specialites la liste des spécialités du photographe
+	 * @param estActif le statut d'activité du photographe
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static void creerPhotographeDAO(String nom, String email, ArrayList&lt;String&gt; specialites, boolean estActif){
+		try {
+<span class="nc" id="L253">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L254">			creerPhotographeDAO(nom, email, specialites, estActif, connexion);</span>
+		}
+<span class="nc" id="L256">		catch (SQLException e) {</span>
+<span class="nc" id="L257">			e.printStackTrace();</span>
+<span class="nc" id="L258">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L259">		}</span>
+
+<span class="nc" id="L261">	}</span>
+
+	
+	public static void creerPhotographeDAO(String nom, String email, ArrayList&lt;String&gt; specialites, boolean estActif, Connection connexion) {
+		try {
+			
+<span class="fc" id="L267">			String sql = &quot;INSERT INTO Photographe (nom, email, estActif) VALUES (?, ?, ?)&quot;;</span>
+<span class="fc" id="L268">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L269">			pstmt.setString(1, nom);</span>
+<span class="fc" id="L270">			pstmt.setString(2, email);</span>
+<span class="fc" id="L271">			pstmt.setBoolean(3, estActif);</span>
+<span class="fc" id="L272">			pstmt.executeUpdate();</span>
+			
+			// Récupérer l'id du photographe créé
+<span class="fc" id="L275">			String sqlId = &quot;SELECT id FROM Photographe WHERE nom = ? AND email = ?&quot;;</span>
+<span class="fc" id="L276">			PreparedStatement pstmtId = connexion.prepareStatement(sqlId);</span>
+<span class="fc" id="L277">			pstmtId.setString(1, nom);</span>
+<span class="fc" id="L278">			pstmtId.setString(2, email);</span>
+<span class="fc" id="L279">			ResultSet rs = pstmtId.executeQuery();</span>
+			
+<span class="pc bpc" id="L281" title="1 of 2 branches missed.">			if (rs.next()) {</span>
+<span class="fc" id="L282">				int id = rs.getInt(&quot;id&quot;);</span>
+				// Ajouter les spécialités
+<span class="pc bpc" id="L284" title="1 of 2 branches missed.">				if (specialites != null) {</span>
+<span class="fc bfc" id="L285" title="All 2 branches covered.">					for (String specialite : specialites) {</span>
+<span class="fc" id="L286">						SpecialiteDAO.ajouterSpecialite(id, specialite);</span>
+<span class="fc" id="L287">					}</span>
+				}
+			}
+		}
+<span class="nc" id="L291">		catch (SQLException e) {</span>
+<span class="nc" id="L292">			e.printStackTrace();</span>
+<span class="nc" id="L293">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L294">		}</span>
+<span class="fc" id="L295">	}</span>
+	
+
+
+	/**
+	 * Modifie les données d'un photographe existant, incluant ses spécialités.
+	 * Effectue une connexion automatique à la base de données.
+	 * Les paramètres null ne sont pas modifiés.
+	 *
+	 * @param id l'identifiant du photographe à modifier
+	 * @param nom le nouveau nom (null pour ne pas modifier)
+	 * @param email la nouvelle adresse email (null pour ne pas modifier)
+	 * @param specialites la nouvelle liste de spécialités (null pour ne pas modifier)
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList&lt;String&gt; specialites){
+		try {
+<span class="nc" id="L312">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L313">			modifierPhotographeDAO(id, nom, email, specialites, connexion);</span>
+		}
+<span class="nc" id="L315">		catch (SQLException e) {</span>
+<span class="nc" id="L316">			e.printStackTrace();</span>
+<span class="nc" id="L317">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L318">		}</span>
+
+<span class="nc" id="L320">	}</span>
+
+	public static void modifierPhotographeDAO(int id, String nom, String email, ArrayList&lt;String&gt; specialites,Connection connexion) {
+		try {
+			
+<span class="fc" id="L325">			String sql = &quot;UPDATE Photographe SET&quot;;</span>
+<span class="pc bpc" id="L326" title="1 of 2 branches missed.">			if (nom != null) {</span>
+<span class="fc" id="L327">				sql += &quot; nom = ?,&quot;;</span>
+			}
+<span class="pc bpc" id="L329" title="1 of 2 branches missed.">			if (email != null) {</span>
+<span class="fc" id="L330">				sql += &quot; email = ?,&quot;;</span>
+			}
+<span class="fc" id="L332">			sql = sql.substring(0, sql.length() - 1); // Supprimer la dernière virgule</span>
+<span class="fc" id="L333">			sql += &quot; WHERE id = ?&quot;;</span>
+<span class="fc" id="L334">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L335">			int paramIndex = 1;</span>
+<span class="pc bpc" id="L336" title="1 of 2 branches missed.">			if (nom != null) {</span>
+<span class="fc" id="L337">				pstmt.setString(paramIndex++, nom);</span>
+			}
+<span class="pc bpc" id="L339" title="1 of 2 branches missed.">			if (email != null) {</span>
+<span class="fc" id="L340">				pstmt.setString(paramIndex++, email);</span>
+			}
+
+<span class="fc" id="L343">			pstmt.setInt(paramIndex, id);</span>
+<span class="fc" id="L344">			pstmt.executeUpdate();</span>
+			
+			// Supprimer les anciennes spécialités
+<span class="fc" id="L347">			ArrayList&lt;String&gt; anciennesSpecialites = SpecialiteDAO.listerSpecialites(id);</span>
+<span class="fc bfc" id="L348" title="All 2 branches covered.">			for (String specialite : anciennesSpecialites) {</span>
+<span class="fc" id="L349">				SpecialiteDAO.supprimerSpecialite(id, specialite);</span>
+<span class="fc" id="L350">			}</span>
+			
+			// Ajouter les nouvelles spécialités
+<span class="pc bpc" id="L353" title="1 of 2 branches missed.">			if (specialites != null) {</span>
+<span class="fc bfc" id="L354" title="All 2 branches covered.">				for (String specialite : specialites) {</span>
+<span class="fc" id="L355">					SpecialiteDAO.ajouterSpecialite(id, specialite);</span>
+<span class="fc" id="L356">				}</span>
+			}
+		}
+<span class="nc" id="L359">		catch (SQLException e) {</span>
+<span class="nc" id="L360">			e.printStackTrace();</span>
+<span class="nc" id="L361">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L362">		}</span>
+<span class="fc" id="L363">	}</span>
+
+
+	/**
+	 * Supprime un photographe et toutes ses spécialités de la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param id l'identifiant du photographe à supprimer
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static void supprimerPhotographeDAO(int id){
+		try {
+<span class="nc" id="L375">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L376">			supprimerPhotographeDAO(id, connexion);</span>
+		}
+<span class="nc" id="L378">		catch (SQLException e) {</span>
+<span class="nc" id="L379">			e.printStackTrace();</span>
+<span class="nc" id="L380">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L381">		}</span>
+
+<span class="nc" id="L383">	}</span>
+	
+	public static void supprimerPhotographeDAO(int id, Connection connexion) {
+		try {
+			// Supprimer les spécialités du photographe
+<span class="fc" id="L388">			ArrayList&lt;String&gt; specialites = SpecialiteDAO.listerSpecialites(id);</span>
+<span class="fc bfc" id="L389" title="All 2 branches covered.">			for (String specialite : specialites) {</span>
+<span class="fc" id="L390">				SpecialiteDAO.supprimerSpecialite(id, specialite);</span>
+<span class="fc" id="L391">			}</span>
+			
+<span class="fc" id="L393">			String sql1 = &quot;DELETE FROM Photographe WHERE id = ?&quot;;</span>
+<span class="fc" id="L394">			PreparedStatement pstmt1 = connexion.prepareStatement(sql1);</span>
+<span class="fc" id="L395">			pstmt1.setInt(1, id);</span>
+<span class="fc" id="L396">			pstmt1.executeUpdate();</span>
+			
+<span class="fc" id="L398">			String sql2 = &quot;DELETE FROM Seance WHERE Photographe = ?&quot;;</span>
+<span class="fc" id="L399">			PreparedStatement pstmt2 = connexion.prepareStatement(sql2);</span>
+<span class="fc" id="L400">			pstmt2.setInt(1, id);</span>
+<span class="fc" id="L401">			pstmt2.executeUpdate();</span>
+		}
+<span class="nc" id="L403">		catch (SQLException e) {</span>
+<span class="nc" id="L404">			e.printStackTrace();</span>
+<span class="nc" id="L405">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L406">		}</span>
+<span class="fc" id="L407">	}</span>
+	
+
+
+	public static void changerStatutPhotographeDAO(int id){
+		try {
+<span class="nc" id="L413">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L414">			changerStatutPhotographeDAO(id, connexion);</span>
+		}
+<span class="nc" id="L416">		catch (SQLException e) {</span>
+<span class="nc" id="L417">			e.printStackTrace();</span>
+<span class="nc" id="L418">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L419">		}</span>
+
+<span class="nc" id="L421">	}</span>
+
+
+	public static void changerStatutPhotographeDAO(int id, Connection connexion) {
+		try {
+<span class="fc" id="L426">			System.out.println(&quot;DEBUG: Tentative de changement de statut pour id=&quot; + id);</span>
+			
+			// Récupérer le statut actuel
+<span class="fc" id="L429">			String sql = &quot;SELECT estActif FROM Photographe WHERE id = ?&quot;;</span>
+<span class="fc" id="L430">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L431">			pstmt.setInt(1, id);</span>
+<span class="fc" id="L432">			ResultSet rs = pstmt.executeQuery();</span>
+			
+<span class="fc" id="L434">			boolean nouveauStatut = false;</span>
+<span class="pc bpc" id="L435" title="1 of 2 branches missed.">			if (rs.next()) {</span>
+<span class="fc" id="L436">				boolean estActif = rs.getBoolean(&quot;estActif&quot;);</span>
+<span class="pc bpc" id="L437" title="1 of 2 branches missed.">				System.out.println(&quot;DEBUG: Statut actuel = &quot; + estActif + &quot;, nouveau statut = &quot; + !estActif);</span>
+<span class="pc bpc" id="L438" title="1 of 2 branches missed.">				nouveauStatut = !estActif;</span>
+<span class="fc" id="L439">			} else {</span>
+<span class="nc" id="L440">				System.out.println(&quot;DEBUG: Photographe avec id=&quot; + id + &quot; non trouvé!&quot;);</span>
+			}
+			
+			// Fermer les ressources de la première requête
+<span class="fc" id="L444">			rs.close();</span>
+<span class="fc" id="L445">			pstmt.close();</span>
+			
+			// Si le nouveau statut est inactif, supprimer toutes ses séances
+<span class="pc bpc" id="L448" title="1 of 2 branches missed.">			if (!nouveauStatut) {</span>
+<span class="fc" id="L449">				String sqlDeleteSeances = &quot;DELETE FROM Seance WHERE Photographe = ? AND (status = ? OR status = ?)&quot;;</span>
+<span class="fc" id="L450">				PreparedStatement pstmtDeleteSeances = connexion.prepareStatement(sqlDeleteSeances);</span>
+<span class="fc" id="L451">				pstmtDeleteSeances.setInt(1, id);</span>
+<span class="fc" id="L452">				pstmtDeleteSeances.setString(2, &quot;PLANIFIEE&quot;);</span>
+<span class="fc" id="L453">				pstmtDeleteSeances.setString(3, &quot;CONFIRMEE&quot;);</span>
+<span class="fc" id="L454">				int seancesDeleted = pstmtDeleteSeances.executeUpdate();</span>
+<span class="fc" id="L455">				System.out.println(&quot;DEBUG: &quot; + seancesDeleted + &quot; séances supprimées pour le photographe id=&quot; + id);</span>
+<span class="fc" id="L456">				pstmtDeleteSeances.close();</span>
+			}
+			
+			// Mettre à jour le statut du photographe
+<span class="fc" id="L460">			String sqlUpdate = &quot;UPDATE Photographe SET estActif = ? WHERE id = ?&quot;;</span>
+<span class="fc" id="L461">			PreparedStatement pstmtUpdate = connexion.prepareStatement(sqlUpdate);</span>
+<span class="fc" id="L462">			pstmtUpdate.setBoolean(1, nouveauStatut);</span>
+<span class="fc" id="L463">			pstmtUpdate.setInt(2, id);</span>
+<span class="fc" id="L464">			int rowsAffected = pstmtUpdate.executeUpdate();</span>
+<span class="fc" id="L465">			System.out.println(&quot;DEBUG: Lignes affectées par UPDATE = &quot; + rowsAffected);</span>
+<span class="fc" id="L466">			pstmtUpdate.close();</span>
+		}
+<span class="nc" id="L468">		catch (SQLException e) {</span>
+<span class="nc" id="L469">			e.printStackTrace();</span>
+<span class="nc" id="L470">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L471">		}</span>
+<span class="fc" id="L472">	}</span>
+
+
+
+
+	public static ArrayList&lt;Photographe&gt; listerPhotographeParSpecialite(String specialite){
+		try {
+<span class="nc" id="L479">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L480">			return listerPhotographeParSpecialite(specialite, connexion);</span>
+		}
+<span class="nc" id="L482">		catch (SQLException e) {</span>
+<span class="nc" id="L483">			e.printStackTrace();</span>
+<span class="nc" id="L484">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+	
+	public static ArrayList&lt;Photographe&gt; listerPhotographeParSpecialite(String specialite, Connection connexion) {
+	    try {
+<span class="fc" id="L491">	        String sql = </span>
+	            &quot;SELECT p.id, p.nom, p.email, p.estActif &quot; +
+	            &quot;FROM EstSpecialiste e &quot; +
+	            &quot;JOIN Photographe p ON e.photographe = p.id &quot; +
+	            &quot;WHERE e.specialite = ?&quot;;
+
+<span class="fc" id="L497">	        PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L498">	        pstmt.setString(1, specialite);</span>
+
+<span class="fc" id="L500">	        ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L501">	        ArrayList&lt;Photographe&gt; photographes = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L503" title="All 2 branches covered.">	        while (rs.next()) {</span>
+<span class="fc" id="L504">	            int id = rs.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L505">	            ArrayList&lt;String&gt; specialites = SpecialiteDAO.listerSpecialites(id);</span>
+
+<span class="fc" id="L507">	            Photographe photographe = new Photographe(</span>
+	                id,
+<span class="fc" id="L509">	                rs.getString(&quot;nom&quot;),</span>
+<span class="fc" id="L510">	                rs.getString(&quot;email&quot;),</span>
+	                specialites,
+<span class="fc" id="L512">	                rs.getBoolean(&quot;estActif&quot;)</span>
+	            );
+
+<span class="fc" id="L515">	            photographes.add(photographe);</span>
+<span class="fc" id="L516">	        }</span>
+
+<span class="fc" id="L518">	        return photographes;</span>
+
+<span class="nc" id="L520">	    } catch (SQLException e) {</span>
+<span class="nc" id="L521">	        e.printStackTrace();</span>
+<span class="nc" id="L522">	        throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+	    }
+	}
+	
+	/**
+	 * Récupère la liste des photographes actifs ayant une spécialité donnée.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param specialite la spécialité recherchée
+	 * @return une ArrayList des photographes actifs ayant cette spécialité
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static ArrayList&lt;Photographe&gt; listerPhotographesActifsParSpecialite(String specialite) {
+	    try {
+<span class="nc" id="L536">	        Connection connexion = GestionnaireBDD.getConnection();</span>
+
+<span class="nc" id="L538">	        String sql = </span>
+	            &quot;SELECT p.id, p.nom, p.email, p.estActif &quot; +
+	            &quot;FROM EstSpecialiste e &quot; +
+	            &quot;JOIN Photographe p ON e.photographe = p.id &quot; +
+	            &quot;WHERE e.specialite = ? AND p.estActif = 1&quot;;
+
+<span class="nc" id="L544">	        PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="nc" id="L545">	        pstmt.setString(1, specialite);</span>
+
+<span class="nc" id="L547">	        ResultSet rs = pstmt.executeQuery();</span>
+<span class="nc" id="L548">	        ArrayList&lt;Photographe&gt; photographes = new ArrayList&lt;&gt;();</span>
+
+<span class="nc bnc" id="L550" title="All 2 branches missed.">	        while (rs.next()) {</span>
+<span class="nc" id="L551">	            int id = rs.getInt(&quot;id&quot;);</span>
+<span class="nc" id="L552">	            ArrayList&lt;String&gt; specialites = SpecialiteDAO.listerSpecialites(id);</span>
+
+<span class="nc" id="L554">	            Photographe photographe = new Photographe(</span>
+	                id,
+<span class="nc" id="L556">	                rs.getString(&quot;nom&quot;),</span>
+<span class="nc" id="L557">	                rs.getString(&quot;email&quot;),</span>
+	                specialites,
+<span class="nc" id="L559">	                rs.getBoolean(&quot;estActif&quot;)</span>
+	            );
+
+<span class="nc" id="L562">	            photographes.add(photographe);</span>
+<span class="nc" id="L563">	        }</span>
+
+<span class="nc" id="L565">	        return photographes;</span>
+
+<span class="nc" id="L567">	    } catch (SQLException e) {</span>
+<span class="nc" id="L568">	        e.printStackTrace();</span>
+<span class="nc" id="L569">	        throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+	    }
+	}
+
+
+	public static ArrayList&lt;Object[]&gt; top5PhotographeParNombreSeances(){
+		try {
+<span class="nc" id="L576">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L577">			return top5PhotographeParNombreSeances(connexion);</span>
+		}
+<span class="nc" id="L579">		catch (SQLException e) {</span>
+<span class="nc" id="L580">			e.printStackTrace();</span>
+<span class="nc" id="L581">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+	public static ArrayList&lt;Object[]&gt; top5PhotographeParNombreSeances(Connection connexion) {
+	    try {
+	        
+
+<span class="fc" id="L591">	        String sql = </span>
+	            &quot;SELECT p.id, p.nom, &quot; +
+	            &quot;(SELECT COUNT(*) FROM Seance WHERE Photographe = p.id AND status = 'TERMINEE') AS nbSeances &quot; +
+	            &quot;FROM Photographe p &quot; +
+	            &quot;ORDER BY nbSeances DESC &quot; +
+	            &quot;LIMIT 5&quot;;
+
+<span class="fc" id="L598">	        PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L599">	        ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L600">	        ArrayList&lt;Object[]&gt; couples = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L602" title="All 2 branches covered.">	        while (rs.next()) {</span>
+<span class="fc" id="L603">	            int id = rs.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L604">	            String nom = rs.getString(&quot;nom&quot;);</span>
+<span class="fc" id="L605">	            int nbSeances = rs.getInt(&quot;nbSeances&quot;);</span>
+<span class="fc" id="L606">	            couples.add(new Object[]{id, nom, nbSeances});</span>
+<span class="fc" id="L607">	        }</span>
+
+<span class="fc" id="L609">	        return couples;</span>
+
+<span class="nc" id="L611">	    } catch (SQLException e) {</span>
+<span class="nc" id="L612">	        e.printStackTrace();</span>
+<span class="nc" id="L613">	        throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+	    }
+	}
+
+
+	public static ArrayList&lt;Object[]&gt; top5PhotographesParDureeCumuleeSeances(){
+		try {
+<span class="nc" id="L620">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L621">			return top5PhotographesParDureeCumuleeSeances(connexion);</span>
+		}
+<span class="nc" id="L623">		catch (SQLException e) {</span>
+<span class="nc" id="L624">			e.printStackTrace();</span>
+<span class="nc" id="L625">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+	public static ArrayList&lt;Object[]&gt; top5PhotographesParDureeCumuleeSeances(Connection connexion) {
+		try {
+			
+
+<span class="fc" id="L635">			String sql = </span>
+				&quot;SELECT p.id, p.nom, &quot; +
+				&quot;(SELECT COALESCE(SUM(duree), 0) FROM Seance WHERE Photographe = p.id AND status = 'TERMINEE') AS dureeCumulee &quot; +
+				&quot;FROM Photographe p &quot; +
+				&quot;ORDER BY dureeCumulee DESC &quot; +
+				&quot;LIMIT 5&quot;;
+
+<span class="fc" id="L642">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L643">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L644">			ArrayList&lt;Object[]&gt; couples = new ArrayList&lt;&gt;();</span>
+
+<span class="fc bfc" id="L646" title="All 2 branches covered.">			while (rs.next()) {</span>
+<span class="fc" id="L647">				int id = rs.getInt(&quot;id&quot;);</span>
+<span class="fc" id="L648">				String nom = rs.getString(&quot;nom&quot;);</span>
+<span class="fc" id="L649">				int dureeCumulee = rs.getInt(&quot;dureeCumulee&quot;);</span>
+<span class="fc" id="L650">				couples.add(new Object[]{id, nom, dureeCumulee});</span>
+<span class="fc" id="L651">			}</span>
+
+<span class="fc" id="L653">			return couples;</span>
+
+<span class="nc" id="L655">		} catch (SQLException e) {</span>
+<span class="nc" id="L656">			e.printStackTrace();</span>
+<span class="nc" id="L657">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
