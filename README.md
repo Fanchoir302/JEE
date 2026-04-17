@@ -35,14 +35,14 @@ La commande
 `make clean`
 supprime les fichiers qui ont été créés pour faire tourner le serveur
 
-### Avec Eclipse
+### Autre méthode
 
-Faire clique droit sur le projet -> Export -> Web -> WAR
+Pour récupérer le war : Faire clique droit sur le projet -> Export -> Web -> WAR
 
-Déposer le fichier WAR dans le dossier webapps de son serveur Tomcat
+- Déposer le fichier WAR dans le dossier webapps de son serveur Tomcat
 
-Aller dans Tomcat -> bin et lancer startup.bat
+- Aller dans Tomcat -> bin et lancer startup.bat
 
-Aller sur http://localhost:8080/JEE
+- Aller sur http://localhost:8080/JEE
 
-Fermer le terminal de Tomcat pour fermer le serveur
+- Fermer le terminal de Tomcat pour fermer le serveur
