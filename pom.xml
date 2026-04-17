@@ -68,25 +68,7 @@
 
 
 
-    <!-- Swagger/OpenAPI annotations for JAX-RS documentation -->
-    <dependency>
-        <groupId>io.swagger.core.v3</groupId>
-        <artifactId>swagger-annotations</artifactId>
-        <version>2.2.16</version>
-    </dependency>
-
-    <!-- pour swagger aussi -->
-    <dependency>
-        <groupId>jakarta.xml.bind</groupId>
-        <artifactId>jakarta.xml.bind-api</artifactId>
-        <version>4.0.2</version> <!-- Version compatible Jakarta EE 10 -->
-    </dependency>
-
-    <dependency>
-        <groupId>org.glassfish.jaxb</groupId>
-        <artifactId>jaxb-runtime</artifactId>
-        <version>4.0.5</version> <!-- Doit être compatible avec la version de l'API -->
-    </dependency>
+    
 
 
     <!-- Source: https://mvnrepository.com/artifact/org.glassfish.jersey.containers/jersey-container-servlet -->
@@ -103,6 +85,70 @@
     <version>3.0.0</version>
     </dependency>
     
+    
+    
+    
+    
+    <!-- pour la documentatio nswagger : -->
+    
+    
+	<dependency>
+	    <groupId>io.swagger.core.v3</groupId>
+	    <artifactId>swagger-annotations-jakarta</artifactId>
+	    <version>2.2.22</version>
+	</dependency>
+	
+	<!-- pour generer le modèle OpenAPI) -->
+	<dependency>
+	    <groupId>io.swagger.core.v3</groupId>
+	    <artifactId>swagger-core-jakarta</artifactId>
+	    <version>2.2.22</version>
+	</dependency>
+	
+	<!-- scanne les Controllers -->
+	<dependency>
+	    <groupId>io.swagger.core.v3</groupId>
+	    <artifactId>swagger-jaxrs2-jakarta</artifactId>
+	    <version>2.2.22</version>
+	</dependency>
+	
+	
+	<dependency>
+	    <groupId>com.fasterxml.jackson.core</groupId>
+	    <artifactId>jackson-databind</artifactId>
+	    <version>2.17.0</version>
+	</dependency>
+	
+	<!-- Swagger UI -->
+	<dependency>
+	    <groupId>org.webjars</groupId>
+	    <artifactId>swagger-ui</artifactId>
+	    <version>5.17.14</version>
+	</dependency>
+	
+	<!-- permet à Tomcat de trouver l'index.html dans le jar -->
+	<dependency>
+	    <groupId>org.webjars</groupId>
+	    <artifactId>webjars-locator-core</artifactId>
+	    <version>0.58</version>
+	</dependency>
+	
+	<dependency>
+	    <groupId>jakarta.xml.bind</groupId>
+	    <artifactId>jakarta.xml.bind-api</artifactId>
+	    <version>4.0.2</version>
+	</dependency>
+	
+	<dependency>
+	    <groupId>org.glassfish.jaxb</groupId>
+	    <artifactId>jaxb-runtime</artifactId>
+	    <version>4.0.5</version>
+	</dependency>
+
+
+
+
+
 
     <!-- pour les test, ya le scope 'test' qui permet de ne pas inclure ces dependances dans l'executable WAR qu'on fera a la fin-->
     <!-- JUnit 5 (Jupiter) pour les tests unitaires -->

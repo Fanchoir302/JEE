@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Swagger UI - API JEE</title>
+  <link rel="stylesheet" href="./webjars/swagger-ui/5.17.14/swagger-ui.css" />
+  <style>body { margin: 0; font-family: sans-serif; }</style>
+</head>
+<body>
+  <div id="swagger-ui"></div>
+
+  <script src="./webjars/swagger-ui/5.17.14/swagger-ui-bundle.js"></script>
+  <script src="./webjars/swagger-ui/5.17.14/swagger-ui-standalone-preset.js"></script>
+  
+  <script>
+    window.onload = function() {
+      console.log("Initialisation Swagger UI...");
+
+      SwaggerUIBundle({
+        url: "./api/openapi.json",
+        dom_id: '#swagger-ui',
+        presets: [
+          SwaggerUIBundle.presets.apis,
+          SwaggerUIStandalonePreset
+        ],
+        layout: 'BaseLayout',
+        deepLinking: true,
+        persistAuthorization: true,
+        
+        requestInterceptor: (req) => {
+            console.log("URL avant interception : " + req.url);
+
+            // LOGIQUE CORRIGÉE :
+            // On vérifie si l'URL contient "localhost:8080" (donc absolue)
+            // ET si elle NE contient PAS "/JEE/"
+            if (req.url.includes('localhost:8080') && !req.url.includes('/JEE/')) {
+                
+                // On insère "/JEE" juste après "http://localhost:8080"
+                req.url = req.url.replace('http://localhost:8080', 'http://localhost:8080/JEE');
+                
+                console.log("URL CORRIGÉE : " + req.url);
+            }
+            
+            return req;
+        }
+      });
+    };
+  </script>
+</body>
+</html>
