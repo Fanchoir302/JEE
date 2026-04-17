@@ -4,7 +4,7 @@ LA BRANCHE MAIN EST LA PLUS A JOUR !
 - JDK 21
 - Tomcat 10
   
-Equipe :
+Equipe 4 :
 - AUBRY Chloé
 - BIHET Lucie
 - BRULÉ Quentin
