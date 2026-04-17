@@ -5,12 +5,17 @@ import java.util.List;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import io.swagger.v3.oas.annotations.media.Schema;
 
+/**
+ * Représente un photographe du studio.
+ * <p>
+ * Un photographe possède un identifiant, un nom, un email, une liste de spécialités
+ * et un statut d'activité.
+ * </p>
+ */
 @XmlRootElement
 @Schema(description = "Représentation d'un photographe du studio")
 public class Photographe {
-	/**
-	 * Un photographe est caractérisé par un nom, un email, une ou plusieurs spécialités (Reportage, mariage et fêtes, famille), un statut (actif / inactif).
-	 */
+
 	@Schema(description = "Identifiant unique du photographe", example = "45", accessMode = Schema.AccessMode.READ_ONLY)
 	private int id;
 
@@ -152,9 +157,8 @@ public class Photographe {
 
 	/**
 	 * Définit le statut d'activité du photographe.
-	 * L'inactivation d'un photographe demandera à l'utilisateur de confirmer 
-	 * cette action si des séances à venir sont programmées. Ces séances 
-	 * seront dans ce cas annulées.
+	 * L'inactivation d'un photographe peut nécessiter une validation
+	 * si des séances à venir sont prévues.
 	 * 
 	 * @param estActif le statut d'activité du photographe
 	 */
@@ -162,10 +166,19 @@ public class Photographe {
 		this.estActif = estActif;
 	} 
 	
-	
+	/**
+	 * Indique si ce photographe est déjà engagé sur une séance à la date et
+	 * durée fournies.
+	 * <p>
+	 * Cette méthode est actuellement une ébauche et doit être implémentée
+	 * avec une vérification en base de données ou au niveau du service.
+	 * </p>
+	 * 
+	 * @param dateSeance la date et l'heure de la séance proposée
+	 * @param dureeEnMinutes la durée de la séance proposée en minutes
+	 * @return false par défaut tant que la méthode n'est pas implémentée
+	 */
 	public boolean aDejaUneSeance(LocalDateTime dateSeance, int dureeEnMinutes) {
-		//je pense qu'il faut aller voir dans la bdd tout ca tout ca et en verite cette methode est surement a faire dans le controller et pas ici
-		// TODO: implémenter une méthode
 		return false;
 	}
 	
