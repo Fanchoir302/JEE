@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Client.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">entity</a> &gt; <span class="el_source">Client.java</span></div><h1>Client.java</h1><pre class="source lang-java linenums">package entity;
+
+import jakarta.xml.bind.annotation.XmlRootElement;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@XmlRootElement
+@Schema(description = &quot;Représentation d'un client dans le système&quot;)
+public abstract class Client {
+	
+	@Schema(description = &quot;Identifiant unique du client&quot;, example = &quot;45&quot;, accessMode = Schema.AccessMode.READ_ONLY)
+	private int id;
+
+	@Schema(description = &quot;Adresse postale du client&quot;, example = &quot;9 rue Enssat 22300 Lannion&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+	private String adressePostale;
+
+	@Schema(description = &quot;Adresse email du client&quot;, example = &quot;stephanie2monaco@enssat.fr&quot;, format = &quot;email&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+	private String email;
+	
+	/**
+	 * Constructeur de la classe Client.
+	 * 
+	 * @param adressePostale l'adresse postale du client
+	 * @param email l'adresse email du client
+	 */
+	public Client(String adressePostale, String email) {
+<span class="fc" id="L26">		super();</span>
+<span class="fc" id="L27">		this.id = 0;</span>
+<span class="fc" id="L28">		this.adressePostale = adressePostale;</span>
+<span class="fc" id="L29">		this.email = email;</span>
+<span class="fc" id="L30">	}</span>
+
+	/**
+	 * Retourne l'ID du client.
+	 * 
+	 * @return l'ID du client
+	 */
+	public int getId() {
+<span class="fc" id="L38">		return id;</span>
+	}
+
+	/**
+	 * Définit l'ID du client.
+	 * 
+	 * @param id l'ID du client
+	 */
+	public void setId(int id) {
+<span class="fc" id="L47">		this.id = id;</span>
+<span class="fc" id="L48">	}</span>
+
+	/**
+	 * Retourne l'adresse postale du client.
+	 * 
+	 * @return l'adresse postale du client
+	 */
+	public String getAdressePostale() {
+<span class="fc" id="L56">		return adressePostale;</span>
+	}
+
+	/**
+	 * Définit l'adresse postale du client.
+	 * 
+	 * @param adressePostale l'adresse postale du client
+	 */
+	public void setAdressePostale(String adressePostale) {
+<span class="nc" id="L65">		this.adressePostale = adressePostale;</span>
+<span class="nc" id="L66">	}</span>
+
+	/**
+	 * Retourne l'adresse email du client.
+	 * 
+	 * @return l'adresse email du client
+	 */
+	public String getEmail() {
+<span class="fc" id="L74">		return email;</span>
+	}
+
+	/**
+	 * Définit l'adresse email du client.
+	 * 
+	 * @param email l'adresse email du client
+	 */
+	public void setEmail(String email) {
+<span class="fc" id="L83">		this.email = email;</span>
+<span class="fc" id="L84">	}</span>
+
+	/**
+	 * Retourne une représentation sous forme de chaîne de caractères du client.
+	 * 
+	 * @return une chaîne décrivant le client
+	 */
+	@Override
+	public String toString() {
+<span class="nc" id="L93">		return &quot;Client [adressePostale=&quot; + adressePostale + &quot;, email=&quot; + email + &quot;]&quot;;</span>
+	}
+	
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

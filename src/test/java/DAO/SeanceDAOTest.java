@@ -147,7 +147,7 @@ public class SeanceDAOTest {
         when(update.executeUpdate()).thenReturn(1);
 
         Photographe photographe = new Photographe(9, "pablophoto", "pablophoto@test.fr", new ArrayList<>(), true);
-        LocalDateTime date = LocalDateTime.now().plusDays(6);
+        LocalDateTime date = LocalDateTime.now().minusDays(6);
 
         SeanceDAO.changerStatutSeanceTermineeDAO(date, photographe, co);
 
@@ -167,7 +167,7 @@ public class SeanceDAOTest {
         when(result.getString("status")).thenReturn("PLANIFIEE"); // Statut incorrect
 
         Photographe photographe = new Photographe(10, "mariephoto", "mariephoto@test.fr", new ArrayList<>(), true);
-        LocalDateTime date = LocalDateTime.now().plusDays(7);
+        LocalDateTime date = LocalDateTime.now().minusDays(7);
 
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
             SeanceDAO.changerStatutSeanceTermineeDAO(date, photographe, co);

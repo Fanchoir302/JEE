@@ -1,0 +1,806 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeanceDAO.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">DAO</a> &gt; <span class="el_source">SeanceDAO.java</span></div><h1>SeanceDAO.java</h1><pre class="source lang-java linenums">package DAO;
+
+import java.sql.*;
+import java.time.LocalDateTime;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import entity.Client;
+import entity.Entreprise;
+import entity.Personne;
+import entity.Photographe;
+import entity.Seance;
+import entity.Statuts;
+
+<span class="nc" id="L14">public class SeanceDAO {</span>
+	
+		
+	/**
+	 * Récupère la liste de toutes les séances.
+	 * 
+	 * @return ArrayList de toutes les séances
+	 */
+	public static ArrayList&lt;Seance&gt; listerSeanceDAO() {
+		try {
+<span class="nc" id="L24">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L25">			return listerSeanceDAO(connexion);</span>
+		}
+<span class="nc" id="L27">		catch (SQLException e) {</span>
+<span class="nc" id="L28">			e.printStackTrace();</span>
+<span class="nc" id="L29">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+
+	/**
+	 * Récupère la liste de toutes les séances.
+	 * Utilise une connexion existante (utile pour les tests ou les transactions).
+	 *
+	 * @param connexion la connexion à la base de données à utiliser
+	 * @return ArrayList de toutes les séances
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static ArrayList&lt;Seance&gt; listerSeanceDAO(Connection connexion) {
+		try {
+			
+<span class="fc" id="L47">			String sql = &quot;SELECT * FROM Seance&quot;;</span>
+<span class="fc" id="L48">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L49">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L50">			ArrayList&lt;Seance&gt; seances = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L51" title="All 2 branches covered.">			while (rs.next()) {</span>
+<span class="fc" id="L52">				int photographeId = rs.getInt(&quot;photographe&quot;);</span>
+<span class="fc" id="L53">				int clientId = rs.getInt(&quot;client&quot;);</span>
+				
+<span class="fc" id="L55">				Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="fc" id="L56">				Client client = ClientDAO.obtenirClientParIdDAO(clientId);</span>
+				
+<span class="fc" id="L58">				Seance seance = new Seance(</span>
+<span class="fc" id="L59">					rs.getObject(&quot;date&quot;, LocalDateTime.class),</span>
+<span class="fc" id="L60">					rs.getInt(&quot;duree&quot;),</span>
+<span class="fc" id="L61">					rs.getString(&quot;lieu&quot;),</span>
+					photographe,
+					client,
+<span class="fc" id="L64">					rs.getString(&quot;type&quot;),</span>
+<span class="fc" id="L65">					rs.getBigDecimal(&quot;prix&quot;)</span>
+				);
+<span class="fc" id="L67">				seance.setStatut(Statuts.valueOf(rs.getString(&quot;status&quot;)));</span>
+<span class="fc" id="L68">				seances.add(seance);</span>
+<span class="fc" id="L69">			}</span>
+<span class="fc" id="L70">			return seances;</span>
+		}
+<span class="nc" id="L72">		catch (SQLException e) {</span>
+<span class="nc" id="L73">			e.printStackTrace();</span>
+<span class="nc" id="L74">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+	
+	/**
+	 * Récupère la liste de toutes les séances terminées.
+	 * 
+	 * @return ArrayList de toutes les séances terminées
+	 */
+
+	public static ArrayList&lt;Seance&gt; listerSeanceTermineeDAO() {
+		try {
+<span class="nc" id="L86">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L87">			return listerSeanceTermineeDAO(connexion);</span>
+		}
+<span class="nc" id="L89">		catch (SQLException e) {</span>
+<span class="nc" id="L90">			e.printStackTrace();</span>
+<span class="nc" id="L91">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+	public static ArrayList&lt;Seance&gt; listerSeanceTermineeDAO(Connection connexion) {
+		try {
+			
+<span class="fc" id="L99">			String sql = &quot;SELECT * FROM Seance WHERE status = 'TERMINEE'&quot;;</span>
+<span class="fc" id="L100">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L101">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L102">			ArrayList&lt;Seance&gt; seances = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L103" title="All 2 branches covered.">			while (rs.next()) {</span>
+<span class="fc" id="L104">				int photographeId = rs.getInt(&quot;photographe&quot;);</span>
+<span class="fc" id="L105">				int clientId = rs.getInt(&quot;client&quot;);</span>
+				
+<span class="fc" id="L107">				Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="fc" id="L108">				Client client = ClientDAO.obtenirClientParIdDAO(clientId);</span>
+				
+<span class="fc" id="L110">				Seance seance = new Seance(</span>
+<span class="fc" id="L111">					rs.getObject(&quot;date&quot;, LocalDateTime.class),</span>
+<span class="fc" id="L112">					rs.getInt(&quot;duree&quot;),</span>
+<span class="fc" id="L113">					rs.getString(&quot;lieu&quot;),</span>
+					photographe,
+					client,
+<span class="fc" id="L116">					rs.getString(&quot;type&quot;),</span>
+<span class="fc" id="L117">					rs.getBigDecimal(&quot;prix&quot;)</span>
+				);
+<span class="fc" id="L119">				seance.setStatut(Statuts.valueOf(rs.getString(&quot;status&quot;)));</span>
+<span class="fc" id="L120">				seances.add(seance);</span>
+<span class="fc" id="L121">			}</span>
+<span class="fc" id="L122">			return seances;</span>
+		}
+<span class="nc" id="L124">		catch (SQLException e) {</span>
+<span class="nc" id="L125">			e.printStackTrace();</span>
+<span class="nc" id="L126">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+	
+	/**
+	 * Récupère une séance d'une date et d'un photographe donné
+	 * 
+	 * @param date
+	 * @param photographeId
+	 * 
+	 * */
+	/**
+	 * Récupère une séance d'une date et d'un photographe donné.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param date la date et heure de la séance
+	 * @param photographeId l'identifiant du photographe
+	 * @return la séance correspondante, ou null si non trouvée
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static Seance obtenirSeanceParDateEtPhotographeIdDAO(LocalDateTime date, int photographeId) {
+		try {
+<span class="nc" id="L148">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L149">			return obtenirSeanceParDateEtPhotographeIdDAO(date, photographeId, connexion);</span>
+		}
+<span class="nc" id="L151">		catch (SQLException e) {</span>
+<span class="nc" id="L152">			e.printStackTrace();</span>
+<span class="nc" id="L153">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+
+
+	public static Seance obtenirSeanceParDateEtPhotographeIdDAO(LocalDateTime date, int photographeId, Connection connexion) {
+		try {
+<span class="fc" id="L163">			String sql = &quot;SELECT * FROM Seance WHERE status = 'TERMINEE' AND date = ? AND photographe = ?&quot;;</span>
+<span class="fc" id="L164">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L165">			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="fc" id="L166">			pstmt.setInt(2, photographeId);</span>
+<span class="fc" id="L167">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="pc bpc" id="L168" title="1 of 2 branches missed.">			if (rs.next()) {</span>
+<span class="fc" id="L169">				Seance seance = new Seance(</span>
+						date,
+<span class="fc" id="L171">						rs.getInt(&quot;duree&quot;),</span>
+<span class="fc" id="L172">						rs.getString(&quot;lieu&quot;),</span>
+<span class="fc" id="L173">						PhotographeDAO.obtenirPhotographeParIdDAO(rs.getInt(&quot;photographe&quot;)),</span>
+<span class="fc" id="L174">						ClientDAO.obtenirClientParIdDAO(rs.getInt(&quot;client&quot;)),</span>
+<span class="fc" id="L175">						rs.getString(&quot;type&quot;),</span>
+<span class="fc" id="L176">						rs.getBigDecimal(&quot;prix&quot;)</span>
+					);
+<span class="fc" id="L178">				seance.setStatut(Statuts.CONFIRMEE); // euh c'est pas très propre pardon, mais je sais pas trop comment faire sans tout casser</span>
+<span class="fc" id="L179">				seance.setStatut(Statuts.TERMINEE);</span>
+<span class="fc" id="L180">				return seance;</span>
+			}
+			else {
+<span class="nc" id="L183">				return null; // Aucun photographe trouvé avec cet ID</span>
+			}
+		}
+<span class="nc" id="L186">		catch (SQLException e) {</span>
+<span class="nc" id="L187">			e.printStackTrace();</span>
+<span class="nc" id="L188">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+
+
+	
+
+	/**
+	 * Crée une nouvelle séance avec les paramètres donnés.
+	 * Vérifie que la date n'est pas dans le passé et que le photographe est disponible à cette date et heure.
+	 * 
+	 * @param date
+	 * @param duree
+	 * @param lieu
+	 * @param type
+	 * @param photographe
+	 * @param client
+	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
+	 */
+	/**
+	 * Crée une nouvelle séance dans la base de données.
+	 * Effectue une connexion automatique à la base de données.
+	 * Vérifie que la date n'est pas dans le passé et que le photographe est disponible.
+	 *
+	 * @param date la date et heure de la séance
+	 * @param duree la durée de la séance en minutes
+	 * @param lieu le lieu de la séance
+	 * @param type le type de séance
+	 * @param photographe le photographe de la séance
+	 * @param client le client de la séance
+	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static void creerSeanceDAO(LocalDateTime date, int duree, String lieu, String type, Photographe photographe, Client client) {
+		try {
+<span class="nc" id="L223">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L224">			creerSeanceDAO(date, duree, lieu, type, photographe, client, connexion);</span>
+		}
+<span class="nc" id="L226">		catch (SQLException e) {</span>
+<span class="nc" id="L227">			e.printStackTrace();</span>
+<span class="nc" id="L228">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L229">		}</span>
+
+<span class="nc" id="L231">	}</span>
+
+
+	public static void creerSeanceDAO(LocalDateTime date, int duree, String lieu, String type, Photographe photographe, Client client, Connection connexion) {
+		// Vérifier que la date n'est pas dans le passé
+<span class="pc bpc" id="L236" title="1 of 2 branches missed.">		if (date.isBefore(LocalDateTime.now())) {</span>
+<span class="nc" id="L237">			throw new IllegalArgumentException(&quot;La date de la séance ne peut pas être dans le passé.&quot;);</span>
+		}
+		// Vérifier que le photographe n'a pas une autre séance au même moment
+<span class="pc bpc" id="L240" title="1 of 2 branches missed.">		if (!photographeDisponibleDAO(photographe, date, duree)) {</span>
+<span class="nc" id="L241">			throw new IllegalArgumentException(&quot;Le photographe n'est pas disponible à cette date et heure.&quot;);</span>
+		}
+		//Vérifier que le Photographe n'est pas inactif
+<span class="pc bpc" id="L244" title="1 of 2 branches missed.">		if (!photographe.isEstActif()) {</span>
+<span class="nc" id="L245">			throw new IllegalArgumentException(&quot;Le photographe est inactif.&quot;);</span>
+		}
+		try {
+<span class="fc" id="L248">			String sql = &quot;INSERT INTO Seance (date, duree, lieu, status, prix, photographe, type, client) VALUES (?, ?, ?, ?, ?, ?, ?, ?)&quot;;</span>
+<span class="fc" id="L249">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L250">			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="fc" id="L251">			pstmt.setInt(2, duree);</span>
+<span class="fc" id="L252">			pstmt.setString(3, lieu);</span>
+<span class="fc" id="L253">			pstmt.setString(7, type);</span>
+<span class="fc" id="L254">			pstmt.setInt(6, photographe.getId());</span>
+<span class="fc" id="L255">			pstmt.setInt(8, client.getId());</span>
+<span class="fc" id="L256">			pstmt.setString(4, &quot;PLANIFIEE&quot;);</span>
+<span class="fc" id="L257">			pstmt.setFloat(5, Math.max((duree/60)*40, 40));//en mode tu payes 40 euros l'heure, et si tu fais moins de 1h c'est 40 balles</span>
+<span class="fc" id="L258">			pstmt.executeUpdate();</span>
+		}
+<span class="nc" id="L260">		catch (SQLException e) {</span>
+<span class="nc" id="L261">			e.printStackTrace();</span>
+<span class="nc" id="L262">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L263">		}</span>
+<span class="fc" id="L264">	}</span>
+	
+
+	/**
+	 * Supprime la séance avec le LocalDateTime et le photographe donnés.
+	 * 
+	 * @param date
+	 * @param photographe
+	 */
+	/**
+	 * Supprime la séance avec le LocalDateTime et le photographe donnés.
+	 * Effectue une connexion automatique à la base de données.
+	 *
+	 * @param date la date et heure de la séance à supprimer
+	 * @param photographe le photographe de la séance à supprimer
+	 * @throws RuntimeException en cas d'erreur de base de données
+	 */
+	public static void supprimerSeanceDAO(LocalDateTime date, Photographe photographe) {
+		try {
+<span class="nc" id="L283">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L284">			supprimerSeanceDAO(date, photographe, connexion);</span>
+		}
+<span class="nc" id="L286">		catch (SQLException e) {</span>
+<span class="nc" id="L287">			e.printStackTrace();</span>
+<span class="nc" id="L288">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L289">		}</span>
+
+<span class="nc" id="L291">	}</span>
+
+
+
+	public static void supprimerSeanceDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
+			
+<span class="fc" id="L298">			String sql = &quot;DELETE FROM Seance WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="fc" id="L299">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L300">			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="fc" id="L301">			pstmt.setInt(2, photographe.getId());</span>
+<span class="fc" id="L302">			pstmt.executeUpdate();</span>
+		}
+<span class="nc" id="L304">		catch (SQLException e) {</span>
+<span class="nc" id="L305">			e.printStackTrace();</span>
+<span class="nc" id="L306">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L307">		}</span>
+<span class="fc" id="L308">	}</span>
+	
+	/**
+	 * Met à jour les paramètres d'une séance existante.
+	 * On peut rentrer des paramètres null pour les champs que l'on ne souhaite pas modifier.
+	 * 
+	 * 
+	 * @param dateActuelle date actuelle de la séance à modifier
+	 * @param photographeActuel photographe actuel de la séance à modifier
+	 * @param date nouvelle date (peut être null)
+	 * @param duree nouvelle durée (peut être null)
+	 * @param lieu nouveau lieu (peut être null)
+	 * @param type nouveau type (peut être null)
+	 * @param photographe nouveau photographe (peut être null)
+	 * @param client nouveau client (peut être null)
+	 * @throws IllegalArgumentException si date dans le passé ou si le photographe a déjà une séance à la même date et heure
+	 */
+	public static void modifierSeanceDAO(LocalDateTime dateActuelle, Photographe photographeActuel, LocalDateTime date, Integer duree, String lieu, String type, Photographe photographe, Client client) {
+		try {
+<span class="nc" id="L327">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L328">			modifierSeanceDAO(dateActuelle, photographeActuel, date, duree, lieu, type, photographe, client, connexion);</span>
+		}
+<span class="nc" id="L330">		catch (SQLException e) {</span>
+<span class="nc" id="L331">			e.printStackTrace();</span>
+<span class="nc" id="L332">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L333">		}</span>
+
+<span class="nc" id="L335">	}</span>
+
+
+
+
+	public static void modifierSeanceDAO(LocalDateTime dateActuelle, Photographe photographeActuel, LocalDateTime date, Integer duree, String lieu, String type, Photographe photographe, Client client, Connection connexion) {
+		try {
+<span class="fc" id="L342">			String sql = &quot;UPDATE Seance SET&quot;;</span>
+<span class="pc bpc" id="L343" title="1 of 2 branches missed.">			if (date != null) {</span>
+				// Vérifier que la date n'est pas dans le passé
+<span class="nc bnc" id="L345" title="All 2 branches missed.">				if (date.isBefore(LocalDateTime.now())) {</span>
+<span class="nc" id="L346">					throw new IllegalArgumentException(&quot;La date de la séance ne peut pas être dans le passé.&quot;);</span>
+				}
+<span class="nc" id="L348">				sql += &quot; date = ?,&quot;;</span>
+			}
+<span class="pc bpc" id="L350" title="1 of 2 branches missed.">			if (duree != null) {</span>
+<span class="nc" id="L351">				sql += &quot; duree = ?,&quot;;</span>
+			}
+<span class="pc bpc" id="L353" title="1 of 2 branches missed.">			if (lieu != null) {</span>
+<span class="fc" id="L354">				sql += &quot; lieu = ?,&quot;;</span>
+			}
+<span class="pc bpc" id="L356" title="1 of 2 branches missed.">			if (type != null) {</span>
+<span class="fc" id="L357">				sql += &quot; type = ?,&quot;;</span>
+			}
+<span class="pc bpc" id="L359" title="1 of 2 branches missed.">			if (photographe != null) {</span>
+				// Vérifier que le photographe n'a pas une autre séance au même moment
+<span class="nc bnc" id="L361" title="All 2 branches missed.">				LocalDateTime dateVerif = date != null ? date : dateActuelle;</span>
+<span class="nc bnc" id="L362" title="All 2 branches missed.">				int dureeVerif = duree != null ? duree : 0;</span>
+<span class="nc bnc" id="L363" title="All 2 branches missed.">				if (!photographeDisponibleDAO(photographe, dateVerif, dureeVerif, dateActuelle, photographeActuel)) {</span>
+<span class="nc" id="L364">					throw new IllegalArgumentException(&quot;Le photographe n'est pas disponible à cette date et heure.&quot;);</span>
+				}
+				//Vérifier que le Photographe n'est pas inactif
+<span class="nc bnc" id="L367" title="All 2 branches missed.">				if (!photographe.isEstActif()) {</span>
+<span class="nc" id="L368">					throw new IllegalArgumentException(&quot;Le photographe est inactif.&quot;);</span>
+				}
+<span class="nc" id="L370">				sql += &quot; photographe = ?,&quot;;</span>
+			}
+<span class="pc bpc" id="L372" title="1 of 2 branches missed.">			if (client != null) {</span>
+<span class="nc" id="L373">				sql += &quot; client = ?,&quot;;</span>
+			}
+<span class="fc" id="L375">			sql = sql.substring(0, sql.length() - 1); // Supprimer la dernière virgule</span>
+<span class="fc" id="L376">			sql += &quot; WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="fc" id="L377">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L378">			int paramIndex = 1;</span>
+<span class="pc bpc" id="L379" title="1 of 2 branches missed.">			if (date != null) {</span>
+<span class="nc" id="L380">				pstmt.setTimestamp(paramIndex++, java.sql.Timestamp.valueOf(date));</span>
+			}
+<span class="pc bpc" id="L382" title="1 of 2 branches missed.">			if (duree != null) {</span>
+<span class="nc" id="L383">				pstmt.setInt(paramIndex++, duree);</span>
+			}
+<span class="pc bpc" id="L385" title="1 of 2 branches missed.">			if (lieu != null) {</span>
+<span class="fc" id="L386">				pstmt.setString(paramIndex++, lieu);</span>
+			}
+<span class="pc bpc" id="L388" title="1 of 2 branches missed.">			if (type != null) {</span>
+<span class="fc" id="L389">				pstmt.setString(paramIndex++, type);</span>
+			}
+<span class="pc bpc" id="L391" title="1 of 2 branches missed.">			if (photographe != null) {</span>
+<span class="nc" id="L392">				pstmt.setInt(paramIndex++, photographe.getId());</span>
+			}
+<span class="pc bpc" id="L394" title="1 of 2 branches missed.">			if (client != null) {</span>
+<span class="nc" id="L395">				pstmt.setInt(paramIndex++, client.getId());</span>
+			}
+<span class="fc" id="L397">			pstmt.setTimestamp(paramIndex++, java.sql.Timestamp.valueOf(dateActuelle));</span>
+<span class="fc" id="L398">			pstmt.setInt(paramIndex, photographeActuel.getId());</span>
+<span class="fc" id="L399">			pstmt.executeUpdate();</span>
+		}
+<span class="nc" id="L401">		catch (SQLException e) {</span>
+<span class="nc" id="L402">			e.printStackTrace();</span>
+<span class="nc" id="L403">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L404">		}</span>
+<span class="fc" id="L405">	}</span>
+
+	/**
+	 *
+	 * @param date
+	 * @param photographe
+	 */
+	public static void changerStatutSeanceConfirmeeDAO(LocalDateTime date, Photographe photographe) {
+		try {
+<span class="nc" id="L414">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L415">			changerStatutSeanceConfirmeeDAO(date, photographe, connexion);</span>
+		}
+<span class="nc" id="L417">		catch (SQLException e) {</span>
+<span class="nc" id="L418">			e.printStackTrace();</span>
+<span class="nc" id="L419">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L420">		}</span>
+
+<span class="nc" id="L422">	}</span>
+
+
+
+	public static void changerStatutSeanceConfirmeeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
+			
+<span class="fc" id="L429">			String sql = &quot;SELECT status FROM Seance WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="fc" id="L430">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L431">			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="fc" id="L432">			pstmt.setInt(2, photographe.getId());</span>
+<span class="fc" id="L433">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="pc bpc" id="L434" title="1 of 2 branches missed.">			if (rs.next()) {</span>
+<span class="fc" id="L435">				String statut = rs.getString(&quot;status&quot;);</span>
+<span class="pc bpc" id="L436" title="1 of 2 branches missed.">				if (!statut.equals(&quot;PLANIFIEE&quot;)) {</span>
+<span class="nc" id="L437">					throw new IllegalArgumentException(&quot;La séance n'est pas PLANIFIEE&quot;);</span>
+				}
+<span class="fc" id="L439">				String sql2 = &quot;UPDATE Seance SET status = 'CONFIRMEE' WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="fc" id="L440">				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);</span>
+<span class="fc" id="L441">			pstmt2.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="fc" id="L442">				pstmt2.setInt(2, photographe.getId());</span>
+<span class="fc" id="L443">				pstmt2.executeUpdate();</span>
+			}
+		}
+<span class="nc" id="L446">		catch (SQLException e) {</span>
+<span class="nc" id="L447">			e.printStackTrace();</span>
+<span class="nc" id="L448">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L449">		}</span>
+<span class="fc" id="L450">	}</span>
+
+	/**
+	 *
+	 * @param date
+	 * @param photographe
+	 */
+	public static void changerStatutSeanceAnnuleeDAO(LocalDateTime date, Photographe photographe) {
+		try {
+<span class="nc" id="L459">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L460">			changerStatutSeanceAnnuleeDAO(date, photographe, connexion);</span>
+		}
+<span class="nc" id="L462">		catch (SQLException e) {</span>
+<span class="nc" id="L463">			e.printStackTrace();</span>
+<span class="nc" id="L464">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L465">		}</span>
+
+<span class="nc" id="L467">	}</span>
+
+
+	public static void changerStatutSeanceAnnuleeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
+<span class="nc" id="L472">			String sql = &quot;SELECT status FROM Seance WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="nc" id="L473">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="nc" id="L474">			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="nc" id="L475">			pstmt.setInt(2, photographe.getId());</span>
+<span class="nc" id="L476">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="nc bnc" id="L477" title="All 2 branches missed.">			if (rs.next()) {</span>
+<span class="nc" id="L478">				String statut = rs.getString(&quot;status&quot;);</span>
+<span class="nc bnc" id="L479" title="All 4 branches missed.">				if (!statut.equals(&quot;PLANIFIEE&quot;) &amp;&amp; !statut.equals(&quot;CONFIRMEE&quot;)) {</span>
+<span class="nc" id="L480">					throw new IllegalArgumentException(&quot;La séance n'est pas PLANIFIEE ou CONFIRMEE&quot;);</span>
+				}
+<span class="nc" id="L482">				String sql2 = &quot;UPDATE Seance SET status = 'ANNULEE' WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="nc" id="L483">				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);</span>
+<span class="nc" id="L484">			pstmt2.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="nc" id="L485">				pstmt2.setInt(2, photographe.getId());</span>
+<span class="nc" id="L486">				pstmt2.executeUpdate();</span>
+			}
+		}
+<span class="nc" id="L489">		catch (SQLException e) {</span>
+<span class="nc" id="L490">			e.printStackTrace();</span>
+<span class="nc" id="L491">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="nc" id="L492">		}</span>
+<span class="nc" id="L493">	}</span>
+	
+	/**
+	 *
+	 * @param date
+	 * @param photographe
+	 */
+	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe) {
+		try {
+<span class="nc" id="L502">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L503">			changerStatutSeanceTermineeDAO(date, photographe, connexion);</span>
+		}
+<span class="nc" id="L505">		catch (SQLException e) {</span>
+<span class="nc" id="L506">			e.printStackTrace();</span>
+<span class="nc" id="L507">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+<span class="nc" id="L508">		}</span>
+
+<span class="nc" id="L510">	}</span>
+
+	public static void changerStatutSeanceTermineeDAO(LocalDateTime date, Photographe photographe, Connection connexion) {
+		try {
+			// Vérifier que la séance n'est pas dans le futur (comparer juste les dates)
+<span class="pc bpc" id="L515" title="1 of 2 branches missed.">			if (date.toLocalDate().isAfter(LocalDate.now())) {</span>
+<span class="nc" id="L516">				throw new IllegalArgumentException(&quot;Impossible de terminer une séance future&quot;);</span>
+			}
+			
+<span class="fc" id="L519">			String sql = &quot;SELECT status FROM Seance WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="fc" id="L520">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L521">			pstmt.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="fc" id="L522">			pstmt.setInt(2, photographe.getId());</span>
+<span class="fc" id="L523">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="pc bpc" id="L524" title="1 of 2 branches missed.">			if (rs.next()) {</span>
+<span class="fc" id="L525">				String statut = rs.getString(&quot;status&quot;);</span>
+<span class="fc bfc" id="L526" title="All 2 branches covered.">				if (!statut.equals(&quot;CONFIRMEE&quot;)) {</span>
+<span class="fc" id="L527">					throw new IllegalArgumentException(&quot;La séance n'est pas CONFIRMEE&quot;);</span>
+				}
+<span class="fc" id="L529">				String sql2 = &quot;UPDATE Seance SET status = 'TERMINEE' WHERE date = ? AND photographe = ?&quot;;</span>
+<span class="fc" id="L530">				PreparedStatement pstmt2 = connexion.prepareStatement(sql2);</span>
+<span class="fc" id="L531">			pstmt2.setTimestamp(1, java.sql.Timestamp.valueOf(date));</span>
+<span class="fc" id="L532">				pstmt2.setInt(2, photographe.getId());</span>
+<span class="fc" id="L533">				pstmt2.executeUpdate();</span>
+			}
+		}
+<span class="nc" id="L536">		catch (SQLException e) {</span>
+<span class="nc" id="L537">			e.printStackTrace();</span>
+<span class="nc" id="L538">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+<span class="fc" id="L539">		}</span>
+<span class="fc" id="L540">	}</span>
+
+	/**
+	 * Vérifie si un photographe est disponible à une date et heure données, en tenant compte de la durée de la séance.
+	 * Si dateActuelle et photographeActuel sont fournis, la séance avec ces identifiants sera ignorée dans la vérification (utile pour la modification d'une séance existante).
+	 * 
+	 * @param photographe
+	 * @param date
+	 * @param duree
+	 * @return true si le photographe est disponible, false sinon
+	 */
+	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime date, int duree) {
+<span class="fc" id="L552">		return photographeDisponibleDAO(photographe, date, duree, null, null);</span>
+	}//elle je la teste pas hein
+	
+	/**
+	 * Vérifie si un photographe est disponible à une date et heure données, en tenant compte de la durée de la séance.
+	 * Si dateActuelle et photographeActuel sont fournis, la séance avec ces identifiants sera ignorée dans la vérification (utile pour la modification d'une séance existante).
+	 * 
+	 * @param photographe
+	 * @param date
+	 * @param duree
+	 * @param dateActuelle date de la séance à ignorer (null si aucune)
+	 * @param photographeActuel photographe de la séance à ignorer (null si aucun)
+	 * @throws RuntimeException si erreur SQL
+	 * @return true si le photographe est disponible, false sinon
+	 */
+	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime date, int duree, LocalDateTime dateActuelle, Photographe photographeActuel) {
+		try {
+<span class="fc" id="L569">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="fc" id="L570">			return photographeDisponibleDAO(photographe, date, duree, dateActuelle, photographeActuel, connexion);</span>
+		}
+<span class="nc" id="L572">		catch (SQLException e) {</span>
+<span class="nc" id="L573">			e.printStackTrace();</span>
+<span class="nc" id="L574">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+
+	public static boolean photographeDisponibleDAO(Photographe photographe, LocalDateTime date, int duree, LocalDateTime dateActuelle, Photographe photographeActuel, Connection connexion) {
+		try {
+<span class="fc" id="L583">			String sql = &quot;SELECT date, duree FROM Seance WHERE photographe = ? AND DATE(date) = DATE(?) &quot;;</span>
+<span class="pc bpc" id="L584" title="1 of 4 branches missed.">			if (dateActuelle != null &amp;&amp; photographeActuel != null) {</span>
+<span class="fc" id="L585">				sql += &quot;AND NOT (date = ? AND photographe = ?)&quot;;</span>
+			}
+			
+<span class="fc" id="L588">			try (PreparedStatement pstmt = connexion.prepareStatement(sql)) {</span>
+<span class="fc" id="L589">				pstmt.setInt(1, photographe.getId());</span>
+<span class="fc" id="L590">				pstmt.setTimestamp(2, java.sql.Timestamp.valueOf(date));</span>
+				
+<span class="fc" id="L592">				int paramIndex = 3;</span>
+<span class="pc bpc" id="L593" title="1 of 4 branches missed.">				if (dateActuelle != null &amp;&amp; photographeActuel != null) {</span>
+<span class="fc" id="L594">				pstmt.setTimestamp(paramIndex++, java.sql.Timestamp.valueOf(dateActuelle));</span>
+<span class="fc" id="L595">					pstmt.setInt(paramIndex, photographeActuel.getId());</span>
+				}
+
+<span class="fc" id="L598">				try (ResultSet rs = pstmt.executeQuery()) {</span>
+<span class="fc bfc" id="L599" title="All 2 branches covered.">					while (rs.next()) {</span>
+<span class="fc" id="L600">						LocalDateTime debutExistant = rs.getObject(&quot;date&quot;, LocalDateTime.class);</span>
+<span class="fc" id="L601">						int dureeExistante = rs.getInt(&quot;duree&quot;);</span>
+<span class="fc" id="L602">						LocalDateTime finExistant = debutExistant.plusMinutes(dureeExistante);</span>
+<span class="fc" id="L603">						LocalDateTime finNouveau = date.plusMinutes(duree);</span>
+
+<span class="pc bpc" id="L605" title="2 of 4 branches missed.">						if (date.isBefore(finExistant) &amp;&amp; debutExistant.isBefore(finNouveau)) {</span>
+<span class="fc" id="L606">							return false; // Chevauchement trouvé, le photographe n'est pas disponible</span>
+						}
+<span class="nc" id="L608">					}</span>
+<span class="pc bpc" id="L609" title="1 of 2 branches missed.">				}</span>
+<span class="pc bpc" id="L610" title="1 of 2 branches missed.">			}</span>
+<span class="nc" id="L611">		} catch (SQLException e) {</span>
+<span class="nc" id="L612">			throw new RuntimeException(&quot;Erreur lors de la verification de disponibilite du photographe&quot;, e);</span>
+<span class="fc" id="L613">		}</span>
+
+<span class="fc" id="L615">		return true; // Aucun chevauchement trouvé, le photographe est disponible</span>
+	}
+	
+	/**
+	 * Récupère la liste de toutes les séances d'un client.
+	 * 
+	 * @param client le client dont on souhaite récupérer les séances
+	 * @return ArrayList des séances du client
+	 */
+	public static ArrayList&lt;Seance&gt; listerSeancesParClientDAO(Client client){
+		try {
+<span class="nc" id="L626">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L627">			return listerSeancesParClientDAO(client, connexion);</span>
+		}
+<span class="nc" id="L629">		catch (SQLException e) {</span>
+<span class="nc" id="L630">			e.printStackTrace();</span>
+<span class="nc" id="L631">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+	public static ArrayList&lt;Seance&gt; listerSeancesParClientDAO(Client client, Connection connexion) {
+		try {
+			
+<span class="fc" id="L640">			String sql = &quot;SELECT * FROM Seance WHERE client = ?&quot;;</span>
+<span class="fc" id="L641">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L642">			pstmt.setInt(1, client.getId());</span>
+<span class="fc" id="L643">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L644">			ArrayList&lt;Seance&gt; seances = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L645" title="All 2 branches covered.">			while (rs.next()) {</span>
+<span class="fc" id="L646">				int photographeId = rs.getInt(&quot;photographe&quot;);</span>
+<span class="fc" id="L647">				Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+				
+<span class="fc" id="L649">				Seance seance = new Seance(</span>
+<span class="fc" id="L650">					rs.getObject(&quot;date&quot;, LocalDateTime.class),</span>
+<span class="fc" id="L651">					rs.getInt(&quot;duree&quot;),</span>
+<span class="fc" id="L652">					rs.getString(&quot;lieu&quot;),</span>
+					photographe,
+					client,
+<span class="fc" id="L655">					rs.getString(&quot;type&quot;),</span>
+<span class="fc" id="L656">					rs.getBigDecimal(&quot;prix&quot;)</span>
+				);
+<span class="fc" id="L658">				seance.setStatut(Statuts.valueOf(rs.getString(&quot;status&quot;)));</span>
+<span class="fc" id="L659">				seances.add(seance);</span>
+<span class="fc" id="L660">			}</span>
+<span class="fc" id="L661">			return seances;</span>
+		}
+<span class="nc" id="L663">		catch (SQLException e) {</span>
+<span class="nc" id="L664">			e.printStackTrace();</span>
+<span class="nc" id="L665">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+	
+	/**
+	 * Récupère la liste de toutes les séances d'un photographe.
+	 * 
+	 * @param photographe le photographe dont on souhaite récupérer les séances
+	 * @return ArrayList des séances du photographe
+	 */
+	public static ArrayList&lt;Seance&gt; listerSeancesParPhotographeDAO(Photographe photographe){
+		try {
+<span class="nc" id="L677">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L678">			return listerSeancesParPhotographeDAO(photographe, connexion);</span>
+		}
+<span class="nc" id="L680">		catch (SQLException e) {</span>
+<span class="nc" id="L681">			e.printStackTrace();</span>
+<span class="nc" id="L682">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+
+	public static ArrayList&lt;Seance&gt; listerSeancesParPhotographeDAO(Photographe photographe, Connection connexion) {
+		try {
+<span class="fc" id="L690">			String sql = &quot;SELECT * FROM Seance WHERE photographe = ?&quot;;</span>
+<span class="fc" id="L691">			PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L692">			pstmt.setInt(1, photographe.getId());</span>
+<span class="fc" id="L693">			ResultSet rs = pstmt.executeQuery();</span>
+<span class="fc" id="L694">			ArrayList&lt;Seance&gt; seances = new ArrayList&lt;&gt;();</span>
+<span class="fc bfc" id="L695" title="All 2 branches covered.">			while (rs.next()) {</span>
+<span class="fc" id="L696">				int clientId = rs.getInt(&quot;client&quot;);</span>
+<span class="fc" id="L697">				Client client = ClientDAO.obtenirClientParIdDAO(clientId);</span>
+				
+<span class="fc" id="L699">				Seance seance = new Seance(</span>
+<span class="fc" id="L700">					rs.getObject(&quot;date&quot;, LocalDateTime.class),</span>
+<span class="fc" id="L701">					rs.getInt(&quot;duree&quot;),</span>
+<span class="fc" id="L702">					rs.getString(&quot;lieu&quot;),</span>
+					photographe,
+					client,
+<span class="fc" id="L705">					rs.getString(&quot;type&quot;),</span>
+<span class="fc" id="L706">					rs.getBigDecimal(&quot;prix&quot;)</span>
+				);
+<span class="fc" id="L708">				seance.setStatut(Statuts.valueOf(rs.getString(&quot;status&quot;)));</span>
+<span class="fc" id="L709">				seances.add(seance);</span>
+<span class="fc" id="L710">			}</span>
+<span class="fc" id="L711">			return seances;</span>
+		}
+<span class="nc" id="L713">		catch (SQLException e) {</span>
+<span class="nc" id="L714">			e.printStackTrace();</span>
+<span class="nc" id="L715">			throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+		}
+	}
+
+
+	public static ArrayList&lt;Seance&gt; listerSeanceDAOParPersonneEntreprise(){
+		try {
+<span class="nc" id="L722">			Connection connexion = GestionnaireBDD.getConnection();</span>
+<span class="nc" id="L723">			return listerSeanceDAOParPersonneEntreprise(connexion);</span>
+		}
+<span class="nc" id="L725">		catch (SQLException e) {</span>
+<span class="nc" id="L726">			e.printStackTrace();</span>
+<span class="nc" id="L727">			throw new RuntimeException(&quot;Erreur BDD&quot;+e.getMessage(), e);</span>
+		}
+
+	}
+
+	public static ArrayList&lt;Seance&gt; listerSeanceDAOParPersonneEntreprise(Connection connexion) {
+<span class="fc" id="L733">	    ArrayList&lt;Seance&gt; seances = new ArrayList&lt;&gt;();</span>
+
+	    try {
+	        
+
+<span class="fc" id="L738">	        String sql = </span>
+	            &quot;SELECT s.date, s.duree, s.lieu, s.type, s.status, s.photographe, &quot; +
+	            &quot;c.id AS client_id, c.email, c.adresse, &quot; +
+	            &quot;p.nom AS p_nom, p.prenom AS p_prenom, &quot; +
+	            &quot;e.raisonSociale AS e_raison &quot; +
+	            &quot;FROM Seance s &quot; +
+	            &quot;INNER JOIN Client c ON s.client = c.id &quot; +
+	            &quot;LEFT JOIN Personne p ON c.id = p.id &quot; +
+	            &quot;LEFT JOIN Entreprise e ON c.id = e.id&quot;;
+
+<span class="fc" id="L748">	        PreparedStatement pstmt = connexion.prepareStatement(sql);</span>
+<span class="fc" id="L749">	        ResultSet rs = pstmt.executeQuery();</span>
+
+<span class="fc bfc" id="L751" title="All 2 branches covered.">	        while (rs.next()) {</span>
+
+	            Client client;
+
+	            // Cas Personne
+<span class="fc bfc" id="L756" title="All 2 branches covered.">	            if (rs.getString(&quot;p_nom&quot;) != null) {</span>
+<span class="fc" id="L757">	                Personne personne = new Personne(</span>
+<span class="fc" id="L758">	                    rs.getString(&quot;adresse&quot;),</span>
+<span class="fc" id="L759">	                    rs.getString(&quot;email&quot;),</span>
+<span class="fc" id="L760">	                    rs.getString(&quot;p_nom&quot;),</span>
+<span class="fc" id="L761">	                    rs.getString(&quot;p_prenom&quot;)</span>
+	                );
+<span class="fc" id="L763">	                personne.setId(rs.getInt(&quot;client_id&quot;));</span>
+<span class="fc" id="L764">	                client = personne;</span>
+<span class="fc" id="L765">	            }</span>
+	            // Cas Entreprise
+	            else {
+<span class="fc" id="L768">	                Entreprise entreprise = new Entreprise(</span>
+<span class="fc" id="L769">	                    rs.getString(&quot;adresse&quot;),</span>
+<span class="fc" id="L770">	                    rs.getString(&quot;email&quot;),</span>
+<span class="fc" id="L771">	                    rs.getString(&quot;e_raison&quot;)</span>
+	                );
+<span class="fc" id="L773">	                entreprise.setId(rs.getInt(&quot;client_id&quot;));</span>
+<span class="fc" id="L774">	                client = entreprise;</span>
+	            }
+
+	            // Photographe
+<span class="fc" id="L778">	            int photographeId = rs.getInt(&quot;photographe&quot;);</span>
+<span class="fc" id="L779">	            Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+
+	            // Séance
+<span class="fc" id="L782">	            Seance seance = new Seance(</span>
+<span class="fc" id="L783">	                rs.getObject(&quot;date&quot;, LocalDateTime.class),</span>
+<span class="fc" id="L784">	                rs.getInt(&quot;duree&quot;),</span>
+<span class="fc" id="L785">	                rs.getString(&quot;lieu&quot;),</span>
+	                photographe,
+	                client,
+<span class="fc" id="L788">	                rs.getString(&quot;type&quot;),null</span>
+	            );
+
+<span class="fc" id="L791">	            seance.setStatut(Statuts.valueOf(rs.getString(&quot;status&quot;)));</span>
+
+<span class="fc" id="L793">	            seances.add(seance);</span>
+<span class="fc" id="L794">	        }</span>
+
+<span class="fc" id="L796">	        return seances;</span>
+
+<span class="nc" id="L798">	    } catch (SQLException e) {</span>
+<span class="nc" id="L799">	        e.printStackTrace();</span>
+<span class="nc" id="L800">	        throw new RuntimeException(&quot;Erreur BDD&quot;, e);</span>
+	    }
+	}
+	
+	
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

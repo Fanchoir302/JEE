@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>Personne.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">entity</a> &gt; <span class="el_source">Personne.java</span></div><h1>Personne.java</h1><pre class="source lang-java linenums">package entity;
+
+import jakarta.xml.bind.annotation.XmlRootElement;
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@XmlRootElement
+@Schema(description = &quot;Représentation d'une personne cliente&quot;)
+public class Personne extends Client{
+	
+	
+	@Schema(description = &quot;Nom de famille de la personne&quot;, example = &quot;De Monaco&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+	private String nom;
+	@Schema(description = &quot;Prénom de la personne&quot;, example = &quot;Stéphanie&quot;, requiredMode = Schema.RequiredMode.REQUIRED)
+	private String prenom;
+	
+	/**
+	 * Constructeur de la classe Personne.
+	 * 
+	 * @param adressePostale l'adresse postale de la personne
+	 * @param email l'adresse email de la personne
+	 * @param nom le nom de famille de la personne
+	 * @param prenom le prénom de la personne
+	 */
+	public Personne(String adressePostale, String email, String nom, String prenom) {
+<span class="fc" id="L25">		super(adressePostale, email);</span>
+<span class="fc" id="L26">		this.nom = nom;</span>
+<span class="fc" id="L27">		this.prenom = prenom;</span>
+<span class="fc" id="L28">	}</span>
+
+	/**
+	 * Retourne le nom de famille de la personne.
+	 * 
+	 * @return le nom de famille de la personne
+	 */
+	public String getNom() {
+<span class="fc" id="L36">		return nom;</span>
+	}
+
+	/**
+	 * Définit le nom de famille de la personne.
+	 * 
+	 * @param nom le nom de famille de la personne
+	 */
+	public void setNom(String nom) {
+<span class="nc" id="L45">		this.nom = nom;</span>
+<span class="nc" id="L46">	}</span>
+
+	/**
+	 * Retourne le prénom de la personne.
+	 * 
+	 * @return le prénom de la personne
+	 */
+	public String getPrenom() {
+<span class="fc" id="L54">		return prenom;</span>
+	}
+
+	/**
+	 * Définit le prénom de la personne.
+	 * 
+	 * @param prenom le prénom de la personne
+	 */
+	public void setPrenom(String prenom) {
+<span class="nc" id="L63">		this.prenom = prenom;</span>
+<span class="nc" id="L64">	}</span>
+
+	/**
+	 * Retourne une représentation sous forme de chaîne de caractères de la personne.
+	 * 
+	 * @return une chaîne décrivant la personne
+	 */
+	@Override
+	public String toString() {
+<span class="nc" id="L73">		return &quot;Personne [nom=&quot; + nom + &quot;, prenom=&quot; + prenom + &quot;]&quot;;</span>
+	}
+
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

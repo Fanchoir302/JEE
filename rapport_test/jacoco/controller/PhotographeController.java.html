@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>PhotographeController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">PhotographeController.java</span></div><h1>PhotographeController.java</h1><pre class="source lang-java linenums">package controller;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+import entity.Photographe;
+import DAO.PhotographeDAO;
+import DAO.SpecialiteDAO;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+@Path(&quot;/photographes&quot;)
+@Tag(name = &quot;Gestion des Photographes&quot;, description = &quot;API permettant de gérer le cycle de vie des photographes&quot;)
+<span class="nc" id="L32">public class PhotographeController {</span>
+    
+    /**
+     * Récupère la liste complète des photographes.
+     */
+    @GET
+    @Path(&quot;/lister&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister tous les photographes&quot;,
+        description = &quot;Retourne la liste de tous les photographes enregistrés dans la base de données.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des photographes récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Photographe.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur (ex: problème de base de données)&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Photographe&gt; listerPhotographes() {
+<span class="nc" id="L60">        return PhotographeDAO.listerPhotographeDAO();</span>
+    }
+    
+    @GET
+    @Path(&quot;/listerActifs&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister les photographes actifs&quot;,
+        description = &quot;Retourne la liste des photographes actuellement actifs.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des photographes actifs récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Photographe.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Photographe&gt; listerPhotographesActifs() {
+<span class="nc" id="L86">        return PhotographeDAO.listerPhotographesActifsDAO();</span>
+    }
+    
+    @GET
+    @Path(&quot;/getIds&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister les identifiants des photographes&quot;,
+        description = &quot;Retourne la liste des identifiants de tous les photographes disponibles.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des identifiants récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Integer.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Integer&gt; getIds() {
+<span class="nc" id="L112">        return PhotographeDAO.listerIdPhotographeDAO();</span>
+    }
+    
+    @POST
+    @Path(&quot;/edit/{id}&quot;)
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Modifier un photographe&quot;,
+        description = &quot;Met à jour le nom, l'email et les spécialités d'un photographe existant.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Photographe modifié avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public String modifierPhotographe(
+            @PathParam(&quot;id&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int id,
+            @FormParam(&quot;nom&quot;) @Parameter(description = &quot;Nom du photographe&quot;) String nom,
+            @FormParam(&quot;email&quot;) @Parameter(description = &quot;Email du photographe&quot;) String email,
+            @FormParam(&quot;specialite&quot;) @Parameter(description = &quot;Liste des spécialités du photographe&quot;) List&lt;String&gt; specialites
+    ) throws SQLException {
+
+<span class="nc" id="L147">        ArrayList&lt;String&gt; liste = new ArrayList&lt;&gt;(specialites);</span>
+
+<span class="nc" id="L149">        PhotographeDAO.modifierPhotographeDAO(id, nom, email, liste);</span>
+
+<span class="nc" id="L151">        return &quot;Photographe modifié avec succès&quot;;</span>
+    }
+
+    @POST
+    @Path(&quot;/toggle/{id}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Activer/Désactiver un photographe&quot;,
+        description = &quot;Inverse le statut actif d'un photographe existant.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Statut du photographe modifié avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public String togglePhotographe(@PathParam(&quot;id&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int id) throws SQLException {
+<span class="nc" id="L174">        PhotographeDAO.changerStatutPhotographeDAO(id);</span>
+<span class="nc" id="L175">        return &quot;Statut du photographe modifié avec succès&quot;;</span>
+    }
+
+    @GET
+    @Path(&quot;/getSpecialites&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister toutes les spécialités&quot;,
+        description = &quot;Retourne la liste de toutes les spécialités de photographes disponibles.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des spécialités récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = String.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;String&gt; getSpecialites() {
+<span class="nc" id="L201">        return SpecialiteDAO.listerToutesSpecialites();</span>
+    }
+
+    @GET
+    @Path(&quot;/{id}&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Obtenir un photographe par ID&quot;,
+        description = &quot;Retourne les informations d'un photographe en fonction de son identifiant.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Photographe récupéré avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                schema = @Schema(implementation = Photographe.class)
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;404&quot;,
+            description = &quot;Photographe non trouvé&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public Photographe getPhotographeParId(@PathParam(&quot;id&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int id) throws SQLException {
+<span class="nc" id="L232">        return PhotographeDAO.obtenirPhotographeParIdDAO(id);</span>
+    }
+
+    
+    @POST
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Créer un photographe&quot;,
+        description = &quot;Ajoute un nouveau photographe avec ses spécialités et son statut actif.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Photographe créé avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public Response creerPhotographe(
+            @FormParam(&quot;nom&quot;) @Parameter(description = &quot;Nom du photographe&quot;, required = true) String nom,
+            @FormParam(&quot;email&quot;) @Parameter(description = &quot;Email du photographe&quot;, required = true) String email,
+            @FormParam(&quot;specialite&quot;) @Parameter(description = &quot;Liste des spécialités du photographe&quot;) List&lt;String&gt; specialites,
+            @FormParam(&quot;statut&quot;) @Parameter(description = &quot;Statut actif du photographe&quot;) boolean estActif
+    ) {
+<span class="nc" id="L266">		ArrayList&lt;String&gt; liste = new ArrayList&lt;&gt;(specialites);</span>
+    	
+<span class="nc" id="L268">    	PhotographeDAO.creerPhotographeDAO(nom, email, liste, estActif);</span>
+    	
+<span class="nc" id="L270">    	return Response.ok(&quot;Photographe crée avec succès&quot;).build();</span>
+    }
+    
+    @DELETE
+    @Operation(
+        summary = &quot;Supprimer un photographe&quot;,
+        description = &quot;Supprime un photographe existant en utilisant l'identifiant fourni en paramètre de requête.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Photographe supprimé avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Paramètre id manquant ou invalide&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;404&quot;,
+            description = &quot;Photographe non trouvé&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public Response supprimerPhotographe(
+			@QueryParam(&quot;id&quot;) int id) {
+<span class="nc" id="L302">		System.out.println(&quot;Tentative de suppression détectée&quot;);		</span>
+		
+<span class="nc" id="L304">		PhotographeDAO.supprimerPhotographeDAO(id);</span>
+
+<span class="nc" id="L306">		return Response.ok(&quot;Photographe supprimé avec succès&quot;).build();</span>
+	}
+
+    @GET
+    @Path(&quot;/statistiques_nb_seances&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Top 5 photographes par nombre de séances&quot;,
+        description = &quot;Retourne le top 5 des photographes classés par nombre de séances réalisées.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Statistiques récupérées avec succès&quot;,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON)
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Object[]&gt; getTop5PhotographesParNombreSeances() {
+<span class="nc" id="L329">        return PhotographeDAO.top5PhotographeParNombreSeances();</span>
+    }
+
+    @GET
+    @Path(&quot;/statistiques_duree_cumulee&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Top 5 photographes par durée cumulée&quot;,
+        description = &quot;Retourne le top 5 des photographes classés par la durée cumulée de leurs séances.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Statistiques récupérées avec succès&quot;,
+            content = @Content(mediaType = MediaType.APPLICATION_JSON)
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Object[]&gt; getTop5PhotographesParDureeCumuleeSeances() {
+<span class="nc" id="L352">        return PhotographeDAO.top5PhotographesParDureeCumuleeSeances();</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

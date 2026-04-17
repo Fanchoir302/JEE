@@ -1,0 +1,583 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SeanceController.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">controller</a> &gt; <span class="el_source">SeanceController.java</span></div><h1>SeanceController.java</h1><pre class="source lang-java linenums">package controller;
+
+import java.sql.SQLException;
+//import java.net.URI;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+//import java.util.List;
+
+import java.util.ArrayList;
+
+import entity.Photographe;
+import entity.Seance;
+import entity.Client;
+import DAO.PhotographeDAO;
+import DAO.SeanceDAO;
+import DAO.SpecialiteDAO;
+import DAO.ClientDAO;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.ws.rs.Consumes;
+import jakarta.ws.rs.FormParam;
+import jakarta.ws.rs.GET;
+import jakarta.ws.rs.POST;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.Produces;
+import jakarta.ws.rs.core.MediaType;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.QueryParam;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.DELETE;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+
+
+
+
+
+
+@Path(&quot;/seances&quot;)
+@Tag(name = &quot;Gestion des Séances&quot;, description = &quot;API permettant de gérer le cycle de vie des séances&quot;)
+<span class="nc" id="L49">public class SeanceController {</span>
+
+    @GET
+    @Path(&quot;/listerParPersonneEntreprise&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister les séances par clients personnes ou entreprises&quot;,
+        description = &quot;Retourne toutes les séances associées à des clients personnes ou entreprises.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des séances récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Seance.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Seance&gt; listerSeancesParPersonneEntreprise() {
+<span class="nc" id="L74">        return SeanceDAO.listerSeanceDAOParPersonneEntreprise();</span>
+    }
+    
+    
+    @POST
+    @Path(&quot;/edit&quot;)
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Modifier une séance&quot;,
+        description = &quot;Met à jour une séance existante en modifiant le photographe, la date, l'heure, la durée, le lieu ou le type.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Séance modifiée avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides ou format de date incorrect&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public Response modifierPhotographe(
+            @FormParam(&quot;idPhotographeActuel&quot;) @Parameter(description = &quot;Identifiant du photographe actuel&quot;) int idPhotographeActuel,
+            @FormParam(&quot;dateHeureActuelle&quot;) @Parameter(description = &quot;Date et heure actuelles de la séance au format ISO&quot;) String dateHeureActuelleStr,
+            @FormParam(&quot;date&quot;) @Parameter(description = &quot;Nouvelle date de la séance au format ISO&quot;) String dateStr,
+            @FormParam(&quot;heure&quot;) @Parameter(description = &quot;Nouvelle heure de la séance au format HH:mm&quot;) String heureStr,
+            @FormParam(&quot;duree&quot;) @Parameter(description = &quot;Durée de la séance en minutes&quot;) int duree,
+            @FormParam(&quot;lieu&quot;) @Parameter(description = &quot;Lieu de la séance&quot;) String lieu,
+            @FormParam(&quot;type&quot;) @Parameter(description = &quot;Type de séance&quot;) String type,
+            @FormParam(&quot;idPhotographe&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;) int idPhotographe,
+            @FormParam(&quot;idClient&quot;) @Parameter(description = &quot;Identifiant du client&quot;) int idClient
+    ) {
+		try {
+	
+
+	    // DateTime actuel (avant modification)
+<span class="nc" id="L118">	    LocalDateTime dateHeureActuelle = LocalDateTime.parse(dateHeureActuelleStr);</span>
+
+<span class="nc" id="L120">	    LocalDate date = null;</span>
+<span class="nc" id="L121">	    LocalTime heure = null;</span>
+
+	    // Si une nouvelle date est fournie
+<span class="nc bnc" id="L124" title="All 4 branches missed.">	    if (dateStr != null &amp;&amp; !dateStr.isBlank()) {</span>
+<span class="nc" id="L125">	        date = LocalDate.parse(dateStr);</span>
+	    }
+
+	    // Si une nouvelle heure est fournie
+<span class="nc bnc" id="L129" title="All 4 branches missed.">	    if (heureStr != null &amp;&amp; !heureStr.isBlank()) {</span>
+<span class="nc" id="L130">	        heure = LocalTime.parse(heureStr);</span>
+	    }
+
+	    // Reconstruction de la nouvelle date+heure
+	    LocalDateTime date_et_heure;
+
+<span class="nc bnc" id="L136" title="All 4 branches missed.">	    if (date != null &amp;&amp; heure != null) {</span>
+<span class="nc" id="L137">	        date_et_heure = LocalDateTime.of(date, heure);</span>
+	    }
+<span class="nc bnc" id="L139" title="All 4 branches missed.">	    else if (date == null &amp;&amp; heure != null) {</span>
+<span class="nc" id="L140">	        date_et_heure = LocalDateTime.of(dateHeureActuelle.toLocalDate(), heure);</span>
+	    }
+<span class="nc bnc" id="L142" title="All 4 branches missed.">	    else if (date != null &amp;&amp; heure == null) {</span>
+<span class="nc" id="L143">	        date_et_heure = LocalDateTime.of(date, dateHeureActuelle.toLocalTime());</span>
+	    }
+	    else {
+	        // Aucun changement → garder l’ancienne valeur
+<span class="nc" id="L147">	        date_et_heure = null;</span>
+	    }
+
+	    // Récupération des entités
+<span class="nc" id="L151">	    Photographe photographeActuel = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographeActuel);</span>
+<span class="nc" id="L152">	    Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(idPhotographe);</span>
+<span class="nc" id="L153">	    Client client = ClientDAO.obtenirClientParIdDAO(idClient);</span>
+
+	    // Mise à jour
+<span class="nc" id="L156">	    SeanceDAO.modifierSeanceDAO(dateHeureActuelle, photographeActuel, date_et_heure, duree, lieu, type, photographe, client);</span>
+
+<span class="nc" id="L158">	    return Response.ok(&quot;{\&quot;success\&quot;: true}&quot;).build();</span>
+		}
+<span class="nc" id="L160">		catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L161">	        return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L162">	                       .entity(&quot;{\&quot;success\&quot;: false, \&quot;message\&quot;: \&quot;&quot; + e.getMessage() + &quot;\&quot;}&quot;)</span>
+<span class="nc" id="L163">	                       .build();</span>
+	    }
+	}
+	
+    @POST
+    @Path(&quot;/changerStatutSeanceConfirmee/{date}/{photographeId}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Confirmer une séance&quot;,
+        description = &quot;Change le statut d'une séance pour le marquer comme confirmée.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Séance confirmée avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides ou format de date incorrect&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public String changerStatutSeanceConfirmee(
+            @PathParam(&quot;date&quot;) @Parameter(description = &quot;Date et heure de la séance au format ISO&quot;, required = true) String date,
+            @PathParam(&quot;photographeId&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int photographeId)
+        throws SQLException {
+		try {
+<span class="nc" id="L196">			LocalDateTime dateTime = LocalDateTime.parse(date);</span>
+<span class="nc" id="L197">			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L198">        	SeanceDAO.changerStatutSeanceConfirmeeDAO(dateTime, photographe);</span>
+<span class="nc" id="L199">        	return &quot;Séance confirmée avec succès&quot;;</span>
+<span class="nc" id="L200">		} catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L201">			return &quot;Erreur : &quot; + e.getMessage();</span>
+		}
+    }
+	
+    @POST
+    @Path(&quot;/changerStatutSeanceAnnulee/{date}/{photographeId}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Annuler une séance&quot;,
+        description = &quot;Change le statut d'une séance pour le marquer comme annulée.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Séance annulée avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides ou format de date incorrect&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public String changerStatutSeanceAnnulee(
+            @PathParam(&quot;date&quot;) @Parameter(description = &quot;Date et heure de la séance au format ISO&quot;, required = true) String date,
+            @PathParam(&quot;photographeId&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int photographeId)
+        throws SQLException {
+		try {
+<span class="nc" id="L234">			LocalDateTime dateTime = LocalDateTime.parse(date);</span>
+<span class="nc" id="L235">			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L236">        	SeanceDAO.changerStatutSeanceAnnuleeDAO(dateTime, photographe);</span>
+<span class="nc" id="L237">        	return &quot;Séance annulée avec succès&quot;;</span>
+<span class="nc" id="L238">		} catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L239">			return &quot;Erreur : &quot; + e.getMessage();</span>
+		}
+    }
+	
+    @POST
+    @Path(&quot;/changerStatutSeanceTerminee/{date}/{photographeId}&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Terminer une séance&quot;,
+        description = &quot;Change le statut d'une séance pour le marquer comme terminée.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Séance terminée avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides ou format de date incorrect&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public String changerStatutSeanceTerminee(
+            @PathParam(&quot;date&quot;) @Parameter(description = &quot;Date et heure de la séance au format ISO&quot;, required = true) String date,
+            @PathParam(&quot;photographeId&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int photographeId)
+        throws SQLException {
+		try {
+<span class="nc" id="L272">			LocalDateTime dateTime = LocalDateTime.parse(date);</span>
+<span class="nc" id="L273">			Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L274">        	SeanceDAO.changerStatutSeanceTermineeDAO(dateTime, photographe);</span>
+<span class="nc" id="L275">        	return &quot;Séance terminée avec succès&quot;;</span>
+<span class="nc" id="L276">		} catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L277">			return &quot;Erreur : &quot; + e.getMessage();</span>
+		}
+    }
+
+    
+    @GET
+    @Path(&quot;/getSpecialites&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister toutes les spécialités&quot;,
+        description = &quot;Retourne la liste de toutes les spécialités de séances disponibles.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des spécialités récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = String.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;String&gt; getSpecialites() {
+<span class="nc" id="L305">        return SpecialiteDAO.listerToutesSpecialites();</span>
+    }
+       
+    
+    @GET
+    @Path(&quot;/getPhotographesParSpecialite/{type}&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister les photographes par spécialité&quot;,
+        description = &quot;Retourne la liste des photographes correspondant à une spécialité donnée.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des photographes récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Photographe.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Photographe&gt; getPhotographesParSpecialite(@PathParam(&quot;type&quot;) @Parameter(description = &quot;Type de spécialité&quot;, required = true) String type) {
+<span class="nc" id="L332">        return PhotographeDAO.listerPhotographeParSpecialite(type);</span>
+    }
+    
+    @GET
+    @Path(&quot;/getPhotographesActifsParSpecialite/{type}&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister les photographes actifs par spécialité&quot;,
+        description = &quot;Retourne la liste des photographes actifs pour une spécialité donnée.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des photographes actifs récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Photographe.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Photographe&gt; getPhotographesActifsParSpecialite(@PathParam(&quot;type&quot;) @Parameter(description = &quot;Type de spécialité&quot;, required = true) String type) {
+<span class="nc" id="L358">        return PhotographeDAO.listerPhotographesActifsParSpecialite(type);</span>
+    }
+    
+    @GET
+    @Path(&quot;/lister&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister toutes les séances&quot;,
+        description = &quot;Retourne la liste de toutes les séances enregistrées.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des séances récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Seance.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Seance&gt; listerSeances() {
+<span class="nc" id="L384">        return SeanceDAO.listerSeanceDAO();</span>
+    }
+    
+    @GET
+    @Path(&quot;/listerTerminee&quot;)
+    @Produces(MediaType.APPLICATION_JSON)
+    @Operation(
+        summary = &quot;Lister les séances terminées&quot;,
+        description = &quot;Retourne la liste des séances qui ont été terminées.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Liste des séances terminées récupérée avec succès&quot;,
+            content = @Content(
+                mediaType = MediaType.APPLICATION_JSON,
+                array = @ArraySchema(schema = @Schema(implementation = Seance.class))
+            )
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public ArrayList&lt;Seance&gt; listerSeancesTerminees(@Context HttpServletRequest request) {
+<span class="nc" id="L410">        return SeanceDAO.listerSeanceTermineeDAO();</span>
+    }
+    @GET
+    @Path(&quot;/hello&quot;)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Vérifier le service des séances&quot;,
+        description = &quot;Endpoint de test pour vérifier que le service des séances est disponible.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Service disponible&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        )
+    })
+    public String hello() {
+<span class="nc" id="L427">        return &quot;Hello World!&quot;;</span>
+    }
+    
+    @GET
+    @Path(&quot;/facture&quot;)
+    @Produces(&quot;application/pdf&quot;)
+    @Operation(
+        summary = &quot;Générer une facture PDF&quot;,
+        description = &quot;Retourne le PDF de la facture pour une séance donnée en fonction de la date et du photographe.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Facture PDF générée avec succès&quot;,
+            content = @Content(mediaType = &quot;application/pdf&quot;)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides ou format de date incorrect&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public Response getFacture(
+            @QueryParam(&quot;date&quot;) @Parameter(description = &quot;Date et heure de la séance au format ISO&quot;, required = true) String dateString,
+            @QueryParam(&quot;photographe&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int photographeId
+    ) {
+		
+		try {
+<span class="nc" id="L460">			LocalDateTime date = LocalDateTime.parse(dateString);</span>
+			
+<span class="nc" id="L462">			Seance seance = SeanceDAO.obtenirSeanceParDateEtPhotographeIdDAO(date, photographeId);</span>
+			
+<span class="nc" id="L464">			byte[] pdf = seance.generatePdfBytes();</span>
+			
+<span class="nc" id="L466">			return Response.ok(pdf).build();</span>
+		}
+<span class="nc" id="L468">		catch (Exception e) {</span>
+<span class="nc" id="L469">            e.printStackTrace();</span>
+<span class="nc" id="L470">            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L471">                    .entity(&quot;Erreur serveur : &quot; + e.getMessage())</span>
+<span class="nc" id="L472">                    .build();</span>
+        }
+	}
+
+
+    @POST
+    @Path(&quot;/creer&quot;)
+    @Consumes(MediaType.APPLICATION_FORM_URLENCODED)
+    @Produces(MediaType.TEXT_PLAIN)
+    @Operation(
+        summary = &quot;Créer une séance&quot;,
+        description = &quot;Ajoute une nouvelle séance avec date, heure, durée, lieu, photographe, spécialité et client.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Séance créée avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides ou absentes&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public Response creerSeance(@FormParam(&quot;date&quot;) @Parameter(description = &quot;Date de la séance au format ISO&quot;, required = true) String date,
+                               @FormParam(&quot;heure&quot;) @Parameter(description = &quot;Heure de la séance au format HH:mm&quot;, required = true) String heure,
+	                               @FormParam(&quot;duree&quot;) @Parameter(description = &quot;Durée de la séance en minutes&quot;, required = true) int duree,
+                               @FormParam(&quot;lieu&quot;) @Parameter(description = &quot;Lieu de la séance&quot;, required = true) String lieu,
+                               @FormParam(&quot;photographe&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int photographeId,
+                               @FormParam(&quot;specialite&quot;) @Parameter(description = &quot;Type de spécialité&quot;, required = true) String type,
+                               @FormParam(&quot;client&quot;) @Parameter(description = &quot;Email du client&quot;, required = true) String email_client) {
+        try {
+<span class="nc" id="L510">            LocalDate dateParsed = LocalDate.parse(date);</span>
+<span class="nc" id="L511">            LocalTime heureParsed = LocalTime.parse(heure);</span>
+
+<span class="nc" id="L513">            Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc bnc" id="L514" title="All 2 branches missed.">            if (photographe == null) {</span>
+<span class="nc" id="L515">                return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L516">                        .entity(&quot;Photographe avec l'ID &quot; + photographeId + &quot; n'existe pas.&quot;)</span>
+<span class="nc" id="L517">                        .build();</span>
+            }
+
+<span class="nc" id="L520">            Client client = ClientDAO.obtenirClientParEmailDAO(email_client);</span>
+<span class="nc bnc" id="L521" title="All 2 branches missed.">            if (client == null) {</span>
+<span class="nc" id="L522">                return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L523">                        .entity(&quot;Client avec l'email &quot; + email_client + &quot; n'existe pas.&quot;)</span>
+<span class="nc" id="L524">                        .build();</span>
+            }
+
+<span class="nc" id="L527">            LocalDateTime date_et_heure = LocalDateTime.of(dateParsed, heureParsed);</span>
+<span class="nc" id="L528">            SeanceDAO.creerSeanceDAO(date_et_heure, duree, lieu, type, photographe, client);</span>
+<span class="nc" id="L529">            return Response.ok(&quot;Nouvelle séance créée avec succès.&quot;).build();</span>
+        }
+<span class="nc" id="L531">        catch (IllegalArgumentException e) {</span>
+<span class="nc" id="L532">            return Response.status(Response.Status.BAD_REQUEST)</span>
+<span class="nc" id="L533">                    .entity(e.getMessage())</span>
+<span class="nc" id="L534">                    .build();</span>
+        }
+<span class="nc" id="L536">        catch (Exception e) {</span>
+<span class="nc" id="L537">            e.printStackTrace();</span>
+<span class="nc" id="L538">            return Response.status(Response.Status.INTERNAL_SERVER_ERROR)</span>
+<span class="nc" id="L539">                    .entity(&quot;Erreur serveur : &quot; + e.getMessage())</span>
+<span class="nc" id="L540">                    .build();</span>
+        }
+    }
+	
+    @DELETE
+    @Operation(
+        summary = &quot;Supprimer une séance&quot;,
+        description = &quot;Supprime une séance existante en fonction de sa date et du photographe associé.&quot;
+    )
+    @ApiResponses(value = {
+        @ApiResponse(
+            responseCode = &quot;200&quot;,
+            description = &quot;Séance supprimée avec succès&quot;,
+            content = @Content(mediaType = MediaType.TEXT_PLAIN)
+        ),
+        @ApiResponse(
+            responseCode = &quot;400&quot;,
+            description = &quot;Données invalides ou format de date incorrect&quot;,
+            content = @Content
+        ),
+        @ApiResponse(
+            responseCode = &quot;500&quot;,
+            description = &quot;Erreur interne du serveur&quot;,
+            content = @Content
+        )
+    })
+    public Response supprimerSeance(
+            @QueryParam(&quot;date&quot;) @Parameter(description = &quot;Date et heure de la séance au format ISO&quot;, required = true) String dateString,
+            @QueryParam(&quot;photographe&quot;) @Parameter(description = &quot;Identifiant du photographe&quot;, required = true) int photographeId
+            ) {
+<span class="nc" id="L570">		System.out.println(&quot;Tentative de suppression détectée&quot;);</span>
+		
+<span class="nc" id="L572">		LocalDateTime date = LocalDateTime.parse(dateString);</span>
+<span class="nc" id="L573">		System.out.println(&quot;Date: &quot; + date);</span>
+		
+<span class="nc" id="L575">		Photographe photographe = PhotographeDAO.obtenirPhotographeParIdDAO(photographeId);</span>
+<span class="nc" id="L576">		System.out.println(&quot;Photographe: &quot; + photographe);</span>
+
+<span class="nc" id="L578">		SeanceDAO.supprimerSeanceDAO(date, photographe);</span>
+
+<span class="nc" id="L580">		return Response.ok(&quot;Séance supprimée avec succès&quot;).build();</span>
+	}
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>

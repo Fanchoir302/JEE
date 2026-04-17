@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="fr"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>GestionnaireBDD.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">JEE</a> &gt; <a href="index.source.html" class="el_package">DAO</a> &gt; <span class="el_source">GestionnaireBDD.java</span></div><h1>GestionnaireBDD.java</h1><pre class="source lang-java linenums">package DAO;
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import io.github.cdimascio.dotenv.Dotenv;
+
+/**
+ * Classe permettant de gérer la connexion et la déconnexion à la base de données
+ */
+<span class="nc" id="L11">public class GestionnaireBDD {</span>
+    private static String HOST;
+    private static String PORT;
+    private static String PASSWORD;
+    private static final String USER = &quot;info_team04&quot;;
+    private static String URL;
+<span class="fc" id="L17">    private static Connection connexion = null;</span>
+    
+    static {
+        try {
+            // Charge explicitement le driver MySQL
+<span class="fc" id="L22">            Class.forName(&quot;com.mysql.cj.jdbc.Driver&quot;);</span>
+            
+<span class="fc" id="L24">            Dotenv dotenv = Dotenv.load();</span>
+<span class="fc" id="L25">            HOST = dotenv.get(&quot;HOST&quot;);</span>
+<span class="fc" id="L26">            PORT = dotenv.get(&quot;PORT&quot;);</span>
+<span class="fc" id="L27">            PASSWORD = dotenv.get(&quot;PASSWORD&quot;);</span>
+            
+<span class="pc bpc" id="L29" title="3 of 6 branches missed.">            if (HOST == null || PORT == null || PASSWORD == null) {</span>
+<span class="nc" id="L30">                throw new RuntimeException(&quot;Variables d'environnement manquantes: HOST, PORT, ou PASSWORD&quot;);</span>
+            }
+<span class="fc" id="L32">            URL = &quot;jdbc:mysql://&quot; + HOST + &quot;:&quot; + PORT + &quot;/info_team04_schema&quot;;</span>
+<span class="nc" id="L33">        } catch (Exception e) {</span>
+<span class="nc" id="L34">            throw new RuntimeException(&quot;Erreur lors du chargement des variables d'environnement: &quot; + e.getMessage(), e);</span>
+<span class="fc" id="L35">        }</span>
+<span class="fc" id="L36">    }</span>
+
+
+    /**
+     * Établit et retourne une connexion à la base de données MySQL.
+     * Réutilise une connexion existante si elle est encore ouverte.
+     *
+     * @return une connexion active à la base de données
+     * @throws SQLException en cas d'erreur de connexion à la base de données
+     */
+    public static Connection getConnection() throws SQLException {
+<span class="pc bpc" id="L47" title="3 of 4 branches missed.">        if (connexion == null || connexion.isClosed()) {</span>
+<span class="fc" id="L48">            connexion = DriverManager.getConnection(URL, USER, PASSWORD);</span>
+        }
+<span class="fc" id="L50">        return connexion;</span>
+    }
+
+
+    /**
+     * Ferme la connexion à la base de données si elle est ouverte.
+     * Réinitialise la référence de connexion à null.
+     *
+     * @throws SQLException en cas d'erreur lors de la fermeture de la connexion
+     */
+    public static void closeConnection() throws SQLException {
+<span class="nc bnc" id="L61" title="All 4 branches missed.">        if (connexion != null &amp;&amp; !connexion.isClosed()) {</span>
+<span class="nc" id="L62">            connexion.close();</span>
+<span class="nc" id="L63">            connexion = null;</span>
+        }
+<span class="nc" id="L65">    }</span>
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
