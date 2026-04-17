@@ -1,0 +1,298 @@
+openapi: 3.0.3
+info:
+  title: JEE API
+  version: 1.0.0
+  description: Documentation Swagger/OpenAPI pour les contrôleurs du module `controller`.
+servers:
+  - url: /JEE/api
+paths:
+  /seances:
+    get:
+      summary: Lister toutes les séances
+      responses:
+        '200':
+          description: Liste de séances
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Seance'
+  /photographes/lister:
+    get:
+      summary: Lister tous les photographes actifs et inactifs
+      responses:
+        '200':
+          description: Liste de photographes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Photographe'
+  /photographes/getIds:
+    get:
+      summary: Obtenir les identifiants de tous les photographes
+      responses:
+        '200':
+          description: Liste d'identifiants de photographes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: integer
+  /photographes/{id}:
+    get:
+      summary: Obtenir un photographe par son identifiant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Photographe trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Photographe'
+        '500':
+          description: Erreur interne
+  /photographes/getSpecialites:
+    get:
+      summary: Lister toutes les spécialités possibles
+      responses:
+        '200':
+          description: Liste de spécialités
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+  /photographes/edit/{id}:
+    post:
+      summary: Modifier un photographe existant
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                nom:
+                  type: string
+                email:
+                  type: string
+                specialite:
+                  type: array
+                  items:
+                    type: string
+              required:
+                - nom
+                - email
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Photographe modifié avec succès
+          content:
+            text/plain:
+              schema:
+                type: string
+        '500':
+          description: Erreur interne
+  /photographes:
+    post:
+      summary: Créer un nouveau photographe
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                nom:
+                  type: string
+                email:
+                  type: string
+                specialite:
+                  type: array
+                  items:
+                    type: string
+                statut:
+                  type: boolean
+              required:
+                - nom
+                - email
+                - statut
+      responses:
+        '200':
+          description: Photographe créé avec succès
+          content:
+            text/plain:
+              schema:
+                type: string
+  /clients/lister:
+    get:
+      summary: Lister tous les clients
+      responses:
+        '200':
+          description: Liste de clients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Client'
+  /clients/{id}:
+    get:
+      summary: Obtenir un client par son identifiant
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Client trouvé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Client'
+        '500':
+          description: Erreur interne
+  /clients/edit/{id}:
+    post:
+      summary: Modifier un client existant
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                adresse:
+                  type: string
+                type:
+                  type: string
+                nom:
+                  type: string
+                prenom:
+                  type: string
+                raisonSociale:
+                  type: string
+              required:
+                - email
+                - adresse
+                - type
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Client modifié avec succès
+          content:
+            text/plain:
+              schema:
+                type: string
+        '500':
+          description: Erreur interne
+  /hello:
+    get:
+      summary: Point de test qui retourne "Hello World!"
+      responses:
+        '200':
+          description: Réponse texte simple
+          content:
+            text/plain:
+              schema:
+                type: string
+components:
+  schemas:
+    Seance:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date-time
+        duree:
+          type: integer
+        lieu:
+          type: string
+        photographe:
+          $ref: '#/components/schemas/PhotographeReference'
+        client:
+          $ref: '#/components/schemas/Client'
+        type:
+          type: string
+        status:
+          type: string
+      required:
+        - date
+        - duree
+        - lieu
+        - photographe
+        - client
+        - type
+    PhotographeReference:
+      type: object
+      properties:
+        id:
+          type: integer
+    Photographe:
+      type: object
+      properties:
+        id:
+          type: integer
+        nom:
+          type: string
+        email:
+          type: string
+        specialites:
+          type: array
+          items:
+            type: string
+        estActif:
+          type: boolean
+      required:
+        - id
+        - nom
+        - email
+    Client:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        adresse:
+          type: string
+        type:
+          type: string
+          description: "client pour une personne ou entreprise"
+        nom:
+          type: string
+          nullable: true
+        prenom:
+          type: string
+          nullable: true
+        raisonSociale:
+          type: string
+          nullable: true
+      required:
+        - id
+        - email
+        - adresse

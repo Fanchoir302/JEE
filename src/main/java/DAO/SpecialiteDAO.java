@@ -7,6 +7,15 @@ import java.util.ArrayList;
 
 public class SpecialiteDAO {
 
+    /**
+     * Vérifie si un photographe possède une spécialité donnée.
+     * Effectue une connexion automatique à la base de données.
+     *
+     * @param idPhotographe l'identifiant du photographe
+     * @param specialite la spécialité à vérifier
+     * @return true si le photographe possède cette spécialité, false sinon
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static Boolean estSpecialiste(Integer idPhotographe, String specialite){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -36,6 +45,14 @@ public class SpecialiteDAO {
     }
 
 
+    /**
+     * Ajoute une spécialité à un photographe.
+     * Effectue une connexion automatique à la base de données.
+     *
+     * @param idPhotographe l'identifiant du photographe
+     * @param specialite la spécialité à ajouter
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static void ajouterSpecialite(Integer idPhotographe, String specialite){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();
@@ -124,6 +141,13 @@ public class SpecialiteDAO {
     
 
 
+    /**
+     * Récupère la liste de toutes les spécialités disponibles.
+     * Effectue une connexion automatique à la base de données.
+     *
+     * @return une ArrayList contenant toutes les spécialités
+     * @throws RuntimeException en cas d'erreur de base de données
+     */
     public static ArrayList<String> listerToutesSpecialites(){
 		try {
 			Connection connexion = GestionnaireBDD.getConnection();

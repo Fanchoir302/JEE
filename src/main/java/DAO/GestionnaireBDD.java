@@ -5,7 +5,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import io.github.cdimascio.dotenv.Dotenv;
 
-
 /**
  * Classe permettant de gérer la connexion et la déconnexion à la base de données
  */
@@ -36,11 +35,13 @@ public class GestionnaireBDD {
         }
     }
 
+
     /**
-     * Permet la création de la connexion à la base de données MySQL si elle n'existe pas déjà, renvoie
-     * la connexion existante sinon
-     * @return connexion à la base de données
-     * @throws SQLException en cas d'échec à la connexion à la base de données
+     * Établit et retourne une connexion à la base de données MySQL.
+     * Réutilise une connexion existante si elle est encore ouverte.
+     *
+     * @return une connexion active à la base de données
+     * @throws SQLException en cas d'erreur de connexion à la base de données
      */
     public static Connection getConnection() throws SQLException {
         if (connexion == null || connexion.isClosed()) {
@@ -49,9 +50,12 @@ public class GestionnaireBDD {
         return connexion;
     }
 
+
     /**
-     * Permet de fermer la connexion à la base de données
-     * @throws SQLException en cas d'échec de la fermeture de la connexion à la base de données
+     * Ferme la connexion à la base de données si elle est ouverte.
+     * Réinitialise la référence de connexion à null.
+     *
+     * @throws SQLException en cas d'erreur lors de la fermeture de la connexion
      */
     public static void closeConnection() throws SQLException {
         if (connexion != null && !connexion.isClosed()) {
